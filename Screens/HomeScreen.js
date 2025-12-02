@@ -1,10 +1,16 @@
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, Text, View } from 'react-native';
-import { SegmentedButtons } from 'react-native-paper';
+import { SegmentedButtons } from 'react-native-paper'
+import { useNavigation } from '@react-navigation/native';
 import { useState } from "react";
 
 export default function  HomeScreen() {
-  const [screen, setScreen] = useState('Home')
+  const navigation = useNavigation()
+
+
+  function toNewScreen(screen) {
+    navigation.navigate(screen)
+  }
   return (
     <View>
       <View style={styles.container}>
@@ -15,8 +21,8 @@ export default function  HomeScreen() {
       
 
       <SegmentedButtons
-        value = {screen}
-        onValueChange={setScreen}
+        value={'Home'}
+        onValueChange={toNewScreen}
         buttons={[
           {
             value:'LogIn',
@@ -29,7 +35,7 @@ export default function  HomeScreen() {
           },
 
           {
-            value:'Map',
+            value:'AeMap',
             label:'To Map'
           },
 
