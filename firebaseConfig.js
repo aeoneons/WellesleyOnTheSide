@@ -1,4 +1,4 @@
-const firebaseConfig = {
+export const firebaseConfig = {
   apiKey: "AIzaSyAHNiF6EVNjFnJfwR8I8JO7QoiKh-x59SY",
   authDomain: "wellesleygo-c52d1.firebaseapp.com",
   projectId: "wellesleygo-c52d1",
