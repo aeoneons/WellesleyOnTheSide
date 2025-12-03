@@ -1,0 +1,47 @@
+
+
+export default posts = [ {
+'UID': 1,  
+"Vote": 0,
+"Caption": "Hi Here dog!!!!!",
+"Tags": ['Eastside', 'Dog'],
+"Photo/Video": '1',
+'TimeTaken': '2015-09-26T12:37:01.000Z',
+'Author': 'Dog :)',
+'coord': {
+	'Longitude': 0.0,
+	'Latitude': 0.0
+    }
+},
+
+{
+'UID': 2,  
+"Vote": -100,
+"Caption": "Hi uh goose white",
+"Tags": ['Sev', 'Goose'],
+"Photo/Video": '2',
+'TimeTaken': '2015-09-26T12:37:01.000Z',
+'Author': 'Goose',
+'coord': {
+	'Longitude': 0.0,
+	'Latitude': 0.0
+    }
+},
+
+{
+'UID': 3,  
+"Vote": 200,
+"Caption": "ngl i dont know what to put here",
+"Tags": ['Eastside'],
+"Photo/Video": '3',
+'TimeTaken': '2015-09-26T12:37:01.000Z',
+'Author': 'Quinty',
+'coord': {
+	'Longitude': 0.0,
+	'Latitude': 0.0
+    }
+}
+
+
+
+]
