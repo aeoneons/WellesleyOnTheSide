@@ -6,12 +6,13 @@ import { KeyboardAvoidingView, Text, TextInput, View } from 'react-native';
 import { RNPButton } from './RNPButton.js'; // Lyn's wrapper for react-native-paper button
 import LabeledTextInput from './LabeledTextInput.js';
 import styles from '../styles.js';
-
+import { getFirestore, doc, setDoc, FirestoreError, getDoc } from 'firebase/firestore';
 /*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
  * Modified and new imports for nonpersistent authentication
  *~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
 import { auth,  // Firebase authentication object
-         useSignedInUser // hook for tracking whether user is signed in or not
+         useSignedInUser, // hook for tracking whether user is signed in or not
+         db
        } from '../firebaseInit-nonPersistentAuth.js'; 
 
 import { // for email/password signup (registration):
@@ -55,30 +56,6 @@ export default function LogIn() {
   function displayErrorMsg(msg) {
     console.log(msg); // for debugging from console:     
     setErrorMsg(msg); 
-  }
-
-  /**
-   * Wrapper for auth createUserWithEmailAndPassword function that:
-   *   1. Checks email and password input for valdity
-   *   2. Uses errorMsg to tell user to check for verification email 
-   */
-  async function signUpUserEmailPassword() {
-    if (!isValidEmail(email)) { return; }
-    if (!isValidPassword(password)) { return; }    
-    try {
-      // Invoke Firebase authentication API for email/password sign up
-      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-      const user = userCredential.user; // could also use auth.currentUser            
-      console.log(`signUpUserEmailPassword for email '${email}' succeeded but still needs verification; user object is ${JSON.stringify(user)}`);
-      // Send verification email
-      await sendEmailVerification(user);
-      displayErrorMsg(`signUp: a verification email has been sent to ${user.email}. You will not be able to sign in to this account until you click on the verification link in that email.`);
-      // Don't clear email/password inputs, because likely to sign *in* with them. 
-    } catch (error) {
-      const errorMessage = error.message; 
-      // const errorCode = error.code; // Could use this, too.
-      displayErrorMsg(`signUp: ${errorMessage}`);
-    };
   }
 
   /**
@@ -133,9 +110,27 @@ export default function LogIn() {
       if (checkEmailVerification(user)) {
         // Clear email/password inputs
         console.log(`signInUserEmailPassword for email '${email}' succeeded with verified user object ${JSON.stringify(userCredential.user)}.`);
-	
-        setEmail(defaultEmail);
-        setPassword(defaultPassword);
+        setEmail('');
+        setPassword('');
+        
+        const userDocRef = doc(db, 'Profiles', user.email)
+        console.log('Here')
+        const olddoc = await getDoc(userDocRef)
+
+        if (!olddoc.exists()) {
+          const profileData = {
+            Posts: [],
+            ProfilePicture: user.email,
+            Summary: '',
+            UserName: user.displayName
+            }
+
+          await setDoc(userDocRef, profileData)
+          console.log('New Profile Created')
+        }
+
+
+
         navigation.navigate('Home'); // Go to the Chat PseudoScreen
       } // No need for `else` b/c checkEmailVerification displays errorMsg
         // for unverified users

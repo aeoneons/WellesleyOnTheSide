@@ -21,10 +21,8 @@ import { // for email/password signup (registration):
          createUserWithEmailAndPassword, sendEmailVerification,
          // for checking auth
          getAuth, onAuthStateChanged, User,
-         signOut
-
-         
-  } from "firebase/auth";
+         signOut, updateProfile,
+          } from "firebase/auth";
 import { useNavigation } from '@react-navigation/native';
   
 
@@ -48,42 +46,6 @@ export default function NewUser() {
   }
 
 
-  useEffect( () => {
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
-        if (user) {
-            await user.reload()
-            console.log('HERE1')
-            if (user.emailVerified) {
-                console.log('HERE2')
-                const userDocRef = doc(db, 'Profiles', user.email)
-                console.log('id')
-                const olddoc = await getDoc(userDocRef)
-                console.log('wjt')
-                
-                if (!olddoc.exists()) {
-                    console.log('HERE3')
-                    const ProfileData = {
-                    Posts: [],
-                    ProfilePicture: user.email,
-                    Summary: '',
-                    UserName: 'temp'
-                    }
-                    try {
-                    await setDoc(userDocRef, ProfileData)
-                    console.log('added new profile')
-                    } catch {error}{
-                        const errorMessage = error.message;
-                        displayErrorMsg(`${addProfile}: errorMessage`)
-                    }
-
-
-                }
-            }}
-    return () => {
-        unsubscribe()
-    }
-        })}, [navigation, username])
-
   /**
    * Wrapper for auth createUserWithEmailAndPassword function that:
    *   1. Checks email and password input for valdity
@@ -98,12 +60,11 @@ export default function NewUser() {
 
     try {
       // Invoke Firebase authentication API for email/password sign up
-      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password); 
+      
       const user = userCredential.user; // could also use auth.currentUser    
       
-      
-
-      
+      updateProfile(user, {displayName: username, photoURL: email})
 
       console.log(`signUpUserEmailPassword for email '${email}' succeeded but still needs verification; user object is ${JSON.stringify(user)}`);
       // Send verification email
@@ -111,8 +72,6 @@ export default function NewUser() {
       displayErrorMsg(`signUp: a verification email has been sent to ${user.email}. You will not be able to sign in to this account until you click on the verification link in that email.`);
       // Don't clear email/password inputs, because likely to sign *in* with them. 
 
-      await signOut(auth)
-      navigation.navigate('LogIn')
 
     
          
@@ -160,7 +119,7 @@ export default function NewUser() {
   }
 
   function isValidUsername(usernameString) {
-    //idealy check if this is a unqiue username but idk how to do that
+    //TODO check if the usernameString is a unqiue one across the profiles in the database
     return true
   }
 

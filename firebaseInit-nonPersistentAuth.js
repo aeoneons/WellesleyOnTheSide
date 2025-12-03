@@ -9,7 +9,7 @@
 
 // firebaseConfig holds credentials for Firebase project
 import { firebaseConfig } from "./firebaseConfig.js"
-
+import { getFirestore } from "firebase/firestore";
 /**
  * Create a Firebase app named `firebaseApp` that's necessary for 
  * accessing all firebase features
@@ -21,6 +21,8 @@ import { getAuth, onAuthStateChanged } from 'firebase/auth';
 import { useState, useEffect } from 'react';
 
 export const auth = getAuth();
+export const db = getFirestore(firebaseApp)
+
 
 /** 
  * Custom hook written by Lyn for tracking signedInUser inspired by
