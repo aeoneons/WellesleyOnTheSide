@@ -22,6 +22,7 @@ export default function  HomeScreen() {
   const Posts = ({datam}) => {
       const time = datam.TimeTaken
       const imageSource = tempPhotos[datam.PhotoVideo]
+      const tags = datam.Tags
 
       return (
         <View style={styles.post}>
@@ -35,13 +36,19 @@ export default function  HomeScreen() {
             style = {styles.image}
           />
 
+          <View>
+            <Text>
+              {tags.map((tag) => `#${tag}`)}
+            </Text>
+            <Text>
+              {time}
+            </Text>
+          </View>
+
           <Text style={styles.caption}>
             {datam.Caption}
           </Text>
-
-
           
-
         </View>
       )
 

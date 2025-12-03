@@ -1,12 +1,12 @@
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, Image } from 'react-native';
 import { SegmentedButtons } from 'react-native-paper'
 import { useNavigation } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import MapView, { Marker } from 'react-native-maps';
 
 export default function AeMapScreen() {
   const navigation = useNavigation()
-
 
   function toNewScreen(screen) {
     navigation.navigate(screen)
@@ -14,6 +14,7 @@ export default function AeMapScreen() {
 
   return (
   <SafeAreaView style={styles.screen}>
+
     <View style={styles.container}>
       <Text>This is the Map</Text>
       <StatusBar style="auto" />
