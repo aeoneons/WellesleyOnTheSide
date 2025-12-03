@@ -11,7 +11,7 @@ import AeMapScreen from './Screens/AeMapScreen'
 import LogIn from './Screens/LogIn'
 
 const RootStack = createNativeStackNavigator({
-  initialRouteName: 'LogIn',
+  initialRouteName: 'Home',
   screens: {
     Home: HomeScreen,
     AeMap: AeMapScreen,

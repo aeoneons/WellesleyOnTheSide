@@ -16,8 +16,19 @@ export default function AeMapScreen() {
   <SafeAreaView style={styles.screen}>
 
     <View style={styles.container}>
-      <Text>This is the Map</Text>
-      <StatusBar style="auto" />
+      <MapView 
+        style={styles.map}
+        initialRegion={{
+          latitude: 42.29382386669834,
+          longitude: -71.30632218669392,
+          latitudeDelta: 0.01,
+          longitudeDelta: 0.01,
+        }}
+      >
+
+
+      </MapView>
+
     </View>
 
     
@@ -55,9 +66,9 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,         
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
+  },
+  map: {
+    flex: 1,
   },
   bottomBar: {
     padding: 16,      
