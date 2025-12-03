@@ -5,14 +5,14 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Text, TextInput, View } from 'react-native';
 import { RNPButton } from './RNPButton.js'; // Lyn's wrapper for react-native-paper button
 import LabeledTextInput from './LabeledTextInput.js';
-import styles from '../styles';
+import styles from '../styles.js';
 
 /*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
  * Modified and new imports for nonpersistent authentication
  *~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
 import { auth,  // Firebase authentication object
          useSignedInUser // hook for tracking whether user is signed in or not
-       } from '../firebaseInit-nonPersistentAuth'; 
+       } from '../firebaseInit-nonPersistentAuth.js'; 
 
 import { // for email/password signup (registration):
          createUserWithEmailAndPassword, sendEmailVerification,
@@ -21,14 +21,18 @@ import { // for email/password signup (registration):
          // for logging out:
          signOut
   } from "firebase/auth";
+import { useNavigation } from '@react-navigation/native';
+  
 
-export default function SignInOutPScreen( {changePscreen} ) {
 
+export default function LogIn() {
+  const navigation = useNavigation()
+  
   // Default email and password (simplifies testing)
   // const defaultEmail = ... your email here ...
   // const defaultPassword = ... your password here ...
-  const defaultEmail = 'imara.wangia@gmail.com';
-  const defaultPassword = 'password' // A terrible password in general, but
+  const defaultEmail = 'jl145@wellesley.edu';
+  const defaultPassword = 'password123' // A terrible password in general, but
                                      // OK for testing Firebase authentication
 
   /**  State variable for email input; provide default email for testing */
@@ -132,7 +136,7 @@ export default function SignInOutPScreen( {changePscreen} ) {
 	
         setEmail(defaultEmail);
         setPassword(defaultPassword);
-        changePscreen('chat'); // Go to the Chat PseudoScreen
+        navigation.navigate('Home'); // Go to the Chat PseudoScreen
       } // No need for `else` b/c checkEmailVerification displays errorMsg
         // for unverified users
     } catch (error) {

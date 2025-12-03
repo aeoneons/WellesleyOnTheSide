@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import posts from '../TestingData/posts';
 
 
-export default function  HomeScreen() {
+export default function HomeScreen() {
   const navigation = useNavigation()
 
   const tempPhotos ={
@@ -48,7 +48,7 @@ export default function  HomeScreen() {
           <Text style={styles.caption}>
             {datam.Caption}
           </Text>
-          
+
         </View>
       )
 
@@ -72,22 +72,18 @@ export default function  HomeScreen() {
         buttons={[
           {
             value:'LogIn',
-            label:'To Login'
+            label:'Logout'
           },
           {
             value:'Home',
-            label:'To Home'
+            label:'Home'
           },
           {
             value:'AeMap',
-            label:'To Map'
+            label:'Map'
           },
-          {
-            value:'NewAccount',
-            label:'To New Account'
-          }
         ]}/>
-    </SafeAreaView>
+      </SafeAreaView>
 
     
   );
