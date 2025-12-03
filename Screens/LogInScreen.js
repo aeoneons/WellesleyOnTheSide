@@ -210,7 +210,7 @@ export default function LogIn() {
         />
         <RNPButton 
            title='Sign Up' 
-           onPress={signUpUserEmailPassword}
+           onPress={() => navigation.navigate('NewUser')}
         />
       </View>
   );

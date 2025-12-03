@@ -9,6 +9,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import HomeScreen from './Screens/HomeScreen'
 import AeMapScreen from './Screens/AeMapScreen'
 import LogInScreen from './Screens/LogInScreen'
+import NewUserScreen from './Screens/NewUserScreen'
 
 const RootStack = createNativeStackNavigator({
   initialRouteName: 'LogIn',
@@ -18,6 +19,7 @@ const RootStack = createNativeStackNavigator({
     },
     AeMap: AeMapScreen,
     LogIn: LogInScreen,
+    NewUser: NewUserScreen
   },
 });
 
