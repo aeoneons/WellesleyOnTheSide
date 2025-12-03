@@ -10,7 +10,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import HomeScreen from './Screens/HomeScreen'
 import AeMapScreen from './Screens/AeMapScreen'
 import LogInScreen from './Screens/LogInScreen'
-import NewUserScreen from './Screens/NewUserScreen'
+import ProfileScreen from './Screens/ProfileScreen'
 
 
 
@@ -18,15 +18,25 @@ const myScreens = createBottomTabNavigator({
   screens: {
     Home: HomeScreen,
     AeMap: AeMapScreen,
-    NewUser: NewUserScreen
+    Profile: LogInScreen
   }
 })
 
 const RootStack = createNativeStackNavigator({
   initialRouteName: 'LogIn',
   screens: {
-    LogIn: LogInScreen,
-    WellesleyGO: myScreens
+    LogIn: {
+      screen: LogInScreen,
+      options: {
+        headerBackVisible: false
+      }
+    },
+    WellesleyGO: {
+      screen: myScreens,
+      options: {
+        headerBackVisible: false
+      }
+    }
   },
 });
 

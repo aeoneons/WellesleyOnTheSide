@@ -162,6 +162,7 @@ export default function LogIn() {
   async function logOut() {
     console.log(`signOut for email ${signedInUser.email}`);
     await signOut(auth);
+    navigation.navigate('LogIn')
   }
 
   /*
