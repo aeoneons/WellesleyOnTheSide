@@ -1,11 +1,11 @@
 
 
-export default posts = [ {
+const posts = [ {
 'UID': 1,  
 "Vote": 0,
 "Caption": "Hi Here dog!!!!!",
 "Tags": ['Eastside', 'Dog'],
-"Photo/Video": '1',
+"PhotoVideo": '1',
 'TimeTaken': '2015-09-26T12:37:01.000Z',
 'Author': 'Dog :)',
 'coord': {
@@ -19,7 +19,7 @@ export default posts = [ {
 "Vote": -100,
 "Caption": "Hi uh goose white",
 "Tags": ['Sev', 'Goose'],
-"Photo/Video": '2',
+"PhotoVideo": '2',
 'TimeTaken': '2015-09-26T12:37:01.000Z',
 'Author': 'Goose',
 'coord': {
@@ -33,7 +33,7 @@ export default posts = [ {
 "Vote": 200,
 "Caption": "ngl i dont know what to put here",
 "Tags": ['Eastside'],
-"Photo/Video": '3',
+"PhotoVideo": '3',
 'TimeTaken': '2015-09-26T12:37:01.000Z',
 'Author': 'Quinty',
 'coord': {
@@ -41,7 +41,6 @@ export default posts = [ {
 	'Latitude': 0.0
     }
 }
-
-
-
 ]
+
+export default posts
