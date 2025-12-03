@@ -6,22 +6,30 @@ import {
   useNavigation,
 } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import HomeScreen from './Screens/HomeScreen'
 import AeMapScreen from './Screens/AeMapScreen'
 import LogInScreen from './Screens/LogInScreen'
 import NewUserScreen from './Screens/NewUserScreen'
 
+
+
+const myScreens = createBottomTabNavigator({
+  screens: {
+    Home: HomeScreen,
+    AeMap: AeMapScreen,
+    NewUser: NewUserScreen
+  }
+})
+
 const RootStack = createNativeStackNavigator({
   initialRouteName: 'LogIn',
   screens: {
-    Home: {
-      screen: HomeScreen,
-    },
-    AeMap: AeMapScreen,
     LogIn: LogInScreen,
-    NewUser: NewUserScreen
+    WellesleyGO: myScreens
   },
 });
+
 
 const Navigation = createStaticNavigation(RootStack);
 

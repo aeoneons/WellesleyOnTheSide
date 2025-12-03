@@ -23,7 +23,6 @@ export default function AeMap() {
     <Marker
       key = {post.UID}
       coordinate={post.coord}
-      title= {post.Title}
       description={post.Caption}
     >
     <View style={styles.marker}>
@@ -55,24 +54,6 @@ export default function AeMap() {
     </View>
 
     
-
-    <SegmentedButtons
-        value={'AeMap'}
-        onValueChange={toNewScreen}
-        buttons={[
-          {
-            value:'LogIn',
-            label:'Logout'
-          },
-          {
-            value:'Home',
-            label:'Home'
-          },
-          {
-            value:'AeMap',
-            label:'Map'
-          },
-        ]}/>
     </SafeAreaView>
 
   );

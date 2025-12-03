@@ -57,7 +57,6 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.screen}>
-
       <FlatList
         data = {posts}
         keyExtractor={post => post.UID}
@@ -66,23 +65,6 @@ export default function HomeScreen() {
       
       />
 
-      <SegmentedButtons
-        value={'Home'}
-        onValueChange={toNewScreen}
-        buttons={[
-          {
-            value:'LogIn',
-            label:'Logout'
-          },
-          {
-            value:'Home',
-            label:'Home'
-          },
-          {
-            value:'AeMap',
-            label:'Map'
-          },
-        ]}/>
       </SafeAreaView>
 
     

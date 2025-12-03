@@ -35,6 +35,7 @@ export default function LogIn() {
   const defaultEmail = 'jl145@wellesley.edu';
   const defaultPassword = 'password123' // A terrible password in general, but
                                      // OK for testing Firebase authentication
+  
 
   /**  State variable for email input; provide default email for testing */
   const [email, setEmail] = useState(defaultEmail); 
@@ -114,7 +115,6 @@ export default function LogIn() {
         setPassword('');
         
         const userDocRef = doc(db, 'Profiles', user.email)
-        console.log('Here')
         const olddoc = await getDoc(userDocRef)
 
         if (!olddoc.exists()) {
@@ -131,7 +131,7 @@ export default function LogIn() {
 
 
 
-        navigation.navigate('Home'); // Go to the Chat PseudoScreen
+        navigation.navigate('WellesleyGO'); // Go to the Home Screen
       } // No need for `else` b/c checkEmailVerification displays errorMsg
         // for unverified users
     } catch (error) {

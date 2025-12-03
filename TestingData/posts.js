@@ -2,7 +2,6 @@
 
 const posts = [ {
 'UID': 1,
-'Title': 'Pika',  
 "Vote": 0,
 "Caption": "Hi Here dog!!!!!",
 "Tags": ['Eastside', 'Dog'],
@@ -17,7 +16,6 @@ const posts = [ {
 
 {
 'UID': 2,  
-'Title': 'Turkey',  
 "Vote": -100,
 "Caption": "Hi uh goose white",
 "Tags": ['Sev', 'Goose'],
@@ -32,7 +30,6 @@ const posts = [ {
 
 {
 'UID': 3,  
-'Title': 'Penguin',  
 "Vote": 200,
 "Caption": "ngl i dont know what to put here",
 "Tags": ['Eastside'],
