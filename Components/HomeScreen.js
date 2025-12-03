@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useState, useContext } from 'react';
 import StateContext from './StateContext';
 import posts from '../TestingData/posts';
+import styles from '../styles.js';
 
 
 
@@ -78,33 +79,3 @@ export default function HomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,         
-    justifyContent: "space-between" 
-  },
-  container: {
-    flex: 1,         
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  bottomBar: {
-    padding: 16,      
-  },post: {
-    marginBottom: 30,
-  },
-  user: {
-    fontWeight: 'bold',
-    fontSize: 16,
-    padding: 10,
-  },
-  image: {
-    width: '100%',
-    height: 400,
-    backgroundColor: '#eee'
-  },
-  caption: {
-    padding: 10,
-  },
-});
