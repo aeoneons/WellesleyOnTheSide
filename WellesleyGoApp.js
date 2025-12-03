@@ -5,12 +5,16 @@ import {
   createStaticNavigation,
   useNavigation,
 } from '@react-navigation/native';
+import { useState } from "react";
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import HomeScreen from './Screens/HomeScreen'
-import AeMapScreen from './Screens/AeMapScreen'
-import LogInScreen from './Screens/LogInScreen'
-import ProfileScreen from './Screens/ProfileScreen'
+import HomeScreen from './Components/HomeScreen.js'
+import AeMapScreen from './Components/AeMapScreen.js'
+import LogInScreen from './Components/LogInScreen.js'
+import ProfileScreen from './Components/ProfileScreen.js'
+import StateContext from './Components/StateContext.js';
+import SignUpScreen from './Components/NewUserScreen.js'
+
 
 
 
@@ -36,7 +40,8 @@ const RootStack = createNativeStackNavigator({
       options: {
         headerBackVisible: false
       }
-    }
+    },
+    NewUser: SignUpScreen
   },
 });
 
@@ -44,5 +49,15 @@ const RootStack = createNativeStackNavigator({
 const Navigation = createStaticNavigation(RootStack);
 
 export default function App() {
-  return <Navigation />;
+  const [signedInUser, setSignedInUser] = useState(null);
+  const signInUser = user => (setSignedInUser(user))
+  const signOutUser = () => (setSignedInUser(null))
+  const signedInProps = { signedInUser, signInUser, signOutUser};
+
+  return (
+    <StateContext.Provider value={signedInProps}>
+      <Navigation />
+    </StateContext.Provider>  
+  
+  );
 }

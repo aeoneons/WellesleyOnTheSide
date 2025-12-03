@@ -1,12 +1,13 @@
 //import { StatusBar } from 'expo-status-bar';
 //import { StyleSheet, Text, View } from 'react-native';
 
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import { KeyboardAvoidingView, Text, TextInput, View } from 'react-native';
 import { RNPButton } from './RNPButton.js'; // Lyn's wrapper for react-native-paper button
 import LabeledTextInput from './LabeledTextInput.js';
 import styles from '../styles.js';
 import { getFirestore, doc, setDoc, FirestoreError, getDoc } from 'firebase/firestore';
+import StateContext from './StateContext.js';
 /*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
  * Modified and new imports for nonpersistent authentication
  *~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
@@ -28,6 +29,9 @@ import { useNavigation } from '@react-navigation/native';
 
 export default function LogIn() {
   const navigation = useNavigation()
+  const screenProps = useContext(StateContext);
+  const signedInProps = screenProps
+  function signIn(username) { signedInProps.signInUser(username); }
   
   // Default email and password (simplifies testing)
   // const defaultEmail = ... your email here ...
@@ -111,8 +115,6 @@ export default function LogIn() {
       if (checkEmailVerification(user)) {
         // Clear email/password inputs
         console.log(`signInUserEmailPassword for email '${email}' succeeded with verified user object ${JSON.stringify(userCredential.user)}.`);
-        setEmail('');
-        setPassword('');
         
         const userDocRef = doc(db, 'Profiles', user.email)
         const olddoc = await getDoc(userDocRef)
@@ -128,7 +130,7 @@ export default function LogIn() {
           await setDoc(userDocRef, profileData)
           console.log('New Profile Created')
         }
-
+        signIn(user)
 
 
         navigation.navigate('WellesleyGO'); // Go to the Home Screen

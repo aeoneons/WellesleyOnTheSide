@@ -3,11 +3,17 @@ import { StyleSheet, Text, View, FlatList, Image } from 'react-native';
 import { SegmentedButtons } from 'react-native-paper'
 import { useNavigation } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useState, useContext } from 'react';
+import StateContext from './StateContext';
 import posts from '../TestingData/posts';
+
 
 
 export default function HomeScreen() {
   const navigation = useNavigation()
+  const screenProps = useContext(StateContext);
+  const signedInProps = screenProps
+  const user = signedInProps.signedInUser
 
   const tempPhotos ={
     1: require('../TestingData/postpics/1.jpeg'),
@@ -26,7 +32,8 @@ export default function HomeScreen() {
 
       return (
         <View style={styles.post}>
-
+          <Text>{user.displayName}</Text>
+        
           <Text style={styles.user}>
             {datam.Author}
           </Text>
