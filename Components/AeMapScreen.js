@@ -15,15 +15,12 @@ export default function AeMap() {
     3: require('../TestingData/postpics/3.jpeg'),
   }
 
-  function toNewScreen(screen) {
-    navigation.navigate(screen)
-  }
-
   const markerMaker = posts.map((post) => 
     <Marker
       key = {post.UID}
       coordinate={post.coord}
       description={post.Caption}
+      title={post.Author}
     >
     <View style={styles.marker}>
       <Image

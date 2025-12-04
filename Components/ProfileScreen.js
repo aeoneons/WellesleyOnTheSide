@@ -15,10 +15,6 @@ export default function AeMap() {
     3: require('../TestingData/postpics/3.jpeg'),
   }
 
-  function toNewScreen(screen) {
-    navigation.navigate(screen)
-  }
-
   const markerMaker = posts.map((post) => 
     <Marker
       key = {post.UID}

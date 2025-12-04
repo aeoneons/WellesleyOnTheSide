@@ -21,10 +21,6 @@ export default function HomeScreen() {
     3: require('../TestingData/postpics/3.jpeg'),
   }
   
-  function toNewScreen(screen) {
-    navigation.navigate(screen)
-  }
-  
   const Posts = ({datam}) => {
       const time = datam.TimeTaken
       const imageSource = tempPhotos[datam.PhotoVideo]
@@ -32,7 +28,7 @@ export default function HomeScreen() {
 
       return (
         <View style={styles.post}>
-          <Text>{user.displayName}</Text>
+          
         
           <Text style={styles.user}>
             {datam.Author}
@@ -64,6 +60,7 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.screen}>
+      <Text>{`Hi ${user.displayName}!!!!`}</Text>
       <FlatList
         data = {posts}
         keyExtractor={post => post.UID}
