@@ -7,7 +7,6 @@ import MapView, { Marker } from 'react-native-maps';
 import posts from '../TestingData/posts';
 
 export default function AeMap() {
-  const navigation = useNavigation()
 
   const tempPhotos ={
     1: require('../TestingData/postpics/1.jpeg'),

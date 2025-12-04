@@ -5,80 +5,113 @@ import { useNavigation } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import MapView, { Marker } from 'react-native-maps';
 import posts from '../TestingData/posts';
+import { useContext, useState, useEffect } from 'react';
+import StateContext from './StateContext';
+import { getDocFromBase } from '../firebaseInit-nonPersistentAuth';
+import pika from '../TestingData/postpics/1.jpeg'
+import { TouchableOpacity } from 'react-native';
 
-export default function AeMap() {
+export default function ProfileScreen() {
   const navigation = useNavigation()
+  const [profileData, setProfileData] = useState({})
+  const screenProps = useContext(StateContext);
+  const signedInProps = screenProps
+  const user = signedInProps.signedInUser
 
-  const tempPhotos ={
-    1: require('../TestingData/postpics/1.jpeg'),
-    2: require('../TestingData/postpics/2.jpeg'),
-    3: require('../TestingData/postpics/3.jpeg'),
+  async function getProfileData() {
+    const profile = await getDocFromBase('Profiles', user.email)
+    setProfileData(profile)
   }
 
-  const markerMaker = posts.map((post) => 
-    <Marker
-      key = {post.UID}
-      coordinate={post.coord}
-      description={post.Caption}
-    >
-    <View style={styles.marker}>
-      <Image
-      style={styles.markerImage}
-      source = {tempPhotos[post.PhotoVideo]}
-      />
-    </View>
-    </Marker>
-  
-    )
+
+  useEffect(() => {
+    getProfileData()
+  }, [])
 
   return (
-  <SafeAreaView style={styles.screen}>
 
-    <View style={styles.container}>
-      <MapView 
-        style={styles.map}
-        initialRegion={{
-          latitude: 42.29382386669834,
-          longitude: -71.30632218669392,
-          latitudeDelta: 0.01,
-          longitudeDelta: 0.01,
-        }}>
-        
-        {markerMaker}
-      </MapView>
 
+  <View style={styles.screen}>
+
+    <TouchableOpacity style={styles.settingsButton} onPress={() => navigation.navigate('AddSettings')}>
+      <Text style={styles.settingsText}>Settings</Text>
+    </TouchableOpacity>
+
+    <View style={styles.card}>
+      <View style={styles.row}>
+
+
+      <Image source={pika} style={styles.avatar} />
+      
+
+      <View style={styles.rightSide}>
+        <Text style={styles.username}>{profileData.UserName}</Text>
+        <Text style={styles.bio}>{profileData.Summary}</Text>
+        <Text style={styles.likes}>{profileData.TotalUp}</Text>
+      </View>
+
+      </View>
     </View>
-
-    
-    </SafeAreaView>
+  </View>
 
   );
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,         
-    justifyContent: "space-between" 
-  },
-  container: {
-    flex: 1,         
-  },
-  map: {
-    flex: 1,
-  },
-  bottomBar: {
-    padding: 16,      
-  },
-  marker: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-    overflow: 'hidden',
-    borderWidth: 2,
-    borderColor: '#fff',
-  },
-  markerImage: {
-    width: '100%',
-    height: '100%',
-  },
+screen: {
+  flex: 1,
+  justifyContent: "flex-start",   
+  alignItems: "center",
+  paddingTop: 20, 
+},
+card: {
+  width: "100%",
+  maxWidth: 360,
+  backgroundColor: "white",
+  padding: 20,
+  borderRadius: 18,
+  shadowColor: "#000",
+  shadowOpacity: 0.08,
+  shadowRadius: 8,
+  elevation: 3,
+  marginTop: 70,  
+},
+row: {
+flexDirection: "row",
+alignItems: "flex-start",
+},
+avatar: {
+width: 80,
+height: 80,
+borderRadius: 80,
+marginRight: 15,
+},
+rightSide: {
+flex: 1,
+},
+username: {
+fontSize: 22,
+fontWeight: "700",
+},
+bio: {
+marginTop: 4,
+color: "#555",
+fontSize: 14,
+},
+likes: {
+marginTop: 8,
+fontSize: 15,
+fontWeight: "600",
+},settingsButton: {
+  position: "absolute",
+  top: 20,
+  right: 20,
+  padding: 8,
+},
+
+settingsText: {
+  fontSize: 16,
+  fontWeight: "600",
+  color: "#333",
+},
 });

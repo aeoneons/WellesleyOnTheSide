@@ -1,6 +1,6 @@
 //import { StatusBar } from 'expo-status-bar';
 //import { StyleSheet, Text, View } from 'react-native';
-
+import { getAllDocs } from '../firebaseInit-nonPersistentAuth.js';
 import { useState, useEffect } from 'react';
 import { KeyboardAvoidingView, Text, TextInput, View } from 'react-native';
 import { RNPButton } from './RNPButton.js'; // Lyn's wrapper for react-native-paper button
@@ -54,7 +54,6 @@ export default function NewUser() {
   async function signUpUserEmailPasswordName() {
     if (!isValidEmail(email)) { return; }
     if (!isValidPassword(password)) { return; }   
-    if (!isValidUsername(username)) { return; }
 
     
 
@@ -118,10 +117,6 @@ export default function NewUser() {
     return true;    
   }
 
-  function isValidUsername(usernameString) {
-    //TODO check if the usernameString is a unqiue one across the profiles in the database
-    return true
-  }
 
 
   /*
@@ -163,7 +158,7 @@ export default function NewUser() {
           placeholder='Enter your username'     
           defaultValue={''}
           onChangeText={ text => {setUsername(text);  setErrorMsg('');} }
-          keyboardType='default' // includes @ character
+          keyboardType='default'
       />
   );
 

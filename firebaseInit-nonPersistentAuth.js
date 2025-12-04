@@ -9,7 +9,8 @@
 
 // firebaseConfig holds credentials for Firebase project
 import { firebaseConfig } from "./firebaseConfig.js"
-import { getFirestore, getDocs, collection } from "firebase/firestore";
+import { getFirestore, getDocs, collection, doc, } from "firebase/firestore";
+import { getDoc } from "firebase/firestore";
 /**
  * Create a Firebase app named `firebaseApp` that's necessary for 
  * accessing all firebase features
@@ -24,12 +25,21 @@ export const auth = getAuth();
 export const db = getFirestore(firebaseApp)
 
 
+export async function getDocFromBase(colName, id) {
+  const userRef = doc(db, colName, id)
+  const d = await getDoc(userRef)
+  return d.data()
+}
+
 export async function getAllDocs(colName) {
   const colRef = collection(db, colName)
   try {
     const getSnap = await getDocs(colRef)
     const docs = []
-    getSnap.forEach((doc) => docs.push({id: doc.id, data: doc.data}))
+    
+    getSnap.forEach((doc) => docs.push({id: doc.id, data: doc.data()}))
+
+    return docs
 
   } catch (error) {
     console.log(`failed becuase ${error}`)

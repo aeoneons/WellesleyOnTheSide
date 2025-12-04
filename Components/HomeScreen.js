@@ -11,7 +11,6 @@ import styles from '../styles.js';
 
 
 export default function HomeScreen() {
-  const navigation = useNavigation()
   const screenProps = useContext(StateContext);
   const signedInProps = screenProps
   const user = signedInProps.signedInUser
