@@ -5,14 +5,14 @@ export default StyleSheet.create({
   screen: {
       flex: 1,
       paddingTop: Constants.statusBarHeight,
-      backgroundColor: '#fff',
+      backgroundColor: '#f5badbff',
       alignItems: 'center',
       justifyContent: 'center',
   },
   pscreen: {
       flex: 1,
       paddingTop: Constants.statusBarHeight,
-      backgroundColor: '#fff',
+      backgroundColor: '#f5badbff',
       alignItems: 'center',
       justifyContent: 'center',
   },
@@ -205,6 +205,34 @@ export default StyleSheet.create({
     // fontSize: 30,
     // backgroundColor: 'yellow',
     // elevation: 10,
-  }
+  },
+  screen: {
+    flex: 1,         
+    justifyContent: "space-between" 
+  },
+  container: {
+    flex: 1,         
+    backgroundColor: '#fff',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  bottomBar: {
+    padding: 16,      
+  },post: {
+    marginBottom: 30,
+  },
+  user: {
+    fontWeight: 'bold',
+    fontSize: 16,
+    padding: 10,
+  },
+  image: {
+    width: '100%',
+    height: 400,
+    backgroundColor: '#eee'
+  },
+  caption: {
+    padding: 10,
+  },
 
   });
