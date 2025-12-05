@@ -2,7 +2,7 @@
 //import { StyleSheet, Text, View } from 'react-native';
 
 import { useContext, useState } from 'react';
-import { KeyboardAvoidingView, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Text, TextInput, View, Image} from 'react-native';
 import { RNPButton } from './RNPButton.js'; // Lyn's wrapper for react-native-paper button
 import LabeledTextInput from './LabeledTextInput.js';
 import styles from '../styles.js';
@@ -266,6 +266,8 @@ export default function LogIn() {
 
   return (
     <View style={styles.pscreen}>
+      <Image src={ require('../TestingData/postpics/goose-free-vector.png') } />
+      <Text style={styles.WellesleyGOText}>Wellesley Go</Text>
       {signInUpPane()}
       <SignOutPane/>
     </View>

@@ -4,10 +4,10 @@ import Constants from 'expo-constants';
 export default StyleSheet.create({
   screen: {
       flex: 1,
-      paddingTop: Constants.statusBarHeight,
+      //paddingTop: Constants.statusBarHeight,
       backgroundColor: '#f5badbff',
-      alignItems: 'center',
-      justifyContent: 'center',
+      //alignItems: 'center',
+      justifyContent: 'space-between',
   },
   pscreen: {
       flex: 1,
@@ -39,11 +39,6 @@ export default StyleSheet.create({
       borderColor: 'coral',
       backgroundColor: 'pink',
   },
-  buttonHolder: {
-      flexDirection: "row",
-      flexWrap: "wrap",
-      justifyContent: 'center',
-  },
   hidden: {
       display: 'none',
   },
@@ -71,6 +66,7 @@ export default StyleSheet.create({
       paddingHorizontal: 16,
       borderColor: "rgba(0, 0, 0, 0.2)",
       borderWidth: 1,
+      marginTop:3,
       marginBottom: 8,
   },
   buttonHolder: {
@@ -106,6 +102,12 @@ export default StyleSheet.create({
     fontWeight: 'bold',
     color: 'white',
  },
+  WellesleyGOText:{ 
+    fontSize: 45,
+    fontFamily: 'Poppins',
+    fontWeight: 'bold',
+    color: 'plum'
+  },
   errorBox: {
       width: '80%',
       borderWidth: 1,
@@ -163,7 +165,7 @@ export default StyleSheet.create({
   },
   textInputArea: {
     fontSize: 14, 
-    padding: 5,
+    padding:3,
   },
   composeButton: {
       alignItems: 'center',
@@ -196,39 +198,33 @@ export default StyleSheet.create({
     width: '100%',
     height: '100%', 
   },
-  pscreen: {
-    flex: 1,
-    flexDirection: 'column',
-    justifyContent: 'center',
-  },
-  pscreenButtons: {
-    // fontSize: 30,
-    // backgroundColor: 'yellow',
-    // elevation: 10,
-  },
-  screen: {
-    flex: 1,         
-    justifyContent: "space-between" 
-  },
   container: {
     flex: 1,         
-    backgroundColor: '#fff',
+    backgroundColor: '#f774a2ff',
     alignItems: 'center',
     justifyContent: 'center',
   },
   bottomBar: {
     padding: 16,      
-  },post: {
+  },
+  post: {
+    alignItems: 'center',
+    borderRadius: 20,
+    backgroundColor: '#f774a2ff',
     marginBottom: 30,
   },
   user: {
+
     fontWeight: 'bold',
-    fontSize: 16,
+    fontSize: 20,
     padding: 10,
   },
   image: {
-    width: '100%',
-    height: 400,
+    alignItems:'center',
+    height: 300,
+    borderRadius: 20,
+    width: 300,
+    //height: 400,
     backgroundColor: '#eee'
   },
   caption: {
