@@ -52,8 +52,9 @@ export default StyleSheet.create({
   }, 
   labeledInput: {
       width: "100%",
+      margintop: 100,
       alignItems: 'center',
-      justifyContent: 'center',
+      justifyContent: 'top',
   }, 
   inputLabel: {
       fontSize: 20,
@@ -66,10 +67,11 @@ export default StyleSheet.create({
       paddingHorizontal: 16,
       borderColor: "rgba(0, 0, 0, 0.2)",
       borderWidth: 1,
-      marginTop:3,
+      marginTop:15,
       marginBottom: 8,
   },
   buttonHolder: {
+    
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
@@ -81,6 +83,7 @@ export default StyleSheet.create({
       justifyContent: 'center',
       borderRadius: 10,
       elevation: 3,
+      backgroundcolor: '#a35dffff', 
       // backgroundColor: 'steelblue',
       margin: 3,
   },
@@ -103,10 +106,12 @@ export default StyleSheet.create({
     color: 'white',
  },
   WellesleyGOText:{ 
+    borderColor:'red',
+    marginBottom: 40,
     fontSize: 45,
     fontFamily: 'Poppins',
     fontWeight: 'bold',
-    color: 'plum'
+    color: '#6846b2ff',
   },
   errorBox: {
       width: '80%',
@@ -229,6 +234,14 @@ export default StyleSheet.create({
   },
   caption: {
     padding: 10,
+  },
+  logo: {
+    
+    alignItems:'center',  
+    height: 250,
+    borderRadius: 20,
+    //width: 200,
+    objectFit: 'contain',
   },
 
   });

@@ -266,8 +266,8 @@ export default function LogIn() {
 
   return (
     <View style={styles.pscreen}>
-      <Image src={ require('../TestingData/postpics/goose-free-vector.png') } />
-      <Text style={styles.WellesleyGOText}>Wellesley Go</Text>
+      <Text style={styles.WellesleyGOText}>WellesleyGO</Text>
+      <Image source={require('../TestingData/postpics/white+goose.jpeg') } style={styles.logo}/>
       {signInUpPane()}
       <SignOutPane/>
     </View>
