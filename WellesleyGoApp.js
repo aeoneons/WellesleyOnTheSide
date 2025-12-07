@@ -23,7 +23,6 @@ const myScreens = createBottomTabNavigator({
   screens: {
     Home: HomeScreen,
     AeMap: AeMapScreen,
-    Profile: LogInScreen,
     GenProfile: ProfileScreen
   }
 })
@@ -44,7 +43,8 @@ const RootStack = createNativeStackNavigator({
       }
     },
     NewUser: SignUpScreen,
-    AddSettings: SettingScreen
+    AddSettings: SettingScreen,
+    Profile: LogInScreen,
   },
 });
 

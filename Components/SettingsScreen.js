@@ -14,6 +14,7 @@ import { doc, setDoc } from 'firebase/firestore';
 export default function SettingScreen() {
     const [newUsername, setNewUsername] = useState('');
     const [newBio, setNewBio] = useState('');
+    const navigation = useNavigation()
 
 
     const screenProps = useContext(StateContext);
@@ -55,6 +56,7 @@ export default function SettingScreen() {
     />
 
     <Button onPress={() => handleSave()}> Save </Button>
+    <Button onPress={() => navigation.navigate('Profile')}> Log Out? </Button>
 
   </View>
 

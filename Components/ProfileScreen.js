@@ -25,8 +25,9 @@ export default function ProfileScreen() {
 
 
   useEffect(() => {
+    console.log('a')
     getProfileData()
-  }, [])
+  })
 
   return (
 
