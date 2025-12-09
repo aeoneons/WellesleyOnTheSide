@@ -255,7 +255,7 @@ export default function LogIn() {
       <View
          // Using styles.hidden (with display 'none') and other styles
          // is another way to hide/show views. 
-         style={signedInUser?.emailVerified ? styles.signInOutPane : styles.hidden }
+         style={signedInUser?.emailVersssified ? styles.signInOutPane : styles.hidden }
       >
         <Text style={styles.pscreenText}>
           You are signed in as {signedInUser?.email}
@@ -265,9 +265,10 @@ export default function LogIn() {
   )
 
   return (
-    <View style={styles.pscreen}>
-      <Text style={styles.WellesleyGOText}>WellesleyGO</Text>
+    <View style={styles.screen}>
+    
       <Image source={require('../TestingData/postpics/white+goose.jpeg') } style={styles.logo}/>
+      <Text style={styles.WellesleyGOText}>WellesleyGo</Text>
       {signInUpPane()}
       <SignOutPane/>
     </View>

@@ -12,6 +12,7 @@ import pika from '../TestingData/postpics/1.jpeg'
 import { TouchableOpacity } from 'react-native';
 import { getFirestore, collection, query, where, orderBy, onSnapshot } from "firebase/firestore";
 import { ScrollView } from 'react-native';
+import styles from '../styles.js';
 
 
 export default function ProfileScreen() {
@@ -56,7 +57,7 @@ export default function ProfileScreen() {
 }, []);
 
 return (
-  <ScrollView style={{ flex: 1, width: '100%' }} contentContainerStyle={{ alignItems: 'center', paddingTop: 20 }}>
+  <ScrollView style={{ flex: 1, width: '100%',  backgroundColor: '#ffabcfff' }} contentContainerStyle={{ alignItems: 'center', paddingTop: 20}}>
     
     <TouchableOpacity style={styles.settingsButton} onPress={() => navigation.navigate('AddSettings')}>
       <Text style={styles.settingsText}>Settings</Text>
@@ -78,13 +79,7 @@ return (
         <Image
           key={p.id}
           source={{ uri: p.photoURL }}
-          style={{
-            width: '33.33%',
-            height: 120,
-            aspectRatio: 1,
-            borderWidth: 1,
-            borderColor: '#fff',
-          }}
+          style={styles.profileImage}
         />
       ))}
     </View>
@@ -93,61 +88,3 @@ return (
 );
 }
 
-const styles = StyleSheet.create({
-screen: {
-  flex: 1,
-  justifyContent: "flex-start",   
-  alignItems: "center",
-  paddingTop: 20, 
-},
-card: {
-  width: "100%",
-  maxWidth: 360,
-  backgroundColor: "white",
-  padding: 20,
-  borderRadius: 18,
-  shadowColor: "#000",
-  shadowOpacity: 0.08,
-  shadowRadius: 8,
-  elevation: 3,
-  marginTop: 70,  
-},
-row: {
-flexDirection: "row",
-alignItems: "flex-start",
-},
-avatar: {
-width: 80,
-height: 80,
-borderRadius: 80,
-marginRight: 15,
-},
-rightSide: {
-flex: 1,
-},
-username: {
-fontSize: 22,
-fontWeight: "700",
-},
-bio: {
-marginTop: 4,
-color: "#555",
-fontSize: 14,
-},
-likes: {
-marginTop: 8,
-fontSize: 15,
-fontWeight: "600",
-},settingsButton: {
-  position: "absolute",
-  top: 20,
-  right: 20,
-  padding: 8,
-},
-
-settingsText: {
-  fontSize: 16,
-  fontWeight: "600",
-  color: "#333",
-},
-});

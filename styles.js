@@ -1,21 +1,28 @@
 import { StyleSheet } from 'react-native';
 import Constants from 'expo-constants';
+import MapView, { Marker } from 'react-native-maps';
 
 export default StyleSheet.create({
   screen: {
       flex: 1,
-      //paddingTop: Constants.statusBarHeight,
-      backgroundColor: '#f5badbff',
-      //alignItems: 'center',
-      justifyContent: 'space-between',
-  },
-  pscreen: {
-      flex: 1,
       paddingTop: Constants.statusBarHeight,
-      backgroundColor: '#f5badbff',
+      backgroundColor: '#ffabcfff',
       alignItems: 'center',
       justifyContent: 'center',
+      //justifyContent: 'space-between',
+      //justifyContent: "flex-start",   
   },
+  mapScreen: {
+    flex: 1,         
+    justifyContent: "space-between" 
+  },
+  loginScreen: {
+      flex: 1,
+      paddingTop: Constants.statusBarHeight,
+      backgroundColor: '#ffabcfff',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
   pscreenText: {
     textAlign: 'center',
     fontSize: 25
@@ -46,11 +53,13 @@ export default StyleSheet.create({
       display: 'flex',
   },
   loginLogoutPane: {
+      
       flex: 3, 
       alignItems: 'center',
       justifyContent: 'center',
   }, 
   labeledInput: {
+      
       width: "100%",
       margintop: 100,
       alignItems: 'center',
@@ -106,12 +115,13 @@ export default StyleSheet.create({
     color: 'white',
  },
   WellesleyGOText:{ 
+    margintop: 100,
     borderColor:'red',
-    marginBottom: 40,
-    fontSize: 45,
+    marginBottom: 20,
+    fontSize: 40,
     fontFamily: 'Poppins',
     fontWeight: 'bold',
-    color: '#6846b2ff',
+    color: '#7359abff',
   },
   errorBox: {
       width: '80%',
@@ -191,21 +201,18 @@ export default StyleSheet.create({
       color: 'white',
   },
   signInOutPane: {
-    flex: 3, 
+    //flex:, 
+    margintop:10,
     alignItems: 'center',
     justifyContent: 'center',
  },
  container: {
     flex: 1,
     justifyContent: 'center',
-    backgroundColor: '#ecf0f1',
+    backgroundColor: '#5ec5deff',
     padding: 20,
     width: '100%',
     height: '100%', 
-  },
-  container: {
-    flex: 1,         
-    backgroundColor: '#f774a2ff',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -213,19 +220,18 @@ export default StyleSheet.create({
     padding: 16,      
   },
   post: {
+    display: 'flex',
     alignItems: 'center',
     borderRadius: 20,
-    backgroundColor: '#f774a2ff',
+    backgroundColor: '#fac5dcff',
     marginBottom: 30,
   },
   user: {
-
     fontWeight: 'bold',
     fontSize: 20,
     padding: 10,
   },
   image: {
-    alignItems:'center',
     height: 300,
     borderRadius: 20,
     width: 300,
@@ -233,15 +239,120 @@ export default StyleSheet.create({
     backgroundColor: '#eee'
   },
   caption: {
+    fontSize: 20,
+    fontFamily: 'Amatic SC',
+    //fontWeight: 'bold',
+    textAlign: 'center',
     padding: 10,
+    color: '#6e6e6eff',
+    
   },
   logo: {
-    
+    //marginTop:1,
+    marginBottom: 30,
     alignItems:'center',  
-    height: 250,
+    height: 140,
     borderRadius: 20,
-    //width: 200,
     objectFit: 'contain',
   },
+  greeting: {
+    textAlign:'center',
+    fontSize: 20,
+    fontFamily: 'Poppins',
+    fontWeight: 'bold',
+    color: '#7359abff',
 
+  },
+  
+card: {
+  width: "100%",
+  maxWidth: 360,
+  backgroundColor: "white",
+  padding: 10,
+  borderRadius: 18,
+  shadowColor: "#000",
+  shadowOpacity: 0.08,
+  shadowRadius: 8,
+  elevation: 3,
+  marginTop: 70,
+  marginBottom: 50,  
+},
+
+row: {
+flexDirection: "row",
+alignItems: "flex-start",
+},
+avatar: {
+width: 80,
+height: 80,
+borderRadius: 80,
+marginRight: 15,
+},
+rightSide: {
+flex: 1,
+},
+username: {
+fontSize: 22,
+fontWeight: "700",
+},
+bio: {
+marginTop: 4,
+color: "#555",
+fontSize: 14,
+},
+likes: {
+marginTop: 8,
+fontSize: 15,
+fontWeight: "600",
+
+},
+settingsButton: {
+  position: "absolute",
+  top: 20,
+  right: 20,
+  padding: 8,
+  backgroundColor: '#f891beff',
+  borderRadius: 10,
+
+},
+settingsText: {
+  fontSize: 16,
+  fontWeight: "600",
+  color: "#333",
+},
+profileImage: 
+{
+  width: '33.33%',
+  height: 120,
+  aspectRatio: 1,
+  borderWidth: 1,
+  borderColor: '#fff',
+  },
+  mapScreen: {
+    flex: 1,  
+    backgroundColor: '#ffabcfff',
+    //alignItems: 'center',       
+    justifyContent: "space-between" 
+  },
+  mapContainer: {
+    flex: 1,         
+  },
+  map: {
+    flex: 1,
+  },
+  bottomBar: {
+    padding: 16,      
+  },
+  marker: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    overflow: 'hidden',
+    borderWidth: 2,
+    borderColor: '#fff',
+  },
+  markerImage: {
+    width: '100%',
+    height: '100%',
+  },
   });

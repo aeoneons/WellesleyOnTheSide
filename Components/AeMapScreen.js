@@ -5,6 +5,7 @@ import { useNavigation } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import MapView, { Marker } from 'react-native-maps';
 import posts from '../TestingData/posts';
+import styles from '../styles.js';
 
 export default function AeMap() {
   const navigation = useNavigation()
@@ -33,9 +34,9 @@ export default function AeMap() {
     )
 
   return (
-  <SafeAreaView style={styles.screen}>
+  <SafeAreaView style={styles.mapScreen}>
 
-    <View style={styles.container}>
+    <View style={styles.mapContainer}>
       <MapView 
         style={styles.map}
         initialRegion={{
@@ -56,30 +57,3 @@ export default function AeMap() {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,         
-    justifyContent: "space-between" 
-  },
-  container: {
-    flex: 1,         
-  },
-  map: {
-    flex: 1,
-  },
-  bottomBar: {
-    padding: 16,      
-  },
-  marker: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-    overflow: 'hidden',
-    borderWidth: 2,
-    borderColor: '#fff',
-  },
-  markerImage: {
-    width: '100%',
-    height: '100%',
-  },
-});

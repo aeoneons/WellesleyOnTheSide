@@ -27,8 +27,10 @@ const myScreens = createBottomTabNavigator({
     Home: HomeScreen,
     AeMap: AeMapScreen,
     GenProfile: ProfileScreen,
-    Post: TakePhotoScreen
+    Post: TakePhotoScreen,
+    
   }
+  
 })
 
 const RootStack = createNativeStackNavigator({
@@ -37,13 +39,15 @@ const RootStack = createNativeStackNavigator({
     LogIn: {
       screen: LogInScreen,
       options: {
+        headerShown:false,
         headerBackVisible: false
       }
     },
     WellesleyGO: {
       screen: myScreens,
       options: {
-        headerBackVisible: false
+      headerShown:false,
+      headerBackVisible: false
       }
     },
     NewUser: SignUpScreen,

@@ -72,7 +72,6 @@ useEffect(() => {
       return (
         <View style={styles.post}>
           
-        
           <Text style={styles.user}>
             {datam.Author}
           </Text>
@@ -115,7 +114,7 @@ useEffect(() => {
 
   return (
     <SafeAreaView style={styles.screen}>
-      <Text>{`Hi ${user.displayName}!!!!`}</Text>
+      <Text style = {styles.greeting}>{`Hi ${user.displayName}!!!!`}</Text>
       <FlatList
         data = {posts}
         keyExtractor={post => post.id}
@@ -123,7 +122,6 @@ useEffect(() => {
         renderItem={(post) => <Posts datam={post.item}> </Posts>} 
       
       />
-
       </SafeAreaView>
 
     
