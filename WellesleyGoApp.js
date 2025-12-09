@@ -15,6 +15,9 @@ import ProfileScreen from './Components/ProfileScreen.js'
 import StateContext from './Components/StateContext.js';
 import SignUpScreen from './Components/NewUserScreen.js'
 import SettingScreen from './Components/SettingsScreen.js';
+import TakePhotoScreen from './Components/TakePhotoScreen.js';
+import EditPostScreen from './Components/EditPostScreen.js';
+
 
 
 
@@ -23,7 +26,8 @@ const myScreens = createBottomTabNavigator({
   screens: {
     Home: HomeScreen,
     AeMap: AeMapScreen,
-    GenProfile: ProfileScreen
+    GenProfile: ProfileScreen,
+    Post: TakePhotoScreen
   }
 })
 
@@ -45,6 +49,13 @@ const RootStack = createNativeStackNavigator({
     NewUser: SignUpScreen,
     AddSettings: SettingScreen,
     Profile: LogInScreen,
+
+    EditPost: {
+      screen: EditPostScreen,
+      options: {
+        headerShown: false
+      }
+    }
   },
 });
 

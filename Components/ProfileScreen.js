@@ -10,6 +10,9 @@ import StateContext from './StateContext';
 import { getDocFromBase } from '../firebaseInit-nonPersistentAuth';
 import pika from '../TestingData/postpics/1.jpeg'
 import { TouchableOpacity } from 'react-native';
+import { getFirestore, collection, query, where, orderBy, onSnapshot } from "firebase/firestore";
+import { ScrollView } from 'react-native';
+
 
 export default function ProfileScreen() {
   const navigation = useNavigation()
@@ -17,6 +20,8 @@ export default function ProfileScreen() {
   const screenProps = useContext(StateContext);
   const signedInProps = screenProps
   const user = signedInProps.signedInUser
+  const [userPosts, setUserPosts] = useState([]);
+  const db = getFirestore();
 
   async function getProfileData() {
     const profile = await getDocFromBase('Profiles', user.email)
@@ -25,37 +30,67 @@ export default function ProfileScreen() {
 
 
   useEffect(() => {
-    console.log('a')
+    if (!user) return; // wait until user is loaded
+
+    console.log("Signed-in user UID:", user.uid);
+
+    //console.log('a')
     getProfileData()
-  })
+    const q = query(
+      collection(db, "Posts"),
+      where("authorUID", "==", user.uid),
+      orderBy("createdAt", "desc")
+    );
 
-  return (
+  const unsub = onSnapshot(q, snap => {
+    const allPosts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    console.log("All posts:", allPosts);
 
+    const filteredPosts = allPosts.filter(p => p.authorUID === user.uid);
+    console.log("Posts matching current user:", filteredPosts);
 
-  <View style={styles.screen}>
+    setUserPosts(filteredPosts);
+  });
 
+  return unsub;
+}, []);
+
+return (
+  <ScrollView style={{ flex: 1, width: '100%' }} contentContainerStyle={{ alignItems: 'center', paddingTop: 20 }}>
+    
     <TouchableOpacity style={styles.settingsButton} onPress={() => navigation.navigate('AddSettings')}>
       <Text style={styles.settingsText}>Settings</Text>
     </TouchableOpacity>
 
     <View style={styles.card}>
       <View style={styles.row}>
-
-
-      <Image source={pika} style={styles.avatar} />
-      
-
-      <View style={styles.rightSide}>
-        <Text style={styles.username}>{profileData.UserName}</Text>
-        <Text style={styles.bio}>{profileData.Summary}</Text>
-        <Text style={styles.likes}>{profileData.TotalUp}</Text>
-      </View>
-
+        <Image source={pika} style={styles.avatar} />
+        <View style={styles.rightSide}>
+          <Text style={styles.username}>{profileData.UserName}</Text>
+          <Text style={styles.bio}>{profileData.Summary}</Text>
+          <Text style={styles.likes}>{profileData.TotalUp}</Text>
+        </View>
       </View>
     </View>
-  </View>
 
-  );
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', width: '100%' }}>
+      {userPosts.map((p) => (
+        <Image
+          key={p.id}
+          source={{ uri: p.photoURL }}
+          style={{
+            width: '33.33%',
+            height: 120,
+            aspectRatio: 1,
+            borderWidth: 1,
+            borderColor: '#fff',
+          }}
+        />
+      ))}
+    </View>
+
+  </ScrollView>
+);
 }
 
 const styles = StyleSheet.create({
