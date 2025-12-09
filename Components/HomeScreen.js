@@ -1,5 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View, FlatList, Image } from 'react-native';
+import { StyleSheet, Text, View, FlatList, Image,TouchableHighlight} from 'react-native';
 import { SegmentedButtons } from 'react-native-paper'
 import { useNavigation } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -12,6 +12,9 @@ import { useEffect } from "react";
 import { doc, deleteDoc } from "firebase/firestore";
 import { ref, deleteObject } from "firebase/storage";
 import { storage } from "../firebaseConfig";
+import pika from '../TestingData/postpics/1.jpeg'
+
+//import trashcan from '../TestingData/trashcan.jpeg'
 
 
 
@@ -77,17 +80,19 @@ useEffect(() => {
           </Text>
 
           <Image
+          
             source={imageSource}
-            style = {styles.image}
+            style = {styles.postImage}
           />
 
           <View>
-            <Text>
-              {tags.map((tag) => `#${tag}`)}
-            </Text>
-            <Text>
+            <Text style = {styles.time}>
               {time}
             </Text>
+            <Text style = {styles.tag}>
+              {tags.map((tag) => `#${tag}`)}
+            </Text>
+            
           </View>
 
           <Text style={styles.caption}>
@@ -95,16 +100,17 @@ useEffect(() => {
           </Text>
 
           {datam.authorUID === user.uid && (
-            <Text
+            <TouchableHighlight
               style={{
                 color: "red",
                 marginTop: 10,
                 fontWeight: "bold"
               }}
+              //source={pika}
               onPress={() => handleDelete(datam)}
-            >
-              delete post
-            </Text>
+            ><Image source={require('../TestingData/postpics/trash.jpeg') }  style={styles.trashImage}></Image>
+            </TouchableHighlight>
+
           )}
         </View>
       )

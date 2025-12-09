@@ -165,6 +165,12 @@ export default StyleSheet.create({
     paddingLeft: 5,
     color:'gray',
   },
+  time:{
+    textAlign: 'right',
+    marginRight: 30,
+    paddingLeft: 5,
+    color:'gray',
+  },
   messageAuthor: {
     paddingLeft: 5,
     color:'blue',
@@ -220,13 +226,28 @@ export default StyleSheet.create({
     padding: 16,      
   },
   post: {
+    width:375,
     display: 'flex',
-    alignItems: 'center',
+    //alignItems: 'center',
     borderRadius: 20,
     backgroundColor: '#fac5dcff',
     marginBottom: 30,
   },
+  postImage: {
+    height: 330,
+    borderRadius: 10,
+    width: 330,
+    //height: 400,
+    backgroundColor: '#eee',
+    alignSelf: 'center',
+    marginBottom: 30,
+    //justifyContent: 'left',
+    //alignItems: 'center',
+  },
   user: {
+    textAlign: 'left',
+    marginLeft: 10,
+    marginBottom: 20,
     fontWeight: 'bold',
     fontSize: 20,
     padding: 10,
@@ -266,10 +287,10 @@ export default StyleSheet.create({
   
 card: {
   width: "100%",
-  maxWidth: 360,
-  backgroundColor: "white",
+  maxWidth: 370,
+  backgroundColor: '#fd88bbff',
   padding: 10,
-  borderRadius: 18,
+  borderRadius: 12,
   shadowColor: "#000",
   shadowOpacity: 0.08,
   shadowRadius: 8,
@@ -283,6 +304,8 @@ flexDirection: "row",
 alignItems: "flex-start",
 },
 avatar: {
+borderColor: 'white',
+borderWidth:5,
 width: 80,
 height: 80,
 borderRadius: 80,
@@ -355,4 +378,31 @@ profileImage:
     width: '100%',
     height: '100%',
   },
+  postsGrid:{ 
+    display: 'flex',
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    width: '100%' 
+  },
+  trashImage:{
+    height: 40,
+    width: 40,
+    //height: 400,
+    //backgroundColor: '#eee',
+    alignSelf: 'right',
+    //justifyContent: 'center',
+    marginLeft: 330,
+    marginBottom: 7,
+
+    objectFit: 'contain',
+  },
+  tag:{
+    fontSize: 14,
+    fontFamily: 'Amatic SC',
+    //fontWeight: 'bold',
+    textAlign: 'left',
+    marginLeft: 10,
+    padding: 10,
+    color: 'black',
+  }
   });

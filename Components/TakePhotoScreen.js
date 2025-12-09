@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, Button, Image, TouchableOpacity } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { useNavigation } from '@react-navigation/native';
+import styles from '../styles.js';
 
 export default function TakePhotoScreen() {
   const navigation = useNavigation();
@@ -20,9 +21,10 @@ export default function TakePhotoScreen() {
   };
 
   return (
-    <View style={{ flex:1, justifyContent:'center', alignItems:'center' }}>
+    <View style={styles.screen}>
+      <View style = {styles.card}>
       <Text>Upload a photo and make a post!</Text>
-      
+      </View>
       <TouchableOpacity onPress={pickImage}>
         <Text style={{ fontSize:18, marginTop:20 }}>Choose from your Camera Roll</Text>
       </TouchableOpacity>

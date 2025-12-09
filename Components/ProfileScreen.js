@@ -8,7 +8,7 @@ import posts from '../TestingData/posts';
 import { useContext, useState, useEffect } from 'react';
 import StateContext from './StateContext';
 import { getDocFromBase } from '../firebaseInit-nonPersistentAuth';
-import pika from '../TestingData/postpics/1.jpeg'
+import pika from '../TestingData/postpics/1.jpeg';
 import { TouchableOpacity } from 'react-native';
 import { getFirestore, collection, query, where, orderBy, onSnapshot } from "firebase/firestore";
 import { ScrollView } from 'react-native';
@@ -74,7 +74,7 @@ return (
       </View>
     </View>
 
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', width: '100%' }}>
+    <View style={styles.postsGrid}>
       {userPosts.map((p) => (
         <Image
           key={p.id}
