@@ -3,14 +3,17 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import { useState, useContext } from "react";
 import StateContext from './StateContext';
 
-import { getFirestore, collection, addDoc, updateDoc } from "firebase/firestore";
+import { getFirestore, collection, addDoc, updateDoc, doc, setDoc } from "firebase/firestore";
 import { getAuth } from "firebase/auth";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { storage, db, auth } from "../firebaseConfig";
 import { Switch } from 'react-native';
+import { getDocFromBase } from '../firebaseInit-nonPersistentAuth';
+import { getAllDocs } from '../firebaseInit-nonPersistentAuth';
 
 
 export default function EditPostScreen() {
+  const [profileData, setProfileData] = useState({})
   const navigation = useNavigation();
   const route = useRoute();
   const { selectedPhoto } = route.params;
@@ -18,9 +21,25 @@ export default function EditPostScreen() {
   const [Caption, setCaption] = useState("");
   const [tags, setTags] = useState("");
   const [locationPublic, setLocationPublic] = useState(true);
+  const screenProps = useContext(StateContext);
+  const signedInProps = screenProps
+  const user = signedInProps.signedInUser
+  const [postnum, setPostNum] = useState('0')
 
+  async function getProfileData() {
+      const profile = await getDocFromBase('Profiles', user.email)
+      setProfileData(profile)
+
+      const allPosts = await getAllDocs('Posts')
+      const postnums = allPosts.map((doc) => doc.data).map((data) => data.ID).sort()
+      if (postnums.length === 0) {setPostNum('0'); return;}
+      setPostNum(JSON.stringify(parseInt(postnums.at(-1))+1))
+  }
+
+  getProfileData()
 
   const handlePost = async () => {
+    
     try {
       // convert local photo to blob
       const response = await fetch(selectedPhoto);
@@ -33,17 +52,26 @@ export default function EditPostScreen() {
       const photoURL = await getDownloadURL(storageRef);
 
       // save Firestore document
-      const docRef = await addDoc(collection(db, "Posts"), {
+
+      const postDocRef = doc(db, 'Posts', postnum)
+
+      const postData = {
         authorUID: signedInUser.uid,
-        Author: signedInUser.displayName ?? "",
+        Author: profileData.UserName ?? "",
         photoURL,
         photoPath: path,
         Caption,
         tags: tags.split(",").map(t => t.trim()).filter(t => t.length > 0),
-        createdAt: Date.now()
-      });
+        createdAt: Date.now(),
+        Vote: 0,
+        ID: postnum,
+        coords: {
+          latitude: "42.29337682458581",
+          longitude :"-71.3044247655259"   //TEMP
+        }
+      };
 
-      await updateDoc(docRef, { id: docRef.id });
+      await setDoc(postDocRef, postData);
 
       navigation.navigate("WellesleyGO", { screen: "Home" });
 
