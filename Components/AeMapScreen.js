@@ -25,7 +25,7 @@ export default function AeMap() {
   
   const markerMaker = posts.map((post) => 
     <Marker
-      key = {post.UID}
+      key = {post.ID}
       coordinate={post.coords}
       description={post.Caption}
       title={post.Author}
@@ -83,7 +83,7 @@ export default function AeMap() {
       </MapView>
 
     </View>
-    <Button onPress={showstuff}> TESTING </Button>
+    {/* <Button onPress={showstuff}> TESTING </Button>  */}
 
     
     </SafeAreaView>

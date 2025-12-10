@@ -17,6 +17,7 @@ import SignUpScreen from './Components/NewUserScreen.js'
 import SettingScreen from './Components/SettingsScreen.js';
 import TakePhotoScreen from './Components/TakePhotoScreen.js';
 import EditPostScreen from './Components/EditPostScreen.js';
+import GenTakePhoto from './Components/GenTakePhotoScreen.js';
 
 
 
@@ -28,6 +29,7 @@ const myScreens = createBottomTabNavigator({
     AeMap: AeMapScreen,
     GenProfile: ProfileScreen,
     Post: TakePhotoScreen,
+    Take: GenTakePhoto
     
   }
   

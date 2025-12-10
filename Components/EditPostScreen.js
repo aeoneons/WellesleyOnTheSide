@@ -1,6 +1,6 @@
 import { View, TextInput, Text, Image, Button, TouchableOpacity } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { useState, useContext } from "react";
+import { useState, useContext, useEffect } from "react";
 import StateContext from './StateContext';
 
 import { getFirestore, collection, addDoc, updateDoc, doc, setDoc } from "firebase/firestore";
@@ -10,6 +10,9 @@ import { storage, db, auth } from "../firebaseConfig";
 import { Switch } from 'react-native';
 import { getDocFromBase } from '../firebaseInit-nonPersistentAuth';
 import { getAllDocs } from '../firebaseInit-nonPersistentAuth';
+import * as Location from 'expo-location';
+import { subscribe } from 'firebase/data-connect';
+
 
 
 export default function EditPostScreen() {
@@ -25,6 +28,33 @@ export default function EditPostScreen() {
   const signedInProps = screenProps
   const user = signedInProps.signedInUser
   const [postnum, setPostNum] = useState('0')
+  const [location, setLocation] = useState({})
+  const [gottenLocation, setgottenLocation] = useState(false)
+
+
+
+
+
+  async function startTracking() {
+    let permission = await Location.requestForegroundPermissionsAsync();
+    console.log('here')
+    if (permission.status !== 'granted') {
+      console.log('aaa')
+      return;
+    }
+    const subscription = await Location.getCurrentPositionAsync(
+      {accuracy: Location.Accuracy.BestForNavigation,
+        distanceInterval: 1,}
+    );
+
+    console.log('jere')
+    setLocation({latitude: subscription.coords.latitude, longitude: subscription.coords.longitude})
+    setgottenLocation(true)
+    console.log('done')
+  }
+
+  useEffect(() => {startTracking()
+    }, [])
 
   async function getProfileData() {
       const profile = await getDocFromBase('Profiles', user.email)
@@ -39,7 +69,7 @@ export default function EditPostScreen() {
   getProfileData()
 
   const handlePost = async () => {
-    
+    if (gottenLocation === false && locationPublic === true) return;
     try {
       // convert local photo to blob
       const response = await fetch(selectedPhoto);
@@ -65,10 +95,7 @@ export default function EditPostScreen() {
         createdAt: Date.now(),
         Vote: 0,
         ID: postnum,
-        coords: {
-          latitude: "42.29337682458581",
-          longitude :"-71.3044247655259"   //TEMP
-        }
+        coords: location
       };
 
       await setDoc(postDocRef, postData);
