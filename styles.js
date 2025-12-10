@@ -277,7 +277,7 @@ export default StyleSheet.create({
     objectFit: 'contain',
   },
   greeting: {
-    textAlign:'center',
+    textAlign: 'left',
     fontSize: 20,
     fontFamily: 'Poppins',
     fontWeight: 'bold',
@@ -310,6 +310,14 @@ width: 80,
 height: 80,
 borderRadius: 80,
 marginRight: 15,
+},
+postAvatar: {
+borderColor: 'white',
+borderWidth:3,
+width: 60,
+height: 60,
+borderRadius: 80,
+marginLeft:10,
 },
 rightSide: {
 flex: 1,
@@ -404,5 +412,21 @@ profileImage:
     marginLeft: 10,
     padding: 10,
     color: 'black',
+  },
+  postCard:{
+    width: "95%",
+    alignSelf: 'center',
+    //textAlign: 'left',
+    maxWidth: 370,
+    backgroundColor: '#fb98c3ff',
+    padding: 7,
+    borderRadius: 12,
+    shadowColor: "#000",
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    elevation: 3,
+    marginTop: 20,
+    marginBottom: 10,  
+
   }
   });

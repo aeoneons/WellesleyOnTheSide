@@ -106,17 +106,22 @@ async function getProfileData() {
 
       return (
         <View style={styles.post}>
-          
+          <View style = {styles.postCard}>
+          <View style={styles.row}>
+           <Image
+            source={require('../TestingData/postpics/1.jpeg')}
+            style = {styles.postAvatar}
+          />
           <Text style={styles.user}>
             {datam.Author}
           </Text>
-
+          </View>
+          </View>
           <Image
           
             source={imageSource}
             style = {styles.postImage}
           />
-
           <View>
             <Text style = {styles.time}>
               {time}
@@ -124,7 +129,7 @@ async function getProfileData() {
             <Text style = {styles.tag}>
               {tags.map((tag) => `#${tag}`)}
             </Text>
-            
+
           </View>
 
           <Text style={styles.caption}>
