@@ -28,14 +28,22 @@ export default function GenTakePhoto() {
 
     const takePic = async () => {
         const pic = await camera.takePictureAsync()
-        console.log('b')
-        setThePic(pic)
-        savePic()
+        console.log('a')
+        // setThePic(pic)
+        // console.log('b')
+        savePic(pic)
+
     }
 
-    const savePic = async () => {
-        navigation.navigate("EditPost", {selectedPhoto: thePic.uri});
+    async function savePic(pic) {
+      console.log('c')
+      navigation.navigate("EditPost", {selectedPhoto: pic.uri});
     }
+
+    // const savePic = async () => {
+    //     console.log('c')
+    //     navigation.navigate("EditPost", {selectedPhoto: thePic.uri});
+    // }
 
     useEffect(() => {startCam()
     }, [])

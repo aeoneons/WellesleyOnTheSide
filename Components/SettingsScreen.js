@@ -73,6 +73,7 @@ export default function SettingScreen() {
                   const photoURL = await getDownloadURL(storageRef);
 
                   setDoc(userProfile, {UserName: newUsername, Summary: newBio, PhotoURL: photoURL}, {merge: true})
+                  console.log('Setting New Photo')
             
             } catch (error) {
                 console.log("error posting:", error);
@@ -95,6 +96,7 @@ export default function SettingScreen() {
         });
     
         if (!result.canceled) {
+            console.log('AJ')
           setNewPhoto(result.assets[0].uri)
         }
       };
