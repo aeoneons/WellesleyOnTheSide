@@ -36,8 +36,8 @@ export default function LogIn() {
   // Default email and password (simplifies testing)
   // const defaultEmail = ... your email here ...
   // const defaultPassword = ... your password here ...
-  const defaultEmail = 'jl145@wellesley.edu';
-  const defaultPassword = 'password123' // A terrible password in general, but
+  const defaultEmail = '';
+  const defaultPassword = '' // A terrible password in general, but
                                      // OK for testing Firebase authentication
   
 

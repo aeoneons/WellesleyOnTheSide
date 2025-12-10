@@ -14,6 +14,7 @@ import { ref, deleteObject } from "firebase/storage";
 import { storage } from "../firebaseConfig";
 import { getDocFromBase } from '../firebaseInit-nonPersistentAuth.js';
 import { setDoc } from 'firebase/firestore';
+import { getAllDocs } from '../firebaseInit-nonPersistentAuth.js';
 //import trashcan from '../TestingData/trashcan.jpeg'
 
 
@@ -98,18 +99,46 @@ async function getProfileData() {
     const profile = await getDocFromBase('Profiles', user.email)
     setProfileData(profile)
   }
+
+async function getProfileURL(authorname) {
+  const allProfileDocs = await getAllDocs('Profiles')
+  const allProfileData = allProfileDocs.map((doc) => doc.data)
+  for (const data in allProfileData) {
+    if (allProfileData[data].UserName === authorname) {
+      return allProfileData[data].PhotoURL;
+    }
+  }
+}
   
   const Posts = ({datam}) => {
+      const [newurl, setUrl] = useState(null)
       const time = new Date(datam.createdAt).toLocaleString();
       const imageSource = { uri: datam.photoURL };
       const tags = datam.tags || [];
+
+      async function get() {
+        const url = getProfileURL(datam.Author)
+        setUrl(url)
+      }
+
+
+      useEffect(() => {
+        async function get() {
+        const url = await getProfileURL(datam.Author)
+        setUrl(url)
+            }
+          
+      get()
+  }, [])
+      
+
 
       return (
         <View style={styles.post}>
           <View style = {styles.postCard}>
           <View style={styles.row}>
            <Image
-            source={require('../TestingData/postpics/1.jpeg')}
+            source={{uri : newurl}}
             style = {styles.postAvatar}
           />
           <Text style={styles.user}>

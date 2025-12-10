@@ -13,7 +13,8 @@ import { doc, setDoc } from 'firebase/firestore';
 import { storage } from '../firebaseConfig';
 import * as ImagePicker from 'expo-image-picker';
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
-
+import { auth } from '../firebaseInit-nonPersistentAuth';
+import { signOut } from 'firebase/auth';
 
 export default function SettingScreen() {
     const [newUsername, setNewUsername] = useState('');
@@ -97,6 +98,13 @@ export default function SettingScreen() {
           setNewPhoto(result.assets[0].uri)
         }
       };
+    
+
+    async function logOut() {
+        navigation.navigate('LogIn')
+        await signOut(auth);
+        
+      }
 
 
 
@@ -121,7 +129,7 @@ export default function SettingScreen() {
     />
     <Button onPress={pickImage}> New Profile Photo </Button>
     <Button onPress={() => handleSave()}> Save </Button>
-    <Button onPress={() => navigation.navigate('Profile')}> Log Out? </Button>
+    <Button onPress={() => logOut()}> Log Out? </Button>
 
   </View>
 
