@@ -12,13 +12,14 @@ import { useEffect } from "react";
 import { doc, deleteDoc } from "firebase/firestore";
 import { ref, deleteObject } from "firebase/storage";
 import { storage } from "../firebaseConfig";
-import pika from '../TestingData/postpics/1.jpeg'
-
+import { getDocFromBase } from '../firebaseInit-nonPersistentAuth.js';
+import { setDoc } from 'firebase/firestore';
 //import trashcan from '../TestingData/trashcan.jpeg'
 
 
 
 export default function HomeScreen() {
+  const [profileData, setProfileData] = useState({})
   const screenProps = useContext(StateContext);
   const signedInProps = screenProps
   const user = signedInProps.signedInUser
@@ -27,11 +28,20 @@ export default function HomeScreen() {
 
   const db = getFirestore();
 
+
   // delete post + image
   const handleDelete = async (post) => {
     try {
       // delete firestore doc
       await deleteDoc(doc(db, "Posts", post.id));
+
+      // delete imgage from profile posts
+      const userDocRef = doc(db, 'Profiles', user.email)
+
+      const beforePosts = profileData.Posts
+
+      await setDoc(userDocRef, {Posts: beforePosts.filter((oldpost) => oldpost !== post.ID)}, {merge: true})
+      
 
       // delete image from storage
       if (post.photoPath) {
@@ -60,12 +70,34 @@ useEffect(() => {
   return unsubscribe;
 }, []);
 
+  useEffect(() => {
+    if (!user) return; // wait until user is loaded
+
+    console.log("Signed-in user UID:", user.uid);
+
+    //console.log('a')
+    getProfileData()
+    const q = query(doc(db, 'Profiles', user.email));
+
+  const unsub = onSnapshot(q, snap => {
+    getProfileData()
+  });
+
+  return unsub;
+  }, []);
+
+
   /**
   const tempPhotos ={
     1: require('../TestingData/postpics/1.jpeg'),
     2: require('../TestingData/postpics/2.jpeg'),
     3: require('../TestingData/postpics/3.jpeg'),
   }*/
+
+async function getProfileData() {
+    const profile = await getDocFromBase('Profiles', user.email)
+    setProfileData(profile)
+  }
   
   const Posts = ({datam}) => {
       const time = new Date(datam.createdAt).toLocaleString();
@@ -117,10 +149,11 @@ useEffect(() => {
 
   }
 
+  
 
   return (
     <SafeAreaView style={styles.screen}>
-      <Text style = {styles.greeting}>{`Hi ${user.displayName}!!!!`}</Text>
+      <Text style = {styles.greeting}>{`Hi ${profileData.UserName}!!!!`}</Text>
       <FlatList
         data = {posts}
         keyExtractor={post => post.id}

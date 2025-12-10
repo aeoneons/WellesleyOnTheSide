@@ -83,9 +83,7 @@ export default function AeMap() {
       </MapView>
 
     </View>
-    {/* <Button onPress={showstuff}> TESTING </Button>  */}
-
-    
+    {/* <Button onPress={showstuff}> TESTING </Button>  */}    
     </SafeAreaView>
 
   );

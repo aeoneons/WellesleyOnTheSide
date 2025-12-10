@@ -125,7 +125,8 @@ export default function LogIn() {
             ProfilePicture: user.email,
             Summary: '',
             UserName: `user${user.uid}`,
-            TotalUp: 0
+            TotalUp: 0,
+            PhotoURL: ''
             }
 
           await setDoc(userDocRef, profileData)

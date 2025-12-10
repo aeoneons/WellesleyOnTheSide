@@ -53,7 +53,9 @@ export default function EditPostScreen() {
     console.log('done')
   }
 
-  useEffect(() => {startTracking()
+  useEffect(() => {
+    getProfileData()
+    startTracking()
     }, [])
 
   async function getProfileData() {
@@ -66,17 +68,17 @@ export default function EditPostScreen() {
       setPostNum(JSON.stringify(parseInt(postnums.at(-1))+1))
   }
 
-  getProfileData()
+
 
   const handlePost = async () => {
-    if (gottenLocation === false && locationPublic === true) return;
+    if (gottenLocation === false && locationPublic === true) {alert("Please Wait While We Get Your Location"); return;}
     try {
       // convert local photo to blob
       const response = await fetch(selectedPhoto);
       const blob = await response.blob();
 
       // upload to Firebase Storage
-      const path = `posts/${Date.now()}.jpg`;
+      const path = `posts/${postnum}.jpg`;
       const storageRef = ref(storage, path);
       await uploadBytes(storageRef, blob);
       const photoURL = await getDownloadURL(storageRef);
@@ -84,6 +86,9 @@ export default function EditPostScreen() {
       // save Firestore document
 
       const postDocRef = doc(db, 'Posts', postnum)
+      const userDocRef = doc(db, 'Profiles', user.email)
+
+      const beforePosts = profileData.Posts
 
       const postData = {
         authorUID: signedInUser.uid,
@@ -98,8 +103,11 @@ export default function EditPostScreen() {
         coords: location
       };
 
-      await setDoc(postDocRef, postData);
 
+      await setDoc(postDocRef, postData);
+      console.log(beforePosts)
+      await setDoc(userDocRef, {Posts: [...beforePosts, postnum]}, {merge: true})
+      
       navigation.navigate("WellesleyGO", { screen: "Home" });
 
     } catch (error) {

@@ -10,7 +10,7 @@ import StateContext from './StateContext';
 import { getDocFromBase } from '../firebaseInit-nonPersistentAuth';
 import pika from '../TestingData/postpics/1.jpeg';
 import { TouchableOpacity } from 'react-native';
-import { getFirestore, collection, query, where, orderBy, onSnapshot } from "firebase/firestore";
+import { getFirestore, collection, query, where, orderBy, onSnapshot, getDoc, doc } from "firebase/firestore";
 import { ScrollView } from 'react-native';
 import styles from '../styles.js';
 
@@ -45,16 +45,36 @@ export default function ProfileScreen() {
 
   const unsub = onSnapshot(q, snap => {
     const allPosts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    console.log("All posts:", allPosts);
+    console.log("All posts:", allPosts); 
 
     const filteredPosts = allPosts.filter(p => p.authorUID === user.uid);
     console.log("Posts matching current user:", filteredPosts);
-
+    getProfileData()
+    console.log(profileData)
     setUserPosts(filteredPosts);
   });
 
   return unsub;
 }, []);
+
+
+  useEffect(() => {
+    if (!user) return; // wait until user is loaded
+
+    console.log("Signed-in user UID:", user.uid);
+
+    //console.log('a')
+    getProfileData()
+    const q = query(doc(db, 'Profiles', user.email));
+
+  const unsub = onSnapshot(q, snap => {
+    getProfileData()
+  });
+
+  return unsub;
+  }, []);
+
+
 
 return (
   <ScrollView style={{ flex: 1, width: '100%',  backgroundColor: '#ffabcfff' }} contentContainerStyle={{ alignItems: 'center', paddingTop: 20}}>
@@ -65,7 +85,7 @@ return (
 
     <View style={styles.card}>
       <View style={styles.row}>
-        <Image source={pika} style={styles.avatar} />
+        <Image source={{uri : profileData.PhotoURL}} style={styles.avatar} />
         <View style={styles.rightSide}>
           <Text style={styles.username}>{profileData.UserName}</Text>
           <Text style={styles.bio}>{profileData.Summary}</Text>

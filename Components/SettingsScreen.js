@@ -6,32 +6,97 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import MapView, { Marker } from 'react-native-maps';
 import posts from '../TestingData/posts';
 import { TextInput } from 'react-native-paper';
-import { useState, useContext } from 'react';
-import { getAllDocs, db } from '../firebaseInit-nonPersistentAuth';
+import { useState, useContext, useEffect } from 'react';
+import { getAllDocs, db, getDocFromBase } from '../firebaseInit-nonPersistentAuth';
 import StateContext from './StateContext';
 import { doc, setDoc } from 'firebase/firestore';
+import { storage } from '../firebaseConfig';
+import * as ImagePicker from 'expo-image-picker';
+import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+
 
 export default function SettingScreen() {
     const [newUsername, setNewUsername] = useState('');
     const [newBio, setNewBio] = useState('');
+    const [newPhoto, setNewPhoto] = useState(null)
     const navigation = useNavigation()
+    const [profileData, setProfileData] = useState({})
+
 
 
     const screenProps = useContext(StateContext);
     const signedInProps = screenProps
     const user = signedInProps.signedInUser
 
+
+    async function getProfileData() {
+        const profile = await getDocFromBase('Profiles', user.email)
+        setProfileData(profile)
+    }
+
+    async function changeName(postID) {
+        const postRef = doc(db, 'Posts', postID)
+        await setDoc(postRef, {Author: newUsername}, {merge: true})
+    }
+
+    async function changeOldPostName() {
+        const needToChange = profileData.Posts
+        needToChange.forEach((post) => changeName(post))
+    }
+
+    useEffect(() => {
+        getProfileData()
+      }, []);
+
     async function handleSave() {
         const allDocs = await getAllDocs('Profiles')
         const userNameData = allDocs.map((doc) => doc.data).map((data) => data.UserName)
 
         if (userNameData.includes(newUsername)) {alert('Username Taken!'); return;}
+        if (newUsername === '') {alert('Please Choose A new Name'); return;}
+        if (newBio === '') {alert('Please Choose A New Bio'); return;}
         
         const userProfile = doc(db, 'Profiles', user.email)
-        setDoc(userProfile, {UserName: newUsername, Summary: newBio}, {merge: true})
-        console.log('YAAY')
+        
 
-    }   
+        if (newPhoto !== null) {
+            try {
+                  // convert local photo to blob
+                  const response = await fetch(newPhoto);
+                  const blob = await response.blob();
+            
+                  // upload to Firebase Storage
+                  const path = `posts/${user.email}.jpg`;
+                  const storageRef = ref(storage, path);
+                  await uploadBytes(storageRef, blob);
+                  const photoURL = await getDownloadURL(storageRef);
+
+                  setDoc(userProfile, {UserName: newUsername, Summary: newBio, PhotoURL: photoURL}, {merge: true})
+            
+            } catch (error) {
+                console.log("error posting:", error);
+            }
+        
+
+        console.log('YAAY')
+    } else {
+            setDoc(userProfile, {UserName: newUsername, Summary: newBio}, {merge: true})
+        }
+    changeOldPostName()
+    navigation.goBack()
+    }
+
+    const pickImage = async () => {
+        
+        let result = await ImagePicker.launchImageLibraryAsync({
+          mediaTypes: ImagePicker.MediaTypeOptions.Images,
+          quality: 1,
+        });
+    
+        if (!result.canceled) {
+          setNewPhoto(result.assets[0].uri)
+        }
+      };
 
 
 
@@ -54,7 +119,7 @@ export default function SettingScreen() {
         placeholder={'Enter new bio'}
     
     />
-
+    <Button onPress={pickImage}> New Profile Photo </Button>
     <Button onPress={() => handleSave()}> Save </Button>
     <Button onPress={() => navigation.navigate('Profile')}> Log Out? </Button>
 
