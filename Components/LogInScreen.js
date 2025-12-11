@@ -126,7 +126,7 @@ export default function LogIn() {
             Summary: '',
             UserName: `user${user.uid}`,
             TotalUp: 0,
-            PhotoURL: ''
+            PhotoURL: 'https://firebasestorage.googleapis.com/v0/b/wellesleygo-c52d1.firebasestorage.app/o/posts%2F8.jpg?alt=media&token=8333b55e-d0aa-4980-92cd-755cd899d92d'
             }
 
           await setDoc(userDocRef, profileData)

@@ -14,7 +14,6 @@ import { getFirestore, collection, query, where, orderBy, onSnapshot, getDoc, do
 import { ScrollView } from 'react-native';
 import styles from '../styles.js';
 
-const temp = "https://firebasestorage.googleapis.com/v0/b/wellesleygo-c52d1.firebasestorage.app/o/posts%2F8.jpg?alt=media&token=8333b55e-d0aa-4980-92cd-755cd899d92d"
 
 export default function ProfileScreen() {
   const navigation = useNavigation()
@@ -86,7 +85,7 @@ return (
 
     <View style={styles.card}>
       <View style={styles.row}>
-        <Image source={ profileData.PhotoURL !== "" ? {uri : profileData.PhotoURL} : {uri: temp} } style={styles.avatar} />
+        <Image source={ {uri : profileData.PhotoURL} } style={styles.avatar} />
         <View style={styles.rightSide}>
           <Text style={styles.username}>{profileData.UserName}</Text>
           <Text style={styles.bio}>{profileData.Summary}</Text>
