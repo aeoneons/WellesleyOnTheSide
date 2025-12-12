@@ -110,7 +110,7 @@ async function getProfileURL(authorname) {
   }
 }
 async function handleUp(id, profID) {
-    //if (profID === user.email) {alert("You can't vote on your own post."); return;} 
+    if (profID === user.email) {alert("You can't vote on your own post."); return;} 
     
     const postRef = doc(db, 'Posts', id)
     const profRef = doc(db, 'Profiles', profID)
@@ -145,7 +145,7 @@ async function handleUp(id, profID) {
   }
 
 async function handleDown(id, profID) {
-    //if (profID === user.email) {alert("You can't vote on your own post."); return;}
+    if (profID === user.email) {alert("You can't vote on your own post."); return;}
     const postRef = doc(db, 'Posts', id)
     const profRef = doc(db, 'Profiles', profID)
 
