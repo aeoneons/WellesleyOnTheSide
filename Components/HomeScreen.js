@@ -1,5 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View, FlatList, Image,TouchableHighlight} from 'react-native';
+import { StyleSheet, Text, View, FlatList, Image,TouchableHighlight, TouchableOpacity} from 'react-native';
 import { SegmentedButtons } from 'react-native-paper'
 import { useNavigation } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -7,9 +7,9 @@ import { useState, useContext } from 'react';
 import StateContext from './StateContext';
 //import posts from '../TestingData/posts';
 import styles from '../styles.js';
-import { getFirestore, collection, onSnapshot, query, orderBy } from "firebase/firestore";
+import { getFirestore, collection, onSnapshot, query, orderBy, Transaction } from "firebase/firestore";
 import { useEffect } from "react";
-import { doc, deleteDoc } from "firebase/firestore";
+import { doc, deleteDoc, runTransaction} from "firebase/firestore";
 import { ref, deleteObject } from "firebase/storage";
 import { storage } from "../firebaseConfig";
 import { getDocFromBase } from '../firebaseInit-nonPersistentAuth.js';
@@ -105,40 +105,110 @@ async function getProfileURL(authorname) {
   const allProfileData = allProfileDocs.map((doc) => doc.data)
   for (const data in allProfileData) {
     if (allProfileData[data].UserName === authorname) {
-      return allProfileData[data].PhotoURL;
+      return allProfileData[data];
     }
   }
 }
+async function handleUp(id, profID) {
+    //if (profID === user.email) {alert("You can't vote on your own post."); return;} 
+    
+    const postRef = doc(db, 'Posts', id)
+    const profRef = doc(db, 'Profiles', profID)
+    try {
+      await runTransaction(db, async (trans) => {
+        const postDoc = await trans.get(postRef);
+        const profDoc = await trans.get(profRef);
+        const newTotal = profDoc.data().TotalUp + 1;
+        const newCount = postDoc.data().Vote + 1;
+        const upVotedUsers = postDoc.data().WhoVoted.Up
+        const downVotedUsers = postDoc.data().WhoVoted.Down
+
+        if (downVotedUsers.includes(profID)) {alert('You already downvoted this post'); return;}
+        if (upVotedUsers.includes(profID)) {
+          console.log('removing upvote'); 
+
+          const newUpVotedUsers = upVotedUsers.filter((email) => email !== profID )
+          const newerCount = newCount - 2
+          const newerTotal = newTotal - 2
+
+          trans.update(postRef, {Vote: newerCount, WhoVoted: {Down: downVotedUsers, Up: newUpVotedUsers}})
+          trans.update(profRef, {TotalUp: newerTotal})
+          return;}
+
+        trans.update(postRef, {Vote: newCount, WhoVoted: {Down: downVotedUsers, Up: [...upVotedUsers, profID]}})
+        trans.update(profRef, {TotalUp: newTotal})
+      } )
+
+    } catch (error) {
+      console.log('Transaction Failed: ', error)
+    }
+  }
+
+async function handleDown(id, profID) {
+    //if (profID === user.email) {alert("You can't vote on your own post."); return;}
+    const postRef = doc(db, 'Posts', id)
+    const profRef = doc(db, 'Profiles', profID)
+
+    try {
+      await runTransaction(db, async (trans) => {
+        const postDoc = await trans.get(postRef);
+        const newCount = postDoc.data().Vote - 1;
+        const profDoc = await trans.get(profRef);
+        const upVotedUsers = postDoc.data().WhoVoted.Up
+        const downVotedUsers = postDoc.data().WhoVoted.Down
+
+        if (upVotedUsers.includes(profID)) {alert('You already upvoted this post'); return;}
+        if (downVotedUsers.includes(profID)) {
+          console.log('removing downvote'); 
+
+          const newDownVotedUsers = downVotedUsers.filter((email) => email !== profID )
+          const newerCount = newCount + 2
+
+          trans.update(postRef, {Vote: newerCount, WhoVoted: {Down: newDownVotedUsers, Up: upVotedUsers}})
+          return;}
+
+        trans.update(postRef, {Vote: newCount, WhoVoted: {Down: [...downVotedUsers, profID], Up: upVotedUsers}})
+        trans.update(postRef, {Vote: newCount})
+
+
+
+      
+      } )
+
+    } catch (error) {
+      console.log('Transaction Failed: ', error)
+    }
+
+  }
   
   const Posts = ({datam}) => {
-      const [newurl, setUrl] = useState(null)
+      const [profile, setNewProfile] = useState({})
       const time = new Date(datam.createdAt).toLocaleString();
       const imageSource = { uri: datam.photoURL };
       const tags = datam.tags || [];
+      const votes = datam.Vote
+      const id = datam.ID
 
-      async function get() {
-        const url = getProfileURL(datam.Author)
-        setUrl(url)
-      }
 
 
       useEffect(() => {
-        async function get() {
-        const url = await getProfileURL(datam.Author)
-        setUrl(url)
+        async function grab() {
+        const prof = await getProfileURL(datam.Author)
+        
+        setNewProfile(prof)
             }
           
-      get()
+      grab()
   }, [])
       
-
+      
 
       return (
         <View style={styles.post}>
           <View style = {styles.postCard}>
           <View style={styles.row}>
            <Image
-            source={{uri : newurl}}
+            source={{uri : profile.PhotoURL}}
             style = {styles.postAvatar}
           />
           <Text style={styles.user}>
@@ -160,11 +230,22 @@ async function getProfileURL(authorname) {
             </Text>
 
           </View>
-
+          
           <Text style={styles.caption}>
             {datam.Caption}
           </Text>
+          <View style={{flexDirection:'row'}}> 
 
+            <TouchableOpacity onPress={() => handleUp(id, profile.ProfilePicture)} style={styles.button}>
+              <Text>Up</Text>
+            </TouchableOpacity>
+
+            <Text> {votes} </Text>
+
+            <TouchableOpacity onPress={() => handleDown(id, profile.ProfilePicture)} style={styles.button}>
+              <Text>Down</Text>
+            </TouchableOpacity>
+          </View>
           {datam.authorUID === user.uid && (
             <TouchableHighlight
               style={{

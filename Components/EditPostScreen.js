@@ -100,7 +100,9 @@ export default function EditPostScreen() {
         createdAt: Date.now(),
         Vote: 0,
         ID: postnum,
-        coords: location
+        coords: location,
+        WhoVoted: {Up:[], Down:[]}
+
       };
 
 
