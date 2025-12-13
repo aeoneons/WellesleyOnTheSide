@@ -18,7 +18,7 @@ import SettingScreen from './Components/SettingsScreen.js';
 import TakePhotoScreen from './Components/TakePhotoScreen.js';
 import EditPostScreen from './Components/EditPostScreen.js';
 import GenTakePhoto from './Components/GenTakePhotoScreen.js';
-
+import PostScreen from './Components/PostScreen.js';
 
 
 
@@ -48,7 +48,7 @@ const RootStack = createNativeStackNavigator({
     WellesleyGO: {
       screen: myScreens,
       options: {
-      headerShown:false,
+      headerShown: false,
       headerBackVisible: false
       }
     },
@@ -61,6 +61,9 @@ const RootStack = createNativeStackNavigator({
       options: {
         headerShown: false
       }
+    },
+    PostScreen: {
+      screen: PostScreen
     }
   },
 });

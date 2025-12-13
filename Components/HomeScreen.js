@@ -15,11 +15,14 @@ import { storage } from "../firebaseConfig";
 import { getDocFromBase } from '../firebaseInit-nonPersistentAuth.js';
 import { setDoc } from 'firebase/firestore';
 import { getAllDocs } from '../firebaseInit-nonPersistentAuth.js';
+import { db } from '../firebaseInit-nonPersistentAuth.js';
+import { handleDown, handleUp } from './HandleVoting.js';
 //import trashcan from '../TestingData/trashcan.jpeg'
 
 
 
 export default function HomeScreen() {
+  const navigation = useNavigation()
   const [profileData, setProfileData] = useState({})
   const screenProps = useContext(StateContext);
   const signedInProps = screenProps
@@ -27,7 +30,6 @@ export default function HomeScreen() {
 
   const [posts, setPosts] = useState([]);
 
-  const db = getFirestore();
 
 
   // delete post + image
@@ -109,77 +111,6 @@ async function getProfileURL(authorname) {
     }
   }
 }
-async function handleUp(id, profID) {
-    if (profID === user.email) {alert("You can't vote on your own post."); return;} 
-    
-    const postRef = doc(db, 'Posts', id)
-    const profRef = doc(db, 'Profiles', profID)
-    try {
-      await runTransaction(db, async (trans) => {
-        const postDoc = await trans.get(postRef);
-        const profDoc = await trans.get(profRef);
-        const newTotal = profDoc.data().TotalUp + 1;
-        const newCount = postDoc.data().Vote + 1;
-        const upVotedUsers = postDoc.data().WhoVoted.Up
-        const downVotedUsers = postDoc.data().WhoVoted.Down
-
-        if (downVotedUsers.includes(profID)) {alert('You already downvoted this post'); return;}
-        if (upVotedUsers.includes(profID)) {
-          console.log('removing upvote'); 
-
-          const newUpVotedUsers = upVotedUsers.filter((email) => email !== profID )
-          const newerCount = newCount - 2
-          const newerTotal = newTotal - 2
-
-          trans.update(postRef, {Vote: newerCount, WhoVoted: {Down: downVotedUsers, Up: newUpVotedUsers}})
-          trans.update(profRef, {TotalUp: newerTotal})
-          return;}
-
-        trans.update(postRef, {Vote: newCount, WhoVoted: {Down: downVotedUsers, Up: [...upVotedUsers, profID]}})
-        trans.update(profRef, {TotalUp: newTotal})
-      } )
-
-    } catch (error) {
-      console.log('Transaction Failed: ', error)
-    }
-  }
-
-async function handleDown(id, profID) {
-    if (profID === user.email) {alert("You can't vote on your own post."); return;}
-    const postRef = doc(db, 'Posts', id)
-    const profRef = doc(db, 'Profiles', profID)
-
-    try {
-      await runTransaction(db, async (trans) => {
-        const postDoc = await trans.get(postRef);
-        const newCount = postDoc.data().Vote - 1;
-        const profDoc = await trans.get(profRef);
-        const upVotedUsers = postDoc.data().WhoVoted.Up
-        const downVotedUsers = postDoc.data().WhoVoted.Down
-
-        if (upVotedUsers.includes(profID)) {alert('You already upvoted this post'); return;}
-        if (downVotedUsers.includes(profID)) {
-          console.log('removing downvote'); 
-
-          const newDownVotedUsers = downVotedUsers.filter((email) => email !== profID )
-          const newerCount = newCount + 2
-
-          trans.update(postRef, {Vote: newerCount, WhoVoted: {Down: newDownVotedUsers, Up: upVotedUsers}})
-          return;}
-
-        trans.update(postRef, {Vote: newCount, WhoVoted: {Down: [...downVotedUsers, profID], Up: upVotedUsers}})
-        trans.update(postRef, {Vote: newCount})
-
-
-
-      
-      } )
-
-    } catch (error) {
-      console.log('Transaction Failed: ', error)
-    }
-
-  }
   
   const Posts = ({datam}) => {
       const [profile, setNewProfile] = useState({})
@@ -200,10 +131,16 @@ async function handleDown(id, profID) {
           
       grab()
   }, [])
+
+
+      function sendToPost() {
+        navigation.navigate('PostScreen', {post: datam, profile: profile})
+      }
       
       
 
       return (
+        <TouchableOpacity onPress={() => sendToPost()}> 
         <View style={styles.post}>
           <View style = {styles.postCard}>
           <View style={styles.row}>
@@ -236,13 +173,13 @@ async function handleDown(id, profID) {
           </Text>
           <View style={{flexDirection:'row'}}> 
 
-            <TouchableOpacity onPress={() => handleUp(id, profile.ProfilePicture)} style={styles.button}>
+            <TouchableOpacity onPress={() => handleUp(id, profile.ProfilePicture, user)} style={styles.button}>
               <Text>Up</Text>
             </TouchableOpacity>
 
             <Text> {votes} </Text>
 
-            <TouchableOpacity onPress={() => handleDown(id, profile.ProfilePicture)} style={styles.button}>
+            <TouchableOpacity onPress={() => handleDown(id, profile.ProfilePicture, user)} style={styles.button}>
               <Text>Down</Text>
             </TouchableOpacity>
           </View>
@@ -260,6 +197,7 @@ async function handleDown(id, profID) {
 
           )}
         </View>
+        </TouchableOpacity>
       )
 
   }
