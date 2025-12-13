@@ -404,6 +404,29 @@ profileImage:
 
     objectFit: 'contain',
   },
+  upVote:{
+    height: 30,
+    width: 30,
+    alignSelf: 'left',
+    //justifyContent: 'center',
+    marginLeft: 10,
+    marginRight:1,
+    marginBottom: 10,
+
+    objectFit: 'contain',
+
+  },
+   downVote:{
+    height: 25,
+    width: 25,
+    alignSelf: 'left',
+    //justifyContent: 'center',
+    marginLeft: 10,
+    marginBottom: 4,
+
+    objectFit: 'contain',
+
+  },
   tag:{
     fontSize: 14,
     fontFamily: 'Amatic SC',

@@ -174,13 +174,14 @@ async function getProfileURL(authorname) {
           <View style={{flexDirection:'row'}}> 
 
             <TouchableOpacity onPress={() => handleUp(id, profile.ProfilePicture, user)} style={styles.button}>
-              <Text>Up</Text>
+              <Image source={require('../TestingData/postpics/up.jpeg') }  style={styles.upVote}></Image>
+              
             </TouchableOpacity>
 
             <Text> {votes} </Text>
 
             <TouchableOpacity onPress={() => handleDown(id, profile.ProfilePicture, user)} style={styles.button}>
-              <Text>Down</Text>
+               <Image source={require('../TestingData/postpics/down.jpeg') }  style={styles.downVote}></Image>
             </TouchableOpacity>
           </View>
           {datam.authorUID === user.uid && (
