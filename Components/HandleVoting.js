@@ -19,6 +19,8 @@ export async function handleUp(id, profID, user) {
         const upVotedUsers = postDoc.data().WhoVoted.Up
         const downVotedUsers = postDoc.data().WhoVoted.Down
 
+        
+
         if (downVotedUsers.includes(profID)) {alert('You already downvoted this post'); return 0;}
         if (upVotedUsers.includes(profID)) {
 

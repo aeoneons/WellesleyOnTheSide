@@ -1,19 +1,13 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View, Image } from 'react-native';
-import { SegmentedButtons } from 'react-native-paper'
+import { Text, View, Image } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import MapView, { Marker } from 'react-native-maps';
-import posts from '../TestingData/posts';
 import { useContext, useState, useEffect } from 'react';
 import StateContext from './StateContext';
 import { getDocFromBase } from '../firebaseInit-nonPersistentAuth';
-import pika from '../TestingData/postpics/1.jpeg';
 import { TouchableOpacity } from 'react-native';
 import { getFirestore, collection, query, where, orderBy, onSnapshot, getDoc, doc } from "firebase/firestore";
 import { ScrollView } from 'react-native';
 import styles from '../styles.js';
-
+import { db } from '../firebaseConfig.js';
 
 export default function ProfileScreen() {
   const navigation = useNavigation()
@@ -22,58 +16,69 @@ export default function ProfileScreen() {
   const signedInProps = screenProps
   const user = signedInProps.signedInUser
   const [userPosts, setUserPosts] = useState([]);
-  const db = getFirestore();
 
   async function getProfileData() {
     const profile = await getDocFromBase('Profiles', user.email)
     setProfileData(profile)
   }
 
+  async function getPosts(postIds) {
+      const posts = postIds.map(async (id) => 
+      {
+        const postRef = doc(db, 'Posts', id)
+        const postDoc = await getDoc(postRef)
+        return (postDoc)
+      }
+      
+        )
+
+      const out = await Promise.all(posts)
+      return out
+    }
+
+
+//   useEffect(() => {
+//     if (!user) return; // wait until user is loaded
+
+//     console.log("Signed-in user UID:", user.uid);
+
+//     //console.log('a')
+//     const q = query(
+//       collection(db, "Posts"),
+//       where("authorUID", "==", user.uid),
+//       orderBy("createdAt", "desc")
+//     );
+
+//   const unsub = onSnapshot(q, snap => {
+//     const filteredPosts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+//     console.log("All posts:", filteredPosts); 
+
+//     getProfileData()
+//     setUserPosts(filteredPosts);
+//   });
+
+//   return unsub;
+// }, []);
+
 
   useEffect(() => {
     if (!user) return; // wait until user is loaded
 
     console.log("Signed-in user UID:", user.uid);
+    const q = doc(db, 'Profiles', user.email);
 
-    //console.log('a')
-    getProfileData()
-    const q = query(
-      collection(db, "Posts"),
-      where("authorUID", "==", user.uid),
-      orderBy("createdAt", "desc")
-    );
-
-  const unsub = onSnapshot(q, snap => {
-    const allPosts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    console.log("All posts:", allPosts); 
-
-    const filteredPosts = allPosts.filter(p => p.authorUID === user.uid);
-    console.log("Posts matching current user:", filteredPosts);
-    getProfileData()
-    console.log(profileData)
-    setUserPosts(filteredPosts);
-  });
-
-  return unsub;
-}, []);
-
-
-  useEffect(() => {
-    if (!user) return; // wait until user is loaded
-
-    console.log("Signed-in user UID:", user.uid);
-
-    //console.log('a')
-    getProfileData()
-    const q = query(doc(db, 'Profiles', user.email));
-
-  const unsub = onSnapshot(q, snap => {
-    getProfileData()
+    const unsub = onSnapshot(q, async (snap) => {
+      const postids = snap.data().Posts
+      const userposts = await getPosts(postids)
+      setUserPosts(userposts.map((thing) => thing.data()))
+      getProfileData()
   });
 
   return unsub;
   }, []);
 
+
+  
 
 
 return (
@@ -95,9 +100,11 @@ return (
     </View>
 
     <View style={styles.postsGrid}>
+
       {userPosts.map((p) => (
+        
         <Image
-          key={p.id}
+          key={p.ID}
           source={{ uri: p.photoURL }}
           style={styles.profileImage}
         />

@@ -125,10 +125,8 @@ async function getProfileURL(authorname) {
       useEffect(() => {
         async function grab() {
         const prof = await getProfileURL(datam.Author)
-        
         setNewProfile(prof)
             }
-          
       grab()
   }, [])
 
@@ -136,18 +134,25 @@ async function getProfileURL(authorname) {
       function sendToPost() {
         navigation.navigate('PostScreen', {post: datam, profile: profile})
       }
+
+      function sendToProfile() {
+        if (profile.UserName === profileData.UserName) {alert('You are not able to go to your own profile'); return;}
+        navigation.navigate('OtherProfileScreen', {profile: profile})
+      }
       
-      
+
 
       return (
         <TouchableOpacity onPress={() => sendToPost()}> 
         <View style={styles.post}>
           <View style = {styles.postCard}>
           <View style={styles.row}>
+          <TouchableOpacity onPress={() => sendToProfile()}>
            <Image
             source={{uri : profile.PhotoURL}}
             style = {styles.postAvatar}
           />
+          </TouchableOpacity>
           <Text style={styles.user}>
             {datam.Author}
           </Text>
