@@ -5,7 +5,7 @@ import { db } from '../firebaseInit-nonPersistentAuth.js';
 
 
 export async function handleUp(id, profID, user) {
-    //if (profID === user.email) {alert("You can't vote on your own post."); return 0;} 
+    if (profID === user.email) {alert("You can't vote on your own post."); return 0;} 
     
     const postRef = doc(db, 'Posts', id)
     const profRef = doc(db, 'Profiles', profID)
@@ -19,10 +19,12 @@ export async function handleUp(id, profID, user) {
         const upVotedUsers = postDoc.data().WhoVoted.Up
         const downVotedUsers = postDoc.data().WhoVoted.Down
 
-        if (downVotedUsers.includes(profID)) {alert('You already downvoted this post'); return 0;}
-        if (upVotedUsers.includes(profID)) {
+        
 
-          const newUpVotedUsers = upVotedUsers.filter((email) => email !== profID )
+        if (downVotedUsers.includes(user.email)) {alert('You already downvoted this post'); return 0;}
+        if (upVotedUsers.includes(user.email)) {
+
+          const newUpVotedUsers = upVotedUsers.filter((email) => email !== user.email )
           const newerCount = newCount - 2
           const newerTotal = newTotal - 2
 
@@ -31,7 +33,7 @@ export async function handleUp(id, profID, user) {
           return (-1);
         
         }
-        trans.update(postRef, {Vote: newCount, WhoVoted: {Down: downVotedUsers, Up: [...upVotedUsers, profID]}})
+        trans.update(postRef, {Vote: newCount, WhoVoted: {Down: downVotedUsers, Up: [...upVotedUsers, user.email]}})
         trans.update(profRef, {TotalUp: newTotal})
         return 1;
       } )
@@ -45,7 +47,7 @@ export async function handleUp(id, profID, user) {
 
 
 export async function handleDown(id, profID, user) {
-    //if (profID === user.email) {alert("You can't vote on your own post."); return 0;}
+    if (profID === user.email) {alert("You can't vote on your own post."); return 0;}
     const postRef = doc(db, 'Posts', id)
     const profRef = doc(db, 'Profiles', profID)
 
@@ -56,18 +58,18 @@ export async function handleDown(id, profID, user) {
         const upVotedUsers = postDoc.data().WhoVoted.Up
         const downVotedUsers = postDoc.data().WhoVoted.Down
 
-        if (upVotedUsers.includes(profID)) {alert('You already upvoted this post'); return 0;}
-        if (downVotedUsers.includes(profID)) {
+        if (upVotedUsers.includes(user.email)) {alert('You already upvoted this post'); return 0;}
+        if (downVotedUsers.includes(user.email)) {
         console.log('removing downvote'); 
 
-        const newDownVotedUsers = downVotedUsers.filter((email) => email !== profID )
+        const newDownVotedUsers = downVotedUsers.filter((email) => email !== user.email )
         const newerCount = newCount + 2
 
         trans.update(postRef, {Vote: newerCount, WhoVoted: {Down: newDownVotedUsers, Up: upVotedUsers}})
         return 1;
         }
 
-        trans.update(postRef, {Vote: newCount, WhoVoted: {Down: [...downVotedUsers, profID], Up: upVotedUsers}})
+        trans.update(postRef, {Vote: newCount, WhoVoted: {Down: [...downVotedUsers, user.email], Up: upVotedUsers}})
         trans.update(postRef, {Vote: newCount})
         return -1;
     })
