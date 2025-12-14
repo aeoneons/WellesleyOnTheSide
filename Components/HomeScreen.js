@@ -23,12 +23,14 @@ import { handleDown, handleUp } from './HandleVoting.js';
 
 export default function HomeScreen() {
   const navigation = useNavigation()
+  
   const [profileData, setProfileData] = useState({})
   const screenProps = useContext(StateContext);
   const signedInProps = screenProps
   const user = signedInProps.signedInUser
 
   const [posts, setPosts] = useState([]);
+  const [timeSortedPosts, setTimeSortedPosts] = useState([]);
 
 
 
@@ -139,9 +141,8 @@ async function getProfileURL(authorname) {
         if (profile.UserName === profileData.UserName) {alert('You are not able to go to your own profile'); return;}
         navigation.navigate('OtherProfileScreen', {profile: profile})
       }
+
       
-
-
       return (
         <TouchableOpacity onPress={() => sendToPost()}> 
         <View style={styles.post}>
@@ -208,10 +209,33 @@ async function getProfileURL(authorname) {
 
   }
 
-  
+  function sortByTime(){
+        //const sortedPosts = [...posts].sort((a,b)=> a.time.)
+        const sortedPosts = [...posts].sort((a,b)=> b.time - a.time);
+        setTimeSortedPosts(sortedPosts);
+
+  }
+  function sortByPolularity(){
+        
+   }
+
 
   return (
     <SafeAreaView style={styles.screen}>
+      
+      
+      <View style={{flexDirection:'row'}}> 
+
+      <TouchableOpacity onPress={() => sortByTime()} style={styles.filter}>
+          <Text>Newest</Text>
+        </TouchableOpacity>
+
+      <TouchableOpacity onPress={() => sortByPolularity()} style={styles.filter}>
+          <Text>Most Popular</Text>
+      </TouchableOpacity>
+
+    </View>
+
       <Text style = {styles.greeting}>{`Hi ${profileData.UserName}!!!!`}</Text>
       <FlatList
         data = {posts}

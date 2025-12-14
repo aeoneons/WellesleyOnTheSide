@@ -68,7 +68,7 @@ export default function AeMap() {
 
   return (
   <SafeAreaView style={styles.mapScreen}>
-
+    <Text style = {styles.mapHeader}>{"See animals near you!"}</Text>
     <View style={styles.mapContainer}>
       <MapView 
         style={styles.map}

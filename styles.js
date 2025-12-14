@@ -161,8 +161,7 @@ export default StyleSheet.create({
     borderWidth: 1,
     borderColor: 'blue',
   },
-  messageDateTime: {
-    paddingLeft: 5,
+  messageDateTime: {    //paddingLeft: 1,
     color:'gray',
   },
   time:{
@@ -228,16 +227,20 @@ export default StyleSheet.create({
   post: {
     width:375,
     display: 'flex',
+    borderColor:'#fca0c8ff',
+    borderWidth: 5,
     //alignItems: 'center',
     borderRadius: 20,
     backgroundColor: '#fac5dcff',
     marginBottom: 30,
   },
   postImage: {
-    height: 330,
+    height: 300,
     borderRadius: 10,
-    width: 330,
+    width: 300,
     //height: 400,
+    borderColor: 'white',
+    borderWidth:3,
     backgroundColor: '#eee',
     alignSelf: 'center',
     marginBottom: 30,
@@ -278,11 +281,20 @@ export default StyleSheet.create({
   },
   greeting: {
     textAlign: 'left',
-    fontSize: 20,
-    fontFamily: 'Poppins',
+    fontSize: 25,
+    fontFamily: 'Lora',
     fontWeight: 'bold',
-    color: '#7359abff',
+    color: '#000000ff',
+    marginBottom: 15,
 
+  },
+  mapHeader:{
+    textAlign: 'center',
+    fontSize: 25,
+    fontFamily: 'Lora',
+    fontWeight: 'bold',
+    color: 'black',
+    marginBottom: 15,
   },
   
 card: {
@@ -399,7 +411,7 @@ profileImage:
     //backgroundColor: '#eee',
     alignSelf: 'right',
     //justifyContent: 'center',
-    marginLeft: 330,
+    marginLeft: 320,
     marginBottom: 7,
 
     objectFit: 'contain',
@@ -433,7 +445,7 @@ profileImage:
     //fontWeight: 'bold',
     textAlign: 'left',
     marginLeft: 10,
-    padding: 10,
+    padding: 4,
     color: 'black',
   },
   postCard:{
@@ -449,7 +461,15 @@ profileImage:
     shadowRadius: 8,
     elevation: 3,
     marginTop: 20,
-    marginBottom: 10,  
-
-  }
+    marginBottom: 20,  
+  },
+  filter:{
+    //marginTop: 10,
+    fontSize: 30,
+    marginLeft: 100,
+    fontFamily: 'Lora',
+    color: 'grey',
+    fontWeight: 'bold',
+    marginBottom: 10,
+  },
   });

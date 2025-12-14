@@ -33,8 +33,12 @@ const myScreens = createBottomTabNavigator({
     Take: GenTakePhoto,  
   },
   screenOptions: {
-        headerShown:false,
-  }
+    headerShown:false,
+    tabBarActiveTintColor: "white",
+    tabBarActiveBackgroundColor: "#ffabcfff",
+    tabBarStyle:{height:90}   
+ },
+  
   
 })
 
@@ -53,6 +57,7 @@ const RootStack = createNativeStackNavigator({
       options: {
         headerShown: false,
         headerBackVisible: false
+      
       }
     },
     NewUser: SignUpScreen,
@@ -73,6 +78,7 @@ const RootStack = createNativeStackNavigator({
     }
 
   },
+  
 });
 
 
@@ -85,8 +91,9 @@ export default function App() {
   const signedInProps = { signedInUser, signInUser, signOutUser};
 
   return (
-    <StateContext.Provider value={signedInProps}>
-      <Navigation />
+    <StateContext.Provider value={signedInProps} >
+      <Navigation 
+      />
     </StateContext.Provider>  
   
   );
