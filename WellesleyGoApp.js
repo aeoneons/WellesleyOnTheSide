@@ -20,6 +20,7 @@ import EditPostScreen from './Components/EditPostScreen.js';
 import GenTakePhoto from './Components/GenTakePhotoScreen.js';
 import PostScreen from './Components/PostScreen.js';
 import OtherProfileScreen from './Components/OtherProfileScreen.js';
+import FilterScreen from './Components/FilterScreen.js';
 
 
 
@@ -75,6 +76,9 @@ const RootStack = createNativeStackNavigator({
     },
     OtherProfileScreen: {
       screen: OtherProfileScreen
+    },
+    FilterScreen: {
+      screen: FilterScreen
     }
 
   },

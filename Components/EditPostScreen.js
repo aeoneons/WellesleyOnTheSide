@@ -12,7 +12,7 @@ import { getDocFromBase } from '../firebaseInit-nonPersistentAuth';
 import { getAllDocs } from '../firebaseInit-nonPersistentAuth';
 import * as Location from 'expo-location';
 import { subscribe } from 'firebase/data-connect';
-
+import { MultipleSelectList } from 'react-native-dropdown-select-list';
 
 
 export default function EditPostScreen() {
@@ -31,9 +31,29 @@ export default function EditPostScreen() {
   const [location, setLocation] = useState({})
   const [gottenLocation, setgottenLocation] = useState(false)
 
-
-
-
+  const [selected, setSelected] = useState([]);
+  const tagOptions = [
+        { key:'1', value: 'dog '},
+        { key:'2', value: 'cat '},
+        { key:'3', value: 'squirell '},
+        { key:'4', value: 'turkey '},
+        { key:'5', value: 'rabbit '},
+        { key:'6', value: 'hawk '},
+        { key:'7', value: 'duck '},
+        { key:'8', value: 'beaver '},
+        { key:'9', value: 'groundhog '},
+        { key:'10', value: 'white goose '},
+        { key:'11', value: 'eastside '},
+        { key:'12', value: 'westside '},
+        { key:'13', value: 'academic quad '},
+        { key:'14', value: 'sev green '},
+        { key:'15', value: 'sci '},
+        { key:'16', value: 'lulu '},
+        { key:'17', value: 'quint '},
+        { key:'18', value: 'tower court '},
+        { key:'19', value: 'stone d '},
+        { key:'20', value: 'chipmunk '},
+      ]
 
   async function startTracking() {
     let permission = await Location.requestForegroundPermissionsAsync();
@@ -68,7 +88,9 @@ export default function EditPostScreen() {
       setPostNum(JSON.stringify(parseInt(postnums.at(-1))+1))
   }
 
+// function handleTagChange(){
 
+// }
 
   const handlePost = async () => {
     if (gottenLocation === false && locationPublic === true) {alert("Please Wait While We Get Your Location"); return;}
@@ -96,7 +118,7 @@ export default function EditPostScreen() {
         photoURL,
         photoPath: path,
         Caption,
-        tags: tags.split(",").map(t => t.trim()).filter(t => t.length > 0),
+        tags: selected, //.map(t => t.trim()).filter(t => t.length > 0),
         createdAt: Date.now(),
         Vote: 0,
         ID: postnum,
@@ -115,6 +137,12 @@ export default function EditPostScreen() {
     } catch (error) {
       console.log("error posting:", error);
     }
+  };
+  
+  const [age, setAge] = useState('');
+
+  const handleChange = (event) => {
+    setAge(event.target.value);
   };
 
   return (
@@ -136,11 +164,20 @@ export default function EditPostScreen() {
           borderRadius:10
         }}
       />
+      <MultipleSelectList
+        placeholder="Select your tags..."
+        setSelected={(val)=> setSelected(val)}
+        data = {tagOptions}
+        label = "Your Tags"
+        save = 'value'
+
+        />
 
       <TextInput
         placeholder="Enter tags... (comma separated)"
         value={tags}
         onChangeText={setTags}
+        //onChange = {handleTagChange}
         style={{
           marginTop:10,
           backgroundColor:'#eee',

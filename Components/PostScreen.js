@@ -32,7 +32,7 @@ export default function PostScreen() {
     const tags = post.tags || [];
     const [votes, setVotes] = useState(post.Vote)
     const id = post.ID
-
+    
     async function upPressed() {
         console.log('aaa', votes)
         const different = await handleUp(id, profile.ProfilePicture, user)

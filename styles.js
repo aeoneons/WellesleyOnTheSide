@@ -466,10 +466,16 @@ profileImage:
   filter:{
     //marginTop: 10,
     fontSize: 30,
-    marginLeft: 100,
+    marginLeft: 10,
     fontFamily: 'Lora',
     color: 'grey',
     fontWeight: 'bold',
     marginBottom: 10,
   },
+  filterImage:{
+    width: 3,
+    height: 50,
+    aspectRatio: 1,
+    alignSelf: 'left',
+  }
   });

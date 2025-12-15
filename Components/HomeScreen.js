@@ -23,14 +23,15 @@ import { handleDown, handleUp } from './HandleVoting.js';
 
 export default function HomeScreen() {
   const navigation = useNavigation()
-  
+
   const [profileData, setProfileData] = useState({})
   const screenProps = useContext(StateContext);
   const signedInProps = screenProps
   const user = signedInProps.signedInUser
 
   const [posts, setPosts] = useState([]);
-  const [timeSortedPosts, setTimeSortedPosts] = useState([]);
+
+  const [popSortedPosts, setPopSortedPosts] = useState([]);
 
 
 
@@ -122,8 +123,6 @@ async function getProfileURL(authorname) {
       const votes = datam.Vote
       const id = datam.ID
 
-
-
       useEffect(() => {
         async function grab() {
         const prof = await getProfileURL(datam.Author)
@@ -131,7 +130,6 @@ async function getProfileURL(authorname) {
             }
       grab()
   }, [])
-
 
       function sendToPost() {
         navigation.navigate('PostScreen', {post: datam, profile: profile})
@@ -141,7 +139,7 @@ async function getProfileURL(authorname) {
         if (profile.UserName === profileData.UserName) {alert('You are not able to go to your own profile'); return;}
         navigation.navigate('OtherProfileScreen', {profile: profile})
       }
-
+      
       
       return (
         <TouchableOpacity onPress={() => sendToPost()}> 
@@ -197,7 +195,6 @@ async function getProfileURL(authorname) {
                 marginTop: 10,
                 fontWeight: "bold"
               }}
-              //source={pika}
               onPress={() => handleDelete(datam)}
             ><Image source={require('../TestingData/postpics/trash.jpeg') }  style={styles.trashImage}></Image>
             </TouchableHighlight>
@@ -211,14 +208,25 @@ async function getProfileURL(authorname) {
 
   function sortByTime(){
         //const sortedPosts = [...posts].sort((a,b)=> a.time.)
-        const sortedPosts = [...posts].sort((a,b)=> b.time - a.time);
-        setTimeSortedPosts(sortedPosts);
+        return(
+          <FlatList
+            data = {posts}
+            keyExtractor={post => post.id}
+            showsVerticalScrollIndicator={false}
+            renderItem={(post) => <Posts datam={post.item}> </Posts>} 
+          />
+        )
+       
 
   }
-  function sortByPolularity(){
+  function sortByPopularity(){
+     const sortedPosts = [...posts].sort((a,b)=> a.time - b.time);
+      setPopSortedPosts(sortedPosts);
         
    }
-
+  function sendToFilter() {
+        navigation.navigate('FilterScreen')
+      }
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -226,13 +234,18 @@ async function getProfileURL(authorname) {
       
       <View style={{flexDirection:'row'}}> 
 
+      <TouchableOpacity onPress={() => sendToFilter()} style={styles.filter}>
+          <Image source={require('../TestingData/postpics/filter.jpeg') }  style={styles.filterImage}></Image>
+      </TouchableOpacity>
+
       <TouchableOpacity onPress={() => sortByTime()} style={styles.filter}>
           <Text>Newest</Text>
         </TouchableOpacity>
 
-      <TouchableOpacity onPress={() => sortByPolularity()} style={styles.filter}>
+      <TouchableOpacity onPress={() => sortByPopularity()} style={styles.filter}>
           <Text>Most Popular</Text>
       </TouchableOpacity>
+     
 
     </View>
 
