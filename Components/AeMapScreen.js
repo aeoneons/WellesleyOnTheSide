@@ -1,5 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View, Image } from 'react-native';
+import { StyleSheet, Text, View, Image, TouchableOpacity } from 'react-native';
 import { Button, SegmentedButtons } from 'react-native-paper'
 import { useNavigation } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -13,6 +13,7 @@ import { onSnapshot } from 'firebase/firestore';
 import StateContext from './StateContext';
 import { orderBy } from 'firebase/firestore';
 import styles from '../styles.js';
+import { getAllDocs } from '../firebaseInit-nonPersistentAuth.js';
 
 export default function AeMap() {
   const navigation = useNavigation()
@@ -23,12 +24,23 @@ export default function AeMap() {
   const [posts, setPosts] = useState([]);
 
   
-  const markerMaker = posts.map((post) => 
+  function sendToPost(post, profileID) {
+    navigation.navigate('PostScreen', {post: post, profile: profileID})
+  }
+
+  
+
+  const markerMaker = posts.map((post) => {
+  
+
+  
+    return (
     <Marker
       key = {post.ID}
       coordinate={post.coords}
       description={post.Caption}
       title={post.Author}
+      onPress={() => sendToPost(post, post.Author)}
     >
     <View style={styles.marker}>
       <Image
@@ -37,7 +49,8 @@ export default function AeMap() {
       />
     </View>
     </Marker>
-  
+        )
+      }
     )
 
 

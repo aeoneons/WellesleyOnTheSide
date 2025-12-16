@@ -132,7 +132,7 @@ async function getProfileURL(authorname) {
   }, [])
 
       function sendToPost() {
-        navigation.navigate('PostScreen', {post: datam, profile: profile})
+        navigation.navigate('PostScreen', {post: datam, profile: datam.Author})
       }
 
       function sendToProfile() {
