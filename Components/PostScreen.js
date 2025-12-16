@@ -22,7 +22,8 @@ export default function PostScreen() {
     const route = useRoute()
     const navigation = useNavigation();
     const { post, profile } = route.params;
-
+    const [postProf, setPostProf] = useState({})
+    
     const screenProps = useContext(StateContext);
     const signedInProps = screenProps
     const user = signedInProps.signedInUser
@@ -32,16 +33,35 @@ export default function PostScreen() {
     const tags = post.tags || [];
     const [votes, setVotes] = useState(post.Vote)
     const id = post.ID
+
+
+    async function getProfileURL(authorname) {
+      const allProfileDocs = await getAllDocs('Profiles')
+      const allProfileData = allProfileDocs.map((doc) => doc.data)
+      for (const data in allProfileData) {
+        if (allProfileData[data].UserName === authorname) {
+          return allProfileData[data];
+        }
+      }
+    }
+
+     useEffect(() => {
+        async function grab() {
+        const prof = await getProfileURL(profile)
+        setPostProf(prof)
+            }
+      grab()
+  }, [])
     
     async function upPressed() {
         console.log('aaa', votes)
-        const different = await handleUp(id, profile.ProfilePicture, user)
+        const different = await handleUp(id, postProf.ProfilePicture, user)
         setVotes((prev) => prev + different)
     }
 
     async function downPressed() {
         console.log('aaa', votes)
-        const different = await handleDown(id, profile.ProfilePicture, user)
+        const different = await handleDown(id, postProf.ProfilePicture, user)
         setVotes((prev) => prev + different)
     }
 
@@ -52,7 +72,7 @@ export default function PostScreen() {
           <View style = {styles.postCard}>
           <View style={styles.row}>
            <Image
-            source={{uri : profile.PhotoURL}}
+            source={{uri : postProf.PhotoURL}}
             style = {styles.postAvatar}
           />
           <Text style={styles.user}>
@@ -86,7 +106,7 @@ export default function PostScreen() {
 
             <Text> {votes} </Text>
 
-            <TouchableOpacity onPress={() => downPressed(id, profile.ProfilePicture, user)} style={styles.button}>
+            <TouchableOpacity onPress={() => downPressed()} style={styles.button}>
               <Text>Down</Text>
             </TouchableOpacity>
           </View>

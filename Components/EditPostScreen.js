@@ -84,8 +84,9 @@ export default function EditPostScreen() {
       setProfileData(profile)
 
       const allPosts = await getAllDocs('Posts')
-      const postnums = allPosts.map((doc) => doc.data).map((data) => data.ID).sort()
+      const postnums = allPosts.map((doc) => doc.data).map((data) => parseInt(data.ID)).sort((a, b) => a-b)
       if (postnums.length === 0) {setPostNum('0'); return;}
+      console.log('AAA', postnums)
       setPostNum(JSON.stringify(parseInt(postnums.at(-1))+1))
   }
 

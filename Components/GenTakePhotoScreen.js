@@ -51,8 +51,11 @@ export default function GenTakePhoto() {
 
 
     return (
-
-    <CameraView
+    
+    !hasCameraStarted ? 
+    <View> <Text> no camera </Text></View> : 
+      
+      <CameraView
       facing={'back'}
       style={{flex: 1}}
       ref={(r) => {camera = r}}
@@ -65,8 +68,8 @@ export default function GenTakePhoto() {
           </View>
       </View>
     </CameraView>
-
-    )
+      
+    );
 
 
 

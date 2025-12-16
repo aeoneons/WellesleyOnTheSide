@@ -16,7 +16,7 @@ export default function OtherProfileScreen() {
   const [profileData, setProfileData] = useState({})
   const [userPosts, setUserPosts] = useState([]);;
   
-
+  
   async function getProfileData() {
     const newprofile = await getDocFromBase('Profiles', profile.ProfilePicture)
     setProfileData(newprofile)
