@@ -13,6 +13,7 @@ import { getAllDocs } from '../firebaseInit-nonPersistentAuth';
 import * as Location from 'expo-location';
 import { subscribe } from 'firebase/data-connect';
 import { MultipleSelectList } from 'react-native-dropdown-select-list';
+import styles from '../styles.js';
 
 
 export default function EditPostScreen() {
@@ -146,7 +147,7 @@ export default function EditPostScreen() {
   };
 
   return (
-    <View style={{ flex:1, padding:20 }}>
+    <View style={styles.screen}>
       
       <Image 
         source={{ uri: selectedPhoto }} 
@@ -159,9 +160,12 @@ export default function EditPostScreen() {
         onChangeText={setCaption}
         style={{
           marginTop:20,
-          backgroundColor:'#eee',
+          borderColor: 'grey',
+          borderWidth: 1,
+          //backgroundColor:'#eee',
           padding:10,
-          borderRadius:10
+          borderRadius:10,
+          marginBottom: 10,
         }}
       />
       <MultipleSelectList
@@ -170,21 +174,10 @@ export default function EditPostScreen() {
         data = {tagOptions}
         label = "Your Tags"
         save = 'value'
-
+    
         />
 
-      <TextInput
-        placeholder="Enter tags... (comma separated)"
-        value={tags}
-        onChangeText={setTags}
-        //onChange = {handleTagChange}
-        style={{
-          marginTop:10,
-          backgroundColor:'#eee',
-          padding:10,
-          borderRadius:10
-        }}
-      />
+      
 
       <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 20 }}>
         <Text style={{ marginRight: 10 }}>Share location?</Text>
