@@ -1,157 +1,137 @@
-import { View, TextInput, Text, Image, Button, TouchableOpacity } from 'react-native';
+import { View, TextInput, Text, Image, TouchableOpacity, Switch } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useState, useContext, useEffect } from "react";
 import StateContext from './StateContext';
 
-import { getFirestore, collection, addDoc, updateDoc, doc, setDoc } from "firebase/firestore";
-import { getAuth } from "firebase/auth";
+import { doc, setDoc } from "firebase/firestore";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
-import { storage, db, auth } from "../firebaseConfig";
-import { Switch } from 'react-native';
-import { getDocFromBase } from '../firebaseInit-nonPersistentAuth';
-import { getAllDocs } from '../firebaseInit-nonPersistentAuth';
-import * as Location from 'expo-location';
-import { subscribe } from 'firebase/data-connect';
-import { MultipleSelectList } from 'react-native-dropdown-select-list';
+import { storage, db } from "../firebaseConfig";
 
+import { getDocFromBase, getAllDocs } from '../firebaseInit-nonPersistentAuth';
+import * as Location from 'expo-location';
+import { MultipleSelectList } from 'react-native-dropdown-select-list';
+import { ScrollView } from 'react-native';
 
 export default function EditPostScreen() {
-  const [profileData, setProfileData] = useState({})
+  const [profileData, setProfileData] = useState({});
   const navigation = useNavigation();
   const route = useRoute();
   const { selectedPhoto } = route.params;
-  const { signedInUser } = useContext(StateContext);
-  const [Caption, setCaption] = useState("");
-  const [tags, setTags] = useState("");
-  const [locationPublic, setLocationPublic] = useState(true);
+
   const screenProps = useContext(StateContext);
-  const signedInProps = screenProps
-  const user = signedInProps.signedInUser
-  const [postnum, setPostNum] = useState('0')
-  const [location, setLocation] = useState({})
-  const [gottenLocation, setgottenLocation] = useState(false)
+  const signedInProps = screenProps;
+  const user = signedInProps.signedInUser;
+
+  const [Caption, setCaption] = useState("");
+  const [locationPublic, setLocationPublic] = useState(true);
+  const [postnum, setPostNum] = useState('0');
+  const [location, setLocation] = useState({});
+  const [gottenLocation, setgottenLocation] = useState(false);
 
   const [selected, setSelected] = useState([]);
+  const [tagsOpen, setTagsOpen] = useState(false);
+
+
   const tagOptions = [
-        { key:'1', value: 'dog '},
-        { key:'2', value: 'cat '},
-        { key:'3', value: 'squirell '},
-        { key:'4', value: 'turkey '},
-        { key:'5', value: 'rabbit '},
-        { key:'6', value: 'hawk '},
-        { key:'7', value: 'duck '},
-        { key:'8', value: 'beaver '},
-        { key:'9', value: 'groundhog '},
-        { key:'10', value: 'white goose '},
-        { key:'11', value: 'eastside '},
-        { key:'12', value: 'westside '},
-        { key:'13', value: 'academic quad '},
-        { key:'14', value: 'sev green '},
-        { key:'15', value: 'sci '},
-        { key:'16', value: 'lulu '},
-        { key:'17', value: 'quint '},
-        { key:'18', value: 'tower court '},
-        { key:'19', value: 'stone d '},
-        { key:'20', value: 'chipmunk '},
-      ]
+    'Dog ','Cat ','Squirrel ','Turkey ','Rabbit ','Hawk ',
+    'Duck ','Beaver ','Groundhog ','Goose ','Eastside ',
+    'Westside ','Academic Quad ','Severance Green ',
+    'Science Center ','Lulu Chow Wang Campus Center ',
+    'Quint ','Tower Court ','Stone-Davis ','Chipmunk ',
+    'Lake Waban ','Raccoon ','Insect ','Fox '
+  ]
+
+  const toggleTag = (tag) => {
+    setSelected(prev =>
+      prev.includes(tag)
+        ? prev.filter(t => t !== tag)
+        : [...prev, tag]
+    );
+  };
+
+  useEffect(() => {
+    getProfileData();
+    startTracking();
+  }, []);
 
   async function startTracking() {
     let permission = await Location.requestForegroundPermissionsAsync();
-    console.log('here')
-    if (permission.status !== 'granted') {
-      console.log('aaa')
-      return;
-    }
-    const subscription = await Location.getCurrentPositionAsync(
-      {accuracy: Location.Accuracy.BestForNavigation,
-        distanceInterval: 1,}
-    );
+    if (permission.status !== 'granted') return;
 
-    console.log('jere')
-    setLocation({latitude: subscription.coords.latitude, longitude: subscription.coords.longitude})
-    setgottenLocation(true)
-    console.log('done')
+    const subscription = await Location.getCurrentPositionAsync({});
+    setLocation({
+      latitude: subscription.coords.latitude,
+      longitude: subscription.coords.longitude,
+    });
+    setgottenLocation(true);
   }
-
-  useEffect(() => {
-    getProfileData()
-    startTracking()
-    }, [])
 
   async function getProfileData() {
-      const profile = await getDocFromBase('Profiles', user.email)
-      setProfileData(profile)
+    const profile = await getDocFromBase('Profiles', user.email);
+    setProfileData(profile);
 
-      const allPosts = await getAllDocs('Posts')
-      const postnums = allPosts.map((doc) => doc.data).map((data) => parseInt(data.ID)).sort((a, b) => a-b)
-      if (postnums.length === 0) {setPostNum('0'); return;}
-      console.log('AAA', postnums)
-      setPostNum(JSON.stringify(parseInt(postnums.at(-1))+1))
+    const allPosts = await getAllDocs('Posts');
+    const postnums = allPosts
+      .map((doc) => parseInt(doc.data.ID))
+      .sort((a, b) => a - b);
+
+    if (postnums.length === 0) {
+      setPostNum('0');
+      return;
+    }
+    setPostNum(String(postnums.at(-1) + 1));
   }
 
-// function handleTagChange(){
-
-// }
-
   const handlePost = async () => {
-    if (gottenLocation === false && locationPublic === true) {alert("Please Wait While We Get Your Location"); return;}
-    try {
-      // convert local photo to blob
-      const response = await fetch(selectedPhoto);
-      const blob = await response.blob();
-
-      // upload to Firebase Storage
-      const path = `posts/${postnum}.jpg`;
-      const storageRef = ref(storage, path);
-      await uploadBytes(storageRef, blob);
-      const photoURL = await getDownloadURL(storageRef);
-
-      // save Firestore document
-
-      const postDocRef = doc(db, 'Posts', postnum)
-      const userDocRef = doc(db, 'Profiles', user.email)
-
-      const beforePosts = profileData.Posts
-
-      const postData = {
-        authorUID: signedInUser.uid,
-        Author: profileData.UserName ?? "",
-        photoURL,
-        photoPath: path,
-        Caption,
-        tags: selected, //.map(t => t.trim()).filter(t => t.length > 0),
-        createdAt: Date.now(),
-        Vote: 0,
-        ID: postnum,
-        coords: location,
-        WhoVoted: {Up:[], Down:[]}
-
-      };
-
-
-      await setDoc(postDocRef, postData);
-      console.log(beforePosts)
-      await setDoc(userDocRef, {Posts: [...beforePosts, postnum]}, {merge: true})
-      
-      navigation.navigate("WellesleyGO", { screen: "Home" });
-
-    } catch (error) {
-      console.log("error posting:", error);
+    if (!gottenLocation && locationPublic) {
+      alert("Please wait while we get your location");
+      return;
     }
-  };
-  
-  const [age, setAge] = useState('');
 
-  const handleChange = (event) => {
-    setAge(event.target.value);
+    const response = await fetch(selectedPhoto);
+    const blob = await response.blob();
+
+    const path = `posts/${postnum}.jpg`;
+    const storageRef = ref(storage, path);
+    await uploadBytes(storageRef, blob);
+    const photoURL = await getDownloadURL(storageRef);
+
+    const postDocRef = doc(db, 'Posts', postnum);
+    const userDocRef = doc(db, 'Profiles', user.email);
+
+    const beforePosts = profileData.Posts;
+
+    const postData = {
+      Author: profileData.UserName ?? "",
+      photoURL,
+      Caption,
+      tags: selected,
+      createdAt: Date.now(),
+      Vote: 0,
+      ID: postnum,
+      coords: location,
+      WhoVoted: { Up: [], Down: [] },
+    };
+
+    await setDoc(postDocRef, postData);
+    await setDoc(
+      userDocRef,
+      { Posts: [...beforePosts, postnum] },
+      { merge: true }
+    );
+
+    navigation.navigate("WellesleyGO", { screen: "Home" });
   };
 
   return (
-    <View style={{ flex:1, padding:20 }}>
-      
-      <Image 
-        source={{ uri: selectedPhoto }} 
-        style={{ height:300, width:'100%', borderRadius:10 }} 
+    <ScrollView
+      contentContainerStyle={{
+        padding: 20,
+        paddingBottom: 40,
+      }}>
+      <Image
+        source={{ uri: selectedPhoto }}
+        style={{ height:360, width:'100%', borderRadius:14 }}
       />
 
       <TextInput
@@ -160,50 +140,90 @@ export default function EditPostScreen() {
         onChangeText={setCaption}
         style={{
           marginTop:20,
-          backgroundColor:'#eee',
-          padding:10,
-          borderRadius:10
-        }}
-      />
-      <MultipleSelectList
-        placeholder="Select your tags..."
-        setSelected={(val)=> setSelected(val)}
-        data = {tagOptions}
-        label = "Your Tags"
-        save = 'value'
-
-        />
-
-      <TextInput
-        placeholder="Enter tags... (comma separated)"
-        value={tags}
-        onChangeText={setTags}
-        //onChange = {handleTagChange}
-        style={{
-          marginTop:10,
-          backgroundColor:'#eee',
-          padding:10,
-          borderRadius:10
+          marginBottom:15,
+          backgroundColor:'#fff',
+          padding:15,
+          borderRadius:12,
+          fontSize: '16',
+          fontWeight: '500'
         }}
       />
 
-      <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 20 }}>
-        <Text style={{ marginRight: 10 }}>Share location?</Text>
-        <Switch
-          value={locationPublic}
-          onValueChange={setLocationPublic}
-        />
+      <View style={{ marginTop: 16 }}>
+        <Text style={{ marginBottom: 8, fontWeight: '500' }}>
+          Select tags
+        </Text>
+
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+          {tagOptions.map(tag => {
+            const isSelected = selected.includes(tag);
+
+            return (
+              <TouchableOpacity
+                key={tag}
+                onPress={() => toggleTag(tag)}
+                style={{
+                  paddingVertical: 8,
+                  paddingHorizontal: 14,
+                  borderRadius: 20,
+                  marginRight: 8,
+                  marginBottom: 8,
+                  backgroundColor: isSelected ? '#ff9fcf' : '#fff',
+                  borderWidth: 1,
+                  borderColor: isSelected ? '#ff9fcf' : '#ddd',
+                }}
+              >
+                <Text style={{ fontSize: 14 }}>
+                  {tag}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
       </View>
 
-      <View style={{ marginTop:20 }}>
-        <Button title="Post" onPress={handlePost} />
+      <View style={{ flexDirection:'row', alignItems:'center', marginTop:16 }}>
+        <Text style={{marginLeft: 20, marginRight:50, fontSize: '20', fontWeight: '600'}}>Share current location?</Text>
+        <Switch value={locationPublic} onValueChange={setLocationPublic} />
+      </View>
 
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Text style={{ textAlign:'center', marginTop:20 }}>
-            Cancel
-          </Text>
+      <View
+        style={{
+          flexDirection:'row',
+          marginTop:30,
+          justifyContent:'space-between',
+        }}
+      >
+        <TouchableOpacity
+          onPress={() => navigation.goBack()}
+          style={{
+            flex:1,
+            marginLeft: 15,
+            marginRight: 10,
+            backgroundColor:'#d12a2aff',
+            padding:20,
+            borderRadius:22,
+            alignItems:'center',
+          }}
+        >
+          <Text style={{ color:'white', fontWeight:'800', fontSize: '20'}}>Cancel</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          onPress={handlePost}
+          style={{
+            flex:1,
+            marginLeft: 15,
+            marginRight: 10,
+            backgroundColor:'#bbd690',
+            padding:20,
+            borderRadius:22,
+            alignItems:'center',
+          }}
+        >
+          <Text style={{ color:'white', fontWeight:'800', fontSize: '20'}}>Post</Text>
         </TouchableOpacity>
       </View>
-    </View>
+    </ScrollView>
   );
 }

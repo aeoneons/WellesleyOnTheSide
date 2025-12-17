@@ -4,15 +4,16 @@ import { StatusBar } from 'expo-status-bar'
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { useNavigation } from '@react-navigation/native';
 import { useEffect } from "react";
-
+import * as ImagePicker from 'expo-image-picker';
+import { Ionicons } from '@expo/vector-icons';
 
 let camera;
 
 export default function GenTakePhoto() {
     const navigation = useNavigation();
     const [hasCameraStarted, setHasCameraStarted] = useState(false)
-    const [thePic, setThePic] = useState(null)
     const [perms, setPerms] = useCameraPermissions()
+    const [showCamera, setShowCamera] = useState(false);
 
     const startCam = async () => {
         const perm = await setPerms()
@@ -29,11 +30,21 @@ export default function GenTakePhoto() {
     const takePic = async () => {
         const pic = await camera.takePictureAsync()
         console.log('a')
-        // setThePic(pic)
-        // console.log('b')
         savePic(pic)
-
     }
+
+    const pickImage = async () => {
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        quality: 1,
+      });
+
+      if (!result.canceled) {
+        navigation.navigate("EditPost", {
+          selectedPhoto: result.assets[0].uri,
+        });
+      }
+    };
 
     async function savePic(pic) {
       console.log('c')
@@ -51,121 +62,105 @@ export default function GenTakePhoto() {
 
 
     return (
+      <View style={{ flex: 1, backgroundColor: '#f6c1d1' }}>
 
-    <CameraView
-      facing={'back'}
-      style={{flex: 1}}
-      ref={(r) => {camera = r}}
-      >
-      <View style={styles.transparentColContainer}>
-          <View style={styles.takePictureButtonRow}>
-            <View style={styles.centerTakePictureButton}>
-              <TouchableOpacity onPress={takePic} style={styles.whiteTakePictureButton}/>
-            </View>
-          </View>
+        {/* top bar */}
+        <View style={styles.topBar}>
+          <Text style={styles.topText}>Take a photo to make a post!</Text>
+        </View>
+
+        {/* camera */}
+        <View style={styles.cameraWrapper}>
+          <CameraView
+            facing="back"
+            style={styles.squareCamera}
+            ref={(r) => { camera = r }}
+          />
+        </View>
+
+        {/* bottom bar */}
+        <View style={styles.bottomBar}>
+
+          <TouchableOpacity
+            onPress={takePic}
+            style={styles.whiteTakePictureButton}
+          />
+
+          <TouchableOpacity
+            onPress={pickImage}
+            style={styles.uploadButton}
+          >
+            <Ionicons name="image-outline" size={20} color="#fff" />
+            <Text style={styles.uploadButtonText}>
+              Upload a photo instead
+            </Text>
+          </TouchableOpacity>
+
+        </View>
+
       </View>
-    </CameraView>
-
-    )
-
-
-
-
+    );
 }
 
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  startCameraContainer: {
-    width: 130,
-    borderRadius: 4,
-    backgroundColor: '#14274e',
-    flexDirection: 'row',
+  topBar: {
+    height: 180,
     justifyContent: 'center',
     alignItems: 'center',
-    height: 40
   },
-  startCameraText: {
-    color: '#fff',
-    fontWeight: 'bold',
-    textAlign: 'center'
+
+  topText: {
+    fontSize: 24,
+    fontWeight: '700',
+    marginTop: 70,
   },
-  transparentColContainer: {
+
+  cameraWrapper: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  squareCamera: {
+    width: 360,
+    height: 360,
+    borderRadius: 20,
+    overflow: 'hidden',
+  },
+
+  bottomBar: {
     flex: 1,
-    width: '100%',
-    backgroundColor: 'transparent',
-    flexDirection: 'row'
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+    paddingTop: 20,
   },
-  photoIconColumns: {
-    position: 'absolute',
-    left: '5%',
-    top: '10%',
-    flexDirection: 'column',
-    justifyContent: 'space-between'
-  },
-  flashModeIconStyle: {
-    // borderRadius: '50%',
-    // [lyn, 2024/05/07] In more recent expo, 
-    // borderRadius *must* be number, not perceent string
-    borderRadius: 5,
-    height: 25,
-    width: 25
-  },
-  facingModeIconStyle: {
-    marginTop: 20,
-    // borderRadius: '50%',
-    // [lyn, 2024/05/07] In more recent expo, 
-    // borderRadius *must* be number, not perceent string
-    borderRadius: 5,
-    height: 25,
-    width: 25
-  },
-  takePictureButtonRow: {
-    position: 'absolute',
-    bottom: 0,
-    flexDirection: 'row',
-    flex: 1,
-    width: '100%',
-    padding: 20,
-    justifyContent: 'space-between'
-  },
-  centerTakePictureButton: {
-   falignSelf: 'center',
-    flex: 1,
-    alignItems: 'center'
-  },
+
   whiteTakePictureButton: {
     width: 70,
     height: 70,
-    bottom: 0,
-    borderRadius: 50,
-    backgroundColor: '#fff'
+    borderRadius: 35,
+    backgroundColor: '#fff',
+    marginBottom: 30,
   },
-  preview: {
-        backgroundColor: 'transparent',
-        flex: 1,
-        width: '100%',
-        height: '100%'
+
+  uploadText: {
+    fontSize: 20,
+    fontWeight: '600',
   },
-  endColumn: {
-    flex: 1,
-    flexDirection: 'column',
-    padding: 15,
-    justifyContent: 'flex-end'
-  },
-  previewButton: {
-    width: 130,
-    height: 40,
+  uploadButton: {
+    flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 4
+    gap: 8,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    borderRadius: 20,
+    backgroundColor: '#df6fa0ff',
+    marginTop: 4,
   },
-  previewButtonText: {
+
+  uploadButtonText: {
     color: '#fff',
-    fontSize: 20
-  }
+    fontSize: 20,
+    fontWeight: '500',
+  },
 })
