@@ -60,7 +60,7 @@ export default function FilterScreen() {
             />
 
             <MultipleSelectList
-                placeholder="Select your tags..."
+                placeholder="Select tags to include..."
                 setSelected={(val) => setSelected(val)}
                 data={tagOptions}
                 label="Tags to Include"

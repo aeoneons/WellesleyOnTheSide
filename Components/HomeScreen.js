@@ -33,7 +33,10 @@ export default function HomeScreen() {
 
   const [popSortedPosts, setPopSortedPosts] = useState([]);
 
+  //const [data, setData] = useState(() => sortArray(posts, "popularity", true));
+  //  const [sortKey, setSortKey] = useState("Vote");
 
+  const [sortMode, setSortMode] = useState("Newest"); //other option is sorting by "Most Popular"
   
 
   
@@ -226,6 +229,19 @@ async function getProfileURL(authorname) {
       setPopSortedPosts(sortedPosts);
         
    } */
+  function sortedPosts(){
+     postsCopy = [...posts];
+     postsCopy.sort((datum1, datum2) =>{
+     if (sortMode == "Most Popular"){
+      return datum2.Vote - datum1.Vote;}
+
+      if (sortMode === "newest") {
+        return datum2.createdAt - datum1.createdAt;
+      }
+    return postsCopy
+  });
+
+  }
 
   function sortArray(array, sortKey, isMostPopular) {
   function comparator(datum1, datum2) {
@@ -242,9 +258,7 @@ async function getProfileURL(authorname) {
   return arrayCopy.sort(comparator);
   }
 
-  const [data, setData] = useState(() => sortArray(posts, "popularity", true));
-  const [sortKey, setSortKey] = useState("Vote");
-  const [sortMode, setSortMode] = useState("Most Popular");
+
 
   function sendToFilter() {
         navigation.navigate('FilterScreen')
@@ -271,7 +285,7 @@ async function getProfileURL(authorname) {
     );
     setData(sortedData);
   }
-// console.log(JSON.stringify(posts));
+console.log(JSON.stringify(posts));
 
   return (
 
