@@ -477,5 +477,13 @@ profileImage:
     height: 50,
     aspectRatio: 1,
     alignSelf: 'left',
-  }
+  },
+  radioRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  label: {
+    fontSize: 16,
+  },
   });
