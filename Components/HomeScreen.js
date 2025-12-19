@@ -23,7 +23,8 @@ import { handleDown, handleUp } from './HandleVoting.js';
 
 
 
-export default function HomeScreen() {
+export default function HomeScreen({route}) {
+  const name = route.params;
   const navigation = useNavigation()
 
   const [profileData, setProfileData] = useState({})
@@ -235,20 +236,8 @@ export default function HomeScreen() {
       setPopSortedPosts(sortedPosts);
         
    } */
-  function sortedPosts() {
-    const postsCopy = [...posts];
-    postsCopy.sort((datum1, datum2) => {
-      if (sortMode == "Most Popular") {
-        return datum2.Vote - datum1.Vote;
-      }
-      else if (sortMode === "Newest") {
-        return datum2.createdAt - datum1.createdAt;
-      }
-    });
-
-    return postsCopy;
-  }
-  function handleChangeSortMode(event) {
+  
+/*   function handleChangeSortMode(event) {
     console.log(`What is Event Target Value? ${Object.keys(event.target)}`)
     const newSortMode = event.target.value;
     setSortMode(newSortMode);
@@ -272,9 +261,24 @@ export default function HomeScreen() {
     let arrayCopy = [...array];
     return arrayCopy.sort(comparator);
   }
-
-
-
+ */
+  function filteredPosts(){
+    const postsCopy = [];
+    
+  }
+  function sortedPosts() {
+    const postsCopy = [...posts];
+    postsCopy.sort((datum1, datum2) => {
+      if (sortMode == "Most Popular") {
+        return datum2.Vote - datum1.Vote;
+      }
+      else if (sortMode === "Newest") {
+        return datum2.createdAt - datum1.createdAt;
+      }
+    });
+    return postsCopy;
+  }
+  
   function sendToFilter() {
     navigation.navigate('FilterScreen')
   }
@@ -282,11 +286,13 @@ export default function HomeScreen() {
 
   //console.log(JSON.stringify(posts));
   
+  //console.log("")
+
   return (
     <SafeAreaView style={styles.screen}>
 
-
       <View style={{ flexDirection: 'row' }}>
+        <Text>{signedInProps.filterTags}</Text>
 
         <TouchableOpacity onPress={() => sendToFilter()} style={styles.filter}>
           <Image source={require('../TestingData/postpics/filter.jpeg')} style={styles.filterImage}></Image>

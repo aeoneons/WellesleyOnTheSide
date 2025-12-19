@@ -29,7 +29,6 @@ export default function AeMap() {
   }
 
   
-
   const markerMaker = posts.map((post) => {
   
 
