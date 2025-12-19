@@ -16,6 +16,7 @@ import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { auth } from '../firebaseInit-nonPersistentAuth';
 import { signOut } from 'firebase/auth';
 
+//Written by Jessalyn
 export default function SettingScreen() {
     const [newUsername, setNewUsername] = useState('');
     const [newBio, setNewBio] = useState('');

@@ -9,8 +9,9 @@ import { ScrollView } from 'react-native';
 import styles from '../styles.js';
 import { db } from '../firebaseConfig.js';
 
+//Written by Jessalyn
+
 export default function OtherProfileScreen() {
-  const navigation = useNavigation()
   const route = useRoute()
   const { profile } = route.params;
   const [profileData, setProfileData] = useState({})

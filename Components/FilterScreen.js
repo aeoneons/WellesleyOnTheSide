@@ -7,7 +7,7 @@ import LabeledTextInput from './LabeledTextInput.js';
 import { RNPButton } from './RNPButton.js';
 import { MultipleSelectList } from 'react-native-dropdown-select-list';
 
-
+//Written by Imara
 export default function FilterScreen() {
     const navigation = useNavigation();
 

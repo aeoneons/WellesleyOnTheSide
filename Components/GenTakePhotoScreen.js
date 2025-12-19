@@ -8,10 +8,13 @@ import { useEffect } from "react";
 
 let camera;
 
+//Adapted from https://snack.expo.dev/@fturbak/cameraview-example made by Franklyn Turbak
+//Jessalyn connected it to the edit post screen
+
+
 export default function GenTakePhoto() {
     const navigation = useNavigation();
     const [hasCameraStarted, setHasCameraStarted] = useState(false)
-    const [thePic, setThePic] = useState(null)
     const [perms, setPerms] = useCameraPermissions()
 
     const startCam = async () => {
@@ -53,8 +56,9 @@ export default function GenTakePhoto() {
     return (
     
     !hasCameraStarted ? 
-    <View> <Text> no camera </Text></View> : 
-      
+    <View> 
+      <Text> no camera </Text> 
+    </View> :  
       <CameraView
       facing={'back'}
       style={{flex: 1}}
@@ -63,7 +67,8 @@ export default function GenTakePhoto() {
       <View style={styles.transparentColContainer}>
           <View style={styles.takePictureButtonRow}>
             <View style={styles.centerTakePictureButton}>
-              <TouchableOpacity onPress={takePic} style={styles.whiteTakePictureButton}/>
+              <TouchableOpacity onPress={takePic} style={styles.whiteTakePictureButton}>
+              </TouchableOpacity>
             </View>
           </View>
       </View>

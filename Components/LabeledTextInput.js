@@ -1,6 +1,7 @@
 import { Text, TextInput, View } from 'react-native';
 import styles from '../styles';
 
+//Adapted from https://github.com/wellesley-cs317-f25/SimplerChatAppF25/blob/pscreenDbRealtime/components/LabeledTextInput.js made by Franklyn Turbak
 export default function LabeledTextInput (
   { label,
     placeholder,

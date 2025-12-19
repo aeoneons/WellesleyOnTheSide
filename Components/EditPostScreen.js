@@ -15,7 +15,9 @@ import { subscribe } from 'firebase/data-connect';
 import { MultipleSelectList } from 'react-native-dropdown-select-list';
 import styles from '../styles.js';
 
-
+//written by Marie, Imara, Jessalyn
+//Marie wrote a large amount of the base code, Jessalyn added a few things to make the post sent to to the firebase be more in line
+//with how it is described inside the firebase, Imara worked on everything filitering related and the styling
 export default function EditPostScreen() {
   const [profileData, setProfileData] = useState({})
   const navigation = useNavigation();
