@@ -9,7 +9,7 @@ import { MultipleSelectList } from 'react-native-dropdown-select-list';
 import StateContext from './StateContext.js';
 
 
-
+//Written by Imara
 export default function FilterScreen() {
     const navigation = useNavigation();
     

@@ -9,6 +9,10 @@ import { ScrollView } from 'react-native';
 import styles from '../styles.js';
 import { db } from '../firebaseConfig.js';
 
+//Written by Jessalyn, Marie and Imara
+//Marie wrote the function that connects the post state to the database
+//Imara did the styling
+//Jessalyn did the rest
 export default function ProfileScreen() {
   const navigation = useNavigation()
   const [profileData, setProfileData] = useState({})

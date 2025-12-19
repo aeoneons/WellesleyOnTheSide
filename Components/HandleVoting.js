@@ -3,7 +3,7 @@ import { doc, runTransaction} from "firebase/firestore";
 import { db } from '../firebaseInit-nonPersistentAuth.js';
 
 
-
+//Written by Jessalyn
 export async function handleUp(id, profID, user) {
     if (profID === user.email) {alert("You can't vote on your own post."); return 0;} 
     

@@ -1,10 +1,8 @@
-import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, Text, View, Image, TouchableOpacity } from 'react-native';
 import { Button, SegmentedButtons } from 'react-native-paper'
 import { useNavigation } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import MapView, { Marker } from 'react-native-maps';
-import posts from '../TestingData/posts';
 import { useContext, useState, useEffect } from 'react';
 import { query } from 'firebase/firestore';
 import { collection } from 'firebase/firestore';
@@ -13,7 +11,10 @@ import { onSnapshot } from 'firebase/firestore';
 import StateContext from './StateContext';
 import { orderBy } from 'firebase/firestore';
 import styles from '../styles.js';
-import { getAllDocs } from '../firebaseInit-nonPersistentAuth.js';
+
+//written by Jessalyn, Imara and Marie
+//Marie made the useffect thatt connected the posts state to the data base
+//Imara worked on the styling
 
 export default function AeMap() {
   const navigation = useNavigation()
@@ -27,12 +28,7 @@ export default function AeMap() {
   function sendToPost(post, profileID) {
     navigation.navigate('PostScreen', {post: post, profile: profileID})
   }
-
-  
   const markerMaker = posts.map((post) => {
-  
-
-  
     return (
     <Marker
       key = {post.ID}
@@ -71,11 +67,6 @@ export default function AeMap() {
     
     return unsubscribe;
   }, []);
-
-  function showstuff() {
-    console.log('aa')
-    console.log(posts)
-  }
   
 
   return (
@@ -93,9 +84,7 @@ export default function AeMap() {
         
         {markerMaker}
       </MapView>
-
     </View>
-    {/* <Button onPress={showstuff}> TESTING </Button>  */}    
     </SafeAreaView>
 
   );

@@ -4,6 +4,9 @@ import * as ImagePicker from 'expo-image-picker';
 import { useNavigation } from '@react-navigation/native';
 import styles from '../styles.js';
 
+//Written by Marie, Imara
+//Imara did the styling
+//Marie did the functionality
 export default function TakePhotoScreen() {
   const navigation = useNavigation();
 

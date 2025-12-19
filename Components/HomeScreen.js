@@ -19,10 +19,11 @@ import { db } from '../firebaseInit-nonPersistentAuth.js';
 import { handleDown, handleUp } from './HandleVoting.js';
 
 
-//import trashcan from '../TestingData/trashcan.jpeg'
 
-
-
+//Written by Jessalyn, Imara, Marie
+//Marie worked on connecting the posts to the database and the delete function
+//Imara worked on the filitering and styling
+//Jessalyn wrote everything else
 export default function HomeScreen({route}) {
   const name = route.params;
   const navigation = useNavigation()
