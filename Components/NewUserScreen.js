@@ -26,9 +26,10 @@ import { // for email/password signup (registration):
 import { useNavigation } from '@react-navigation/native';
   
 
-
+//Adapted from https://github.com/wellesley-cs317-f25/SimplerChatAppF25/blob/pscreenDbRealtime/components/SignInOutPScreen.js written by Franklyn Turbak
+//Jessalyn connected this to the firebase database when the user creates an account
+//Imara did the styling
 export default function NewUser() {
-  const navigation = useNavigation()
   const [email, setEmail] = useState(''); 
   const [password, setPassword] = useState('');
   const [username, setUsername] = useState('')

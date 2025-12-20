@@ -26,7 +26,9 @@ import { // for email/password signup (registration):
 import { useNavigation } from '@react-navigation/native';
   
 
-
+//Adapted from https://github.com/wellesley-cs317-f25/SimplerChatAppF25/blob/pscreenDbRealtime/components/SignInOutPScreen.js written by Franklyn Turbak
+//Imara did the styling
+//Jessalyn changed a few functions so that it links up with the database
 export default function LogIn() {
   const navigation = useNavigation()
   const screenProps = useContext(StateContext);

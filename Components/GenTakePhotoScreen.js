@@ -9,6 +9,10 @@ import { Ionicons } from '@expo/vector-icons';
 
 let camera;
 
+//Adapted from https://snack.expo.dev/@fturbak/cameraview-example made by Franklyn Turbak
+//Jessalyn connected it to the edit post screen
+
+
 export default function GenTakePhoto() {
     const navigation = useNavigation();
     const [hasCameraStarted, setHasCameraStarted] = useState(false)
@@ -62,6 +66,7 @@ export default function GenTakePhoto() {
 
 
     return (
+<<<<<<< HEAD
       <View style={{ flex: 1, backgroundColor: '#f6c1d1' }}>
 
         {/* top bar */}
@@ -98,6 +103,25 @@ export default function GenTakePhoto() {
 
         </View>
 
+=======
+    
+    !hasCameraStarted ? 
+    <View> 
+      <Text> no camera </Text> 
+    </View> :  
+      <CameraView
+      facing={'back'}
+      style={{flex: 1}}
+      ref={(r) => {camera = r}}
+      >
+      <View style={styles.transparentColContainer}>
+          <View style={styles.takePictureButtonRow}>
+            <View style={styles.centerTakePictureButton}>
+              <TouchableOpacity onPress={takePic} style={styles.whiteTakePictureButton}>
+              </TouchableOpacity>
+            </View>
+          </View>
+>>>>>>> 2b0b569a9c0480a901efda1443cffa72793fbdaa
       </View>
     );
 }

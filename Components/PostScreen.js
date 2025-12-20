@@ -5,7 +5,6 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useState, useContext } from 'react';
 import StateContext from './StateContext.js';
-//import posts from '../TestingData/posts';
 import styles from '../styles.js';
 import { getFirestore, collection, onSnapshot, query, orderBy, Transaction } from "firebase/firestore";
 import { useEffect } from "react";
@@ -18,6 +17,9 @@ import { getAllDocs } from '../firebaseInit-nonPersistentAuth.js';
 import { handleDown, handleUp } from './HandleVoting.js';
 
 
+//Written by Jessalyn and Imara
+//Imara did the styling
+//Functionality was done by Jessalyn
 export default function PostScreen() {
     const route = useRoute()
     const navigation = useNavigation();

@@ -6,15 +6,27 @@ import { db } from '../firebaseConfig.js';
 import LabeledTextInput from './LabeledTextInput.js';
 import { RNPButton } from './RNPButton.js';
 import { MultipleSelectList } from 'react-native-dropdown-select-list';
+import StateContext from './StateContext.js';
 
 
+//Written by Imara
 export default function FilterScreen() {
     const navigation = useNavigation();
-
+    
     const [wantedTags, setWantedTags] = useState({});
     const [textBoxInput, setTextBoxInput] = useState("Tags to exclude!!")
 
-    const [selected, setSelected] = useState([]);
+    const screenProps = useContext(StateContext);
+    //const signedInProps = screenProps
+
+    const [selected, setSelected] = useState("this");
+
+    const signedInProps = screenProps.signedInProps
+
+    function signIn() { signedInProps.filterTags(selected); }
+
+
+
     const tagOptions = [
         { key: '1', value: 'dog ' },
         { key: '2', value: 'cat ' },
@@ -38,41 +50,43 @@ export default function FilterScreen() {
         { key: '20', value: 'chipmunk ' },
     ]
 
+function sendToHome() {
+    navigation.navigate('WellesleyGO')
+  }
 
     return (
 
-
+        //signedInProps.filterTags &&
         <View style={styles.screen}>
 
             <Text style={styles.header}>{"Filters"}</Text>
+            <Text style={styles.header}>data.name</Text>
 
             <LabeledTextInput
                 label="Tags to exclude"
                 placeholder='Type here...'
-            //onChangeText={ text => {setEmail(text);  setErrorMsg('');} }
-            // keyboardType='email-address' // includes @ character
+
             />
             <LabeledTextInput
                 label='Tags to include'
                 placeholder='Type here...'
-            //onChangeText={ text => {setEmail(text);  setErrorMsg('');} }
-            // keyboardType='email-address' // includes @ character
             />
-
             <MultipleSelectList
-                placeholder="Select your tags..."
+                placeholder="Select tags to include..."
                 setSelected={(val) => setSelected(val)}
                 data={tagOptions}
                 label="Tags to Include"
                 save='value'
-
             />
-
+            <RNPButton
+                title='Set Filters'
+                onPress={signIn}
+            />
             <RNPButton
                 title='Reset Filters'
-                onPress={setTextBoxInput}
+                onPress={sendToHome}
             />
-
+             
         </View>
     )
 }

@@ -111,8 +111,12 @@ const RootStack = createNativeStackNavigator({
       screen: OtherProfileScreen
     },
     FilterScreen: {
-      screen: FilterScreen
+      screen: FilterScreen,
+      options: {
+        headerShown: false
+      }
     }
+    
 
   },
   
@@ -122,10 +126,19 @@ const RootStack = createNativeStackNavigator({
 const Navigation = createStaticNavigation(RootStack);
 
 export default function App() {
+
+  //const filterProps =  { selectedFilters, userSelectedTags };
+
   const [signedInUser, setSignedInUser] = useState(null);
   const signInUser = user => (setSignedInUser(user))
   const signOutUser = () => (setSignedInUser(null))
-  const signedInProps = { signedInUser, signInUser, signOutUser};
+
+  const signedInProps = { signedInUser, signInUser, signOutUser, filterTags};
+
+  const [filteredTags, setFilteredTags] = []
+  //const signInUser = username => (setSignedInUser(username))
+  const filterTags = tags => (setFilteredTags(tags))
+
 
   return (
     <StateContext.Provider value={signedInProps} >
