@@ -7,17 +7,14 @@ import { doc, setDoc } from "firebase/firestore";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { storage, db } from "../firebaseConfig";
 
-<<<<<<< HEAD
 import { getDocFromBase, getAllDocs } from '../firebaseInit-nonPersistentAuth';
 import * as Location from 'expo-location';
 import { MultipleSelectList } from 'react-native-dropdown-select-list';
 import { ScrollView } from 'react-native';
 
-=======
 //written by Marie, Imara, Jessalyn
 //Marie wrote a large amount of the base code, Jessalyn added a few things to make the post sent to to the firebase be more in line
 //with how it is described inside the firebase, Imara worked on everything filitering related and the styling
->>>>>>> 2b0b569a9c0480a901efda1443cffa72793fbdaa
 export default function EditPostScreen() {
   const [profileData, setProfileData] = useState({});
   const navigation = useNavigation();
