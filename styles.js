@@ -3,7 +3,7 @@ import Constants from 'expo-constants';
 import MapView, { Marker } from 'react-native-maps';
 
 export const COLORS = {
-    darkGreen: '#0d4f19',
+    darkGreen: '#1d672b',
     lightGreen: '#77a363',
     yellow: '#fad864',
     lightLightGreen: '#9db58d',
@@ -170,10 +170,10 @@ export default StyleSheet.create({
     color:'gray',
   },
   time:{
-    textAlign: 'right',
-    marginRight: 30,
-    paddingLeft: 5,
-    color:'gray',
+    textAlign: 'left',
+    marginLeft: 7,
+    fontFamily: "CanvaSans",
+    color: COLORS.gray,
   },
   messageAuthor: {
     paddingLeft: 5,
@@ -230,34 +230,35 @@ export default StyleSheet.create({
     padding: 16,      
   },
   post: {
-    width:360,
+    width:370,
     display: 'flex',
     borderWidth: 5,
     borderColor: COLORS.lightLightGreen,
     //alignItems: 'center',
     borderRadius: 20,
     backgroundColor: COLORS.lightLightGreen,
-    marginBottom: 30,
+    marginBottom: 10,
   },
   postImage: {
-    height: 300,
+    height: 340,
     borderRadius: 10,
-    width: 300,
+    width: 340,
     //height: 400,
     backgroundColor: '#eee',
     alignSelf: 'center',
-    marginBottom: 30,
+    marginBottom: 20,
     //justifyContent: 'left',
     //alignItems: 'center',
   },
   user: {
     textAlign: 'left',
-    marginLeft: 10,
-    marginBottom: 20,
+    marginLeft: 2,
+    marginTop: 10,
     fontWeight: 'bold',
     color: 'white',
-    fontSize: 18,
-    padding: 5,
+    fontSize: 15,
+    padding: 2,
+    fontFamily: "CanvaSans"
   },
   image: {
     height: 300,
@@ -267,13 +268,14 @@ export default StyleSheet.create({
     backgroundColor: '#eee',
   },
   caption: {
-    fontSize: 20,
-    fontFamily: 'PoppinsBold',
+    fontSize: 18,
+    fontFamily: "CanvaSans",
     //fontWeight: 'bold',
     textAlign: 'left',
-    padding: 12,
+    marginLeft: 12,
+    marginTop: 12,
+    marginBottom: -10,
     color: 'white',
-    
   },
   logo: {
     //marginTop:1,
@@ -285,7 +287,7 @@ export default StyleSheet.create({
   },
   greeting: {
     textAlign: 'left',
-    fontSize: 20,
+    fontSize: 18,
     fontFamily: 'PoppinsBold',
     color: 'white',
     marginBottom: 12,
@@ -438,12 +440,12 @@ profileImage:
   },
   tag:{
     fontSize: 14,
-    fontFamily: 'Amatic SC',
+    fontFamily: 'PoppinsBold',
     //fontWeight: 'bold',
     textAlign: 'left',
     marginLeft: 10,
     padding: 4,
-    color: 'black',
+    color: '#606060',
   },
   postCard:{
     width: "95%",
@@ -459,11 +461,10 @@ profileImage:
   filter:{
     //marginTop: 10,
     fontSize: 30,
-    marginLeft: 10,
+    marginRight: 30,
     fontFamily: 'Lora',
     color: 'grey',
     fontWeight: 'bold',
-    marginBottom: 10,
   },
   filterImage:{
     width: 3,
@@ -479,4 +480,67 @@ profileImage:
   label: {
     fontSize: 16,
   },
+  header: {
+  padding: 5,
+},
+
+headerTop: {
+  flexDirection: 'row',
+  alignItems: 'center',
+},
+
+tabRow: {
+  flexDirection: 'row',
+  marginRight: -50,
+  marginBottom: 20,
+  marginTop: 20,
+},
+
+tabText: {
+  color: 'gray',
+  fontSize: 22,
+  marginRight: 60,
+  fontFamily: 'CanvaSans'
+},
+
+tabActive: {
+  color: 'white',
+  fontFamily: 'CanvaSans'
+},
+
+pillRow: {
+  flexDirection: 'row',
+  marginTop: 12,
+},
+
+pill: {
+  color: '#cfe3d3',
+  marginRight: 12,
+},
+
+pillActive: {
+  color: 'white',
+  backgroundColor: '#4a7c59',
+  paddingHorizontal: 12,
+  paddingVertical: 4,
+  borderRadius: 16,
+},
+
+postFooter: {
+  flexDirection: 'row',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+},
+
+voteBubble: {
+  backgroundColor: '#2f5d3a',
+  paddingHorizontal: 14,
+  paddingVertical: 6,
+  borderRadius: 20,
+},
+
+voteText: {
+  color: 'white',
+  fontWeight: 'bold',
+},
   });

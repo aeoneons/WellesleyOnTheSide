@@ -23,7 +23,7 @@ import { handleDown, handleUp } from './HandleVoting.js';
 //Written by Jessalyn, Imara, Marie
 //Imara worked on the filitering and styling
 //Marie worked on connecting the posts to the database and the delete function,
-// and modified the styling
+//modified the styling, and added the timeAgo function
 //Jessalyn wrote everything else
 export default function HomeScreen({route}) {
   const name = route.params;
@@ -129,9 +129,36 @@ export default function HomeScreen({route}) {
     }
   }
 
+  function timeAgo(timestamp) {
+    const now = new Date();
+    const then = new Date(timestamp);
+
+    const seconds = Math.floor((now - then) / 1000);
+
+    if (seconds < 60) return `Just now`;
+
+    const minutes = Math.floor(seconds / 60);
+    if (minutes < 60) return `${minutes}m ago`;
+
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return `${hours}h ago`;
+
+    const days = Math.floor(hours / 24);
+    if (days < 7) return `${days}d ago`;
+
+    const weeks = Math.floor(days / 7);
+    if (weeks < 4) return `${weeks}w ago`;
+
+    const months = Math.floor(days / 30);
+    if (months < 12) return `${months}mo ago`;
+
+    const years = Math.floor(days / 365);
+    return `${years}y ago`;
+  }
+
   const Posts = ({ datam }) => {
     const [profile, setNewProfile] = useState({})
-    const time = new Date(datam.createdAt).toLocaleString();
+    const time = timeAgo(datam.createdAt);
     const imageSource = { uri: datam.photoURL };
     const tags = datam.tags || [];
     const votes = datam.Vote
@@ -159,19 +186,21 @@ export default function HomeScreen({route}) {
       <TouchableOpacity onPress={() => sendToPost()}>
         <View style={styles.post}>
           <View style={styles.postCard}>
-            <View style={styles.row}>
+            <View style={{flexDirection: 'row'}}>
               <TouchableOpacity onPress={() => sendToProfile()}>
                 <Image
                   source={{ uri: profile.PhotoURL }}
                   style={styles.postAvatar}
                 />
               </TouchableOpacity>
-              <Text style={styles.user}>
-                @{datam.Author}
-              </Text>
-              <Text style={styles.time}>
-              {'\n'}{'\n'}{time}
-              </Text>
+              <View style={{flexDirection: 'column'}}>
+                <Text style={styles.user}>
+                  @{datam.Author}
+                </Text>
+                <Text style={styles.time}>
+                  {time}
+                </Text>
+              </View>
             </View>
             <Text style={styles.caption}>{datam.Caption}</Text>
           </View>
@@ -288,47 +317,43 @@ export default function HomeScreen({route}) {
   //console.log("")
 
   return (
-    <SafeAreaView style={styles.screen}>
+    <View style={styles.screen}>
+      <View style={styles.header}>
+        <View style={styles.headerTop}>
+          <Text>{signedInProps.filterTags}</Text>
+          <TouchableOpacity onPress={() => sendToFilter()} style={styles.filter}>
+            <Image source={require('../assets/filter.png')} style={styles.filterImage} />
+          </TouchableOpacity>
+          <View style={styles.tabRow}>
+            <Text
+              style={[
+                styles.tabText,
+                sortMode === 'Newest' && styles.tabActive
+              ]}
+              onPress={() => setSortMode('Newest')}
+            >
+              Newest
+            </Text>
 
-      <View style={{ flexDirection: 'row' }}>
-        <Text>{signedInProps.filterTags}</Text>
-
-        <TouchableOpacity onPress={() => sendToFilter()} style={styles.filter}>
-          <Image source={require('../TestingData/postpics/filter.jpeg')} style={styles.filterImage}></Image>
-        </TouchableOpacity>
-
-        <View style={styles.radioRow}>
-          <RadioButton.Item
-            label = "Newest"
-            value = "Newest"
-            onPress={() => setSortMode('Newest')}
-            status={sortMode === 'Newest' ? 'checked' : 'unchecked'}
-          />
-        </View>
-        <View style={styles.radioRow}>
-          <RadioButton.Item
-            label = "Most Popular"
-            value="Most Popular"
-            //uncheckedColor='green'
-            status={sortMode === 'Most Popular' ? 'checked' : 'unchecked'}
-            onPress={() => setSortMode('Most Popular')}
-
-          //onPress={//handleChangeSortMode} 
-
-          />
+            <Text
+              style={[
+                styles.tabText,
+                sortMode === 'Most Popular' && styles.tabActive
+              ]}
+              onPress={() => setSortMode('Most Popular')}
+            >
+              Most Popular
+            </Text>
+          </View>
         </View>
       </View>
-
-
-
-      <Text style={styles.greeting}>{`Hi ${profileData.UserName}!`}</Text>
-      <FlatList
-        data={sortedPosts()}
-        keyExtractor={post => post.id}
-        showsVerticalScrollIndicator={false}
-        renderItem={(post) => <Posts datam={post.item}> </Posts>}
-      />
-    </SafeAreaView>
+        <FlatList
+          data={sortedPosts()}
+          keyExtractor={post => post.id}
+          showsVerticalScrollIndicator={false}
+          renderItem={(post) => <Posts datam={post.item}> </Posts>}
+        />
+    </View>
 
 
   );
