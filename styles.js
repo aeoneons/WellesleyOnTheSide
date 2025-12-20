@@ -477,56 +477,5 @@ profileImage:
     height: 50,
     aspectRatio: 1,
     alignSelf: 'left',
-  },
-  editPostContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    padding: 20,
-  },
-
-  editPostImage: {
-    height: 360,
-    width: '100%',
-    borderRadius: 14,
-  },
-  input: {
-    marginTop: 16,
-    marginBottom: 10,
-    backgroundColor: '#fff',
-    padding: 15,
-    borderRadius: 12,
-  },
-  editPostLocationRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: 16,
-  },
-  editPostLocationText: {
-    marginRight: 10,
-  },
-  editPostButtonRow: {
-    flexDirection: 'row',
-    marginTop: 24,
-    justifyContent: 'space-between',
-  },
-  editPostCancelButton: {
-    flex: 1,
-    marginRight: 10,
-    backgroundColor: '#d12a2aff',
-    padding: 14,
-    borderRadius: 22,
-    alignItems: 'center',
-  },
-  editPostPostButton: {
-    flex: 1,
-    marginLeft: 10,
-    backgroundColor: '#689959',
-    padding: 14,
-    borderRadius: 22,
-    alignItems: 'center',
-  },
-  editPostButtonText: {
-    color: 'white',
-    fontWeight: '800',
-  },
+  }
   });

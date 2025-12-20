@@ -34,7 +34,9 @@ export default function HomeScreen() {
   const [popSortedPosts, setPopSortedPosts] = useState([]);
 
 
+  
 
+  
   // delete post + image
   const handleDelete = async (post) => {
     try {
@@ -206,7 +208,7 @@ async function getProfileURL(authorname) {
 
   }
 
-  function sortByTime(){
+  /* function sortByTime(){
         //const sortedPosts = [...posts].sort((a,b)=> a.time.)
         return(
           <FlatList
@@ -220,15 +222,60 @@ async function getProfileURL(authorname) {
 
   }
   function sortByPopularity(){
-     const sortedPosts = [...posts].sort((a,b)=> a.time - b.time);
+     const sortedPosts = [...posts].sort((a,b)=> b.time - a.time);
       setPopSortedPosts(sortedPosts);
         
-   }
+   } */
+
+  function sortArray(array, sortKey, isMostPopular) {
+  function comparator(datum1, datum2) {
+    const val1 = datum1[sortKey];
+    const val2 = datum2[sortKey];
+    if (isMostPopular) {
+      return val1 < val2 ? -1 : val1 > val2 ? 1 : 0;
+    } else {
+      return val1 > val2 ? -1 : val1 < val2 ? 1 : 0;
+    }
+  }
+  // console.log(`sortArray with sortKey="${sortKey}" and isAscending=${isAscending}`);
+  let arrayCopy = [...array];
+  return arrayCopy.sort(comparator);
+  }
+
+  const [data, setData] = useState(() => sortArray(posts, "popularity", true));
+  const [sortKey, setSortKey] = useState("Vote");
+  const [sortMode, setSortMode] = useState("Most Popular");
+
   function sendToFilter() {
         navigation.navigate('FilterScreen')
       }
 
+  function dropDownChanged(event) {
+    const newSortKey = event.target.value;
+    setSortKey(newSortKey);
+    const sortedData = sortArray(
+      posts,
+      newSortKey,
+      sortMode === "Newest"
+    );
+    // console.log("sortedData is", sortedData);
+    setData(sortedData);
+  }
+  function sortByPopularity(event) {
+    const newSortMode = event.target.value;
+    setSortMode(newSortMode);
+    const sortedData = sortArray(
+      posts,
+      sortKey,
+      newSortMode === "Most Popular"
+    );
+    setData(sortedData);
+  }
+// console.log(JSON.stringify(posts));
+
   return (
+
+    
     <SafeAreaView style={styles.screen}>
       
       
@@ -238,11 +285,11 @@ async function getProfileURL(authorname) {
           <Image source={require('../TestingData/postpics/filter.jpeg') }  style={styles.filterImage}></Image>
       </TouchableOpacity>
 
-      <TouchableOpacity onPress={() => sortByTime()} style={styles.filter}>
+      <TouchableOpacity   onChange={()=>handleChangeSortMode} style={styles.filter}>
           <Text>Newest</Text>
         </TouchableOpacity>
 
-      <TouchableOpacity onPress={() => sortByPopularity()} style={styles.filter}>
+      <TouchableOpacity onPress={() => sortByPopularity} style={styles.filter}>
           <Text>Most Popular</Text>
       </TouchableOpacity>
      
