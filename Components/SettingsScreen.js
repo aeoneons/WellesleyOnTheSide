@@ -15,8 +15,14 @@ import * as ImagePicker from 'expo-image-picker';
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { auth } from '../firebaseInit-nonPersistentAuth';
 import { signOut } from 'firebase/auth';
+import styles, { COLORS } from '../styles.js';
+import { TouchableOpacity } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+
+
 
 //Written by Jessalyn
+//Marie did the styling
 export default function SettingScreen() {
     const [newUsername, setNewUsername] = useState('');
     const [newBio, setNewBio] = useState('');
@@ -54,9 +60,9 @@ export default function SettingScreen() {
         const allDocs = await getAllDocs('Profiles')
         const userNameData = allDocs.map((doc) => doc.data).map((data) => data.UserName)
 
-        if (userNameData.includes(newUsername)) {alert('Username Taken!'); return;}
-        if (newUsername === '') {alert('Please Choose A new Name'); return;}
-        if (newBio === '') {alert('Please Choose A New Bio'); return;}
+        if (userNameData.includes(newUsername)) {alert('Username already taken!'); return;}
+        if (newUsername === '') {alert('Please choose a new name'); return;}
+        if (newBio === '') {alert('Please choose a new bio'); return;}
         
         const userProfile = doc(db, 'Profiles', user.email)
         
@@ -101,66 +107,143 @@ export default function SettingScreen() {
           setNewPhoto(result.assets[0].uri)
         }
       };
-    
-
-    async function logOut() {
-        navigation.navigate('LogIn')
-        await signOut(auth);
-        
-      }
-
-
 
   return (
-  <View style={styles.screen}>
-    <Text style={styles.label}>Username</Text>
-    <TextInput
-        style={styles.input}
-        value={newUsername}
-        onChangeText={setNewUsername}
-        placeholder={'Enter new username'}
-    
-    />
+    <KeyboardAvoidingView
+    style={{ flex: 1 }}
+    behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    >
+    <ScrollView
+        contentContainerStyle={{ padding: 20 }}
+        keyboardShouldPersistTaps="handled"
+        style={{
+        flex: 1,
+        backgroundColor: COLORS.darkGreen,
+        padding: 10,
+        }}
+    >
 
-    <Text style={styles.label}>Bio</Text>
-    <TextInput
-        style={styles.input}
-        value={newBio}
-        onChangeText={setNewBio}
-        placeholder={'Enter new bio'}
-    
-    />
-    <Button onPress={pickImage}> New Profile Photo </Button>
-    <Button onPress={() => handleSave()}> Save </Button>
-    <Button onPress={() => logOut()}> Log Out? </Button>
+        <TouchableOpacity
+            onPress={pickImage}
+            activeOpacity={0.8}
+            style={{
+                alignItems: 'center',
+                marginBottom: 30,
+            }}
+            >
+            <Image
+                source={{
+                uri: newPhoto ?? profileData.PhotoURL,
+                }}
+                style={{
+                width: 120,
+                height: 120,
+                borderRadius: 24,
+                backgroundColor: '#fff',
+                marginBottom: 15,
+                marginTop: 80
+                }}
+            />
 
-  </View>
+            <Text
+                style={{
+                fontSize: 25,
+                fontFamily: 'PoppinsBold',
+                color: 'white',
+                }}
+            >
+                Edit profile picture
+            </Text>
+            </TouchableOpacity>
 
-  );
+        <View
+        style={{
+            backgroundColor: 'white',
+            borderRadius: 20,
+            padding: 20,
+            shadowRadius: 8,
+            elevation: 4,
+        }}
+        >
+        <Text
+            style={{
+            fontSize: 20,
+            fontFamily: 'PoppinsBold',
+            color: '#555',
+            marginBottom: 10,
+            }}
+        >
+            Username:
+        </Text>
+
+        <TextInput
+            value={newUsername}
+            onChangeText={setNewUsername}
+            placeholder="Enter a new username..."
+            style={{
+            backgroundColor: '#f6f6f6',
+            }}
+        />
+        <Text
+            style={{
+            fontSize: 20,
+            fontFamily: 'PoppinsBold',
+            color: '#555',
+            marginBottom: 10,
+            marginTop: 10,
+            }}
+        >
+            Bio:
+        </Text>
+
+        <TextInput
+            value={newBio}
+            onChangeText={setNewBio}
+            placeholder="Enter a new bio..."
+            multiline
+            style={{
+            backgroundColor: '#f6f6f6',
+            }}
+        />
+        <View
+            style={{
+                flexDirection: 'row',
+                gap: 12,
+                marginTop: 20,
+            }}
+            >
+            <TouchableOpacity
+                onPress={() => navigation.goBack()}
+                style={{
+                flex: 1,
+                paddingVertical: 12,
+                borderRadius: 20,
+                backgroundColor: COLORS.red,
+                alignItems: 'center',
+                }}
+            >
+                <Text style={{ fontFamily: 'PoppinsBold', color: 'white', fontSize: 16 }}>
+                Go back
+                </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+                onPress={handleSave}
+                style={{
+                flex: 1,
+                paddingVertical: 12,
+                borderRadius: 20,
+                backgroundColor: '#0d4f19',
+                alignItems: 'center',
+                }}
+            >
+                <Text style={{ fontFamily: 'PoppinsBold', color: 'white', fontSize: 16 }}>
+                Save changes
+                </Text>
+            </TouchableOpacity>
+            </View>
+        </View>
+    </ScrollView>
+    </KeyboardAvoidingView>
+    );
 }
-
-const styles = StyleSheet.create({
-screen: {
-    flex: 1,
-    padding: 20,
-    backgroundColor: '#f3f3f3',
-},
-label: {
-    fontSize: 16,
-    fontWeight: '600',
-    marginTop: 20,
-},
-input: {
-    marginTop: 8,
-    backgroundColor: '#fff',
-    padding: 10,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#ccc',
-},
-textArea: {
-    height: 100,
-    textAlignVertical: 'top',
-},
-});
-

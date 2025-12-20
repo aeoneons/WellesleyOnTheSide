@@ -7,17 +7,15 @@ import { doc, setDoc } from "firebase/firestore";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { storage, db } from "../firebaseConfig";
 
-<<<<<<< HEAD
 import { getDocFromBase, getAllDocs } from '../firebaseInit-nonPersistentAuth';
 import * as Location from 'expo-location';
 import { MultipleSelectList } from 'react-native-dropdown-select-list';
 import { ScrollView } from 'react-native';
 
-=======
 //written by Marie, Imara, Jessalyn
 //Marie wrote a large amount of the base code, Jessalyn added a few things to make the post sent to to the firebase be more in line
-//with how it is described inside the firebase, Imara worked on everything filitering related and the styling
->>>>>>> 2b0b569a9c0480a901efda1443cffa72793fbdaa
+//with how it is described inside the firebase, Imara worked on everything filtering related and the styling
+//Marie modified a lot of the styling, especially the tag selection - changing it from being a dropdown menu to selecting buttons from a list
 export default function EditPostScreen() {
   const [profileData, setProfileData] = useState({});
   const navigation = useNavigation();
@@ -109,6 +107,7 @@ export default function EditPostScreen() {
 
     const postData = {
       Author: profileData.UserName ?? "",
+      authorUID: user.uid, // since usernames can change
       photoURL,
       Caption,
       tags: selected,
@@ -134,7 +133,20 @@ export default function EditPostScreen() {
       contentContainerStyle={{
         padding: 20,
         paddingBottom: 40,
+        backgroundColor: '#0d4f19',
+        flexGrow: 1, 
       }}>
+      <Text
+        style={{
+          fontSize: 32,
+          marginBottom: 16,
+          marginTop: 50,
+          color: 'white',
+          fontFamily: 'PoppinsBold'
+        }}
+      >
+        Edit Post:
+      </Text>
       <Image
         source={{ uri: selectedPhoto }}
         style={{ height:360, width:'100%', borderRadius:14 }}
@@ -150,14 +162,14 @@ export default function EditPostScreen() {
           backgroundColor:'#fff',
           padding:15,
           borderRadius:12,
-          fontSize: '16',
-          fontWeight: '500'
+          fontSize: 16,
+          fontFamily: 'PoppinsBold'
         }}
       />
 
-      <View style={{ marginTop: 16 }}>
-        <Text style={{ marginBottom: 8, fontWeight: '500' }}>
-          Select tags
+      <View style={{ marginTop: 5 }}>
+        <Text style={{ marginBottom: 15, fontSize: 20, fontFamily: 'PoppinsBold', color: 'white'}}>
+          Select tags:
         </Text>
 
         <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
@@ -174,12 +186,12 @@ export default function EditPostScreen() {
                   borderRadius: 20,
                   marginRight: 8,
                   marginBottom: 8,
-                  backgroundColor: isSelected ? '#ff9fcf' : '#fff',
+                  backgroundColor: isSelected ? '#fad864' : '#588158',
                   borderWidth: 1,
-                  borderColor: isSelected ? '#ff9fcf' : '#ddd',
+                  borderColor: isSelected ? '#fad864' : '#588158',
                 }}
               >
-                <Text style={{ fontSize: 14 }}>
+                <Text style={{ fontSize: 14, fontFamily: 'PoppinsBold', color: isSelected ? 'black' : 'white' }}>
                   {tag}
                 </Text>
               </TouchableOpacity>
@@ -189,7 +201,7 @@ export default function EditPostScreen() {
       </View>
 
       <View style={{ flexDirection:'row', alignItems:'center', marginTop:16 }}>
-        <Text style={{marginLeft: 20, marginRight:50, fontSize: '20', fontWeight: '600'}}>Share current location?</Text>
+        <Text style={{marginLeft: 5, marginRight:20, fontSize: '20', fontFamily: 'PoppinsBold', color: 'white'}}>Share current location?</Text>
         <Switch value={locationPublic} onValueChange={setLocationPublic} />
       </View>
 
@@ -212,7 +224,7 @@ export default function EditPostScreen() {
             alignItems:'center',
           }}
         >
-          <Text style={{ color:'white', fontWeight:'800', fontSize: '20'}}>Cancel</Text>
+          <Text style={{ color:'white', fontFamily:'PoppinsBold', fontSize: '20'}}>Cancel</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -221,13 +233,13 @@ export default function EditPostScreen() {
             flex:1,
             marginLeft: 15,
             marginRight: 10,
-            backgroundColor:'#bbd690',
+            backgroundColor:'#fad864',
             padding:20,
             borderRadius:22,
             alignItems:'center',
           }}
         >
-          <Text style={{ color:'white', fontWeight:'800', fontSize: '20'}}>Post</Text>
+          <Text style={{ color:'black', fontFamily:'PoppinsBold', fontSize: '20'}}>Post</Text>
         </TouchableOpacity>
       </View>
     </ScrollView>

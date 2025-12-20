@@ -6,12 +6,15 @@ import { getDocFromBase } from '../firebaseInit-nonPersistentAuth';
 import { TouchableOpacity } from 'react-native';
 import { getFirestore, collection, query, where, orderBy, onSnapshot, getDoc, doc } from "firebase/firestore";
 import { ScrollView } from 'react-native';
-import styles from '../styles.js';
+import styles, { COLORS } from '../styles.js';
 import { db } from '../firebaseConfig.js';
 
 //Written by Jessalyn, Marie and Imara
-//Marie wrote the function that connects the post state to the database
 //Imara did the styling
+// Marie wrote the function that connects the post state to the database, 
+// organized the posts as a grid + made them clickable, 
+// added leaderboard and animal collections, 
+// and separated the editprofile/log out buttons
 //Jessalyn did the rest
 export default function ProfileScreen() {
   const navigation = useNavigation()
@@ -40,6 +43,11 @@ export default function ProfileScreen() {
       return out
     }
 
+  async function logOut() {
+        navigation.navigate('LogIn')
+        await signOut(auth);
+        
+      }
 
 //   useEffect(() => {
 //     if (!user) return; // wait until user is loaded
@@ -81,40 +89,214 @@ export default function ProfileScreen() {
   return unsub;
   }, []);
 
-
-  
-
-
 return (
-  <ScrollView style={{ flex: 1, width: '100%',  backgroundColor: '#ffabcfff' }} contentContainerStyle={{ alignItems: 'center', paddingTop: 20}}>
+  <ScrollView style={{ flex: 1, width: '100%',  backgroundColor: COLORS.lightGreen }} contentContainerStyle={{ alignItems: 'center', paddingBottom: 40}}>
     
-    <TouchableOpacity style={styles.settingsButton} onPress={() => navigation.navigate('AddSettings')}>
+    <TouchableOpacity
+      style={styles.settingsButton}
+      onPress={() => navigation.navigate('AddSettings')}
+    >
       <Text style={styles.settingsText}>Settings</Text>
     </TouchableOpacity>
 
-    <View style={styles.card}>
-      <View style={styles.row}>
-        <Image source={ {uri : profileData.PhotoURL} } style={styles.avatar} />
-        <View style={styles.rightSide}>
-          <Text style={styles.username}>{profileData.UserName}</Text>
-          <Text style={styles.bio}>{profileData.Summary}</Text>
-          <Text style={styles.likes}>{profileData.TotalUp}</Text>
+    <View
+      style={{
+        width: '100%',
+        backgroundColor: COLORS.darkGreen,
+        padding: 20,
+        alignItems: 'center',
+      }}
+    >
+      <View
+        style={{
+          flexDirection: 'row',
+          backgroundColor: COLORS.lightLightGreen,
+          borderRadius: 20,
+          padding: 16,
+          width: '100%',
+          alignItems: 'center',
+          marginTop: 40
+        }}
+      >
+        <Image
+          source={{ uri: profileData.PhotoURL }}
+          style={{
+            width: 80,
+            height: 80,
+            borderRadius: 16,
+            backgroundColor: 'white',
+            marginRight: 14,
+          }}
+        />
+        <View style={{ flexDirection: 'column' }}>
+          <Text
+            style={{
+              color: 'white',
+              fontSize: 20,
+              fontFamily: 'PoppinsBold',
+              marginBottom: 4,
+            }}
+          >
+            @{profileData.UserName}
+          </Text>
+
+          <Text
+            style={{
+              color: COLORS.gray,
+              fontSize: 15,
+              fontFamily: 'PoppinsBold',
+            }}
+          >
+            {profileData.Summary}
+          </Text>
         </View>
+      </View>
+
+      <View
+        style={{
+          backgroundColor: COLORS.lightLightGreen,
+          borderRadius: 20,
+          padding: 16,
+          marginTop: 16,
+          width: '100%',
+        }}
+      >
+        <Text
+          style={{
+            color: 'white',
+            fontSize: 25,
+            fontFamily: 'PoppinsBold',
+            marginBottom: 2,
+            textAlign: 'center'
+          }}
+        >
+          Leaderboard Rankings:
+        </Text>
+
+      <View
+        style={{
+          flexDirection: 'row',
+          justifyContent: 'center',
+          gap: 60,
+          marginTop: 2,
+        }}
+      >
+       <View style={{ alignItems: 'center' }}>
+          <Text style={{ color: 'white', fontSize: 18, fontFamily: 'PoppinsBold', textAlign: 'center'}}>
+            Total Likes:
+            {'\n'}#2 ({profileData.TotalUp} likes)
+          </Text>
+        </View>
+
+        <View style={{ alignItems: 'center' }}>
+          <Text style={{ color: 'white', fontSize: 18, fontFamily: 'PoppinsBold', textAlign: 'center'}}>
+            Total Animals
+            {'\n'}#5 ({profileData.Posts?.length ?? 0} posts)
+          </Text>
+        </View>
+      </View>
+
+        <TouchableOpacity
+          style={{
+            backgroundColor: COLORS.darkGreen,
+            paddingVertical: 10,
+            paddingHorizontal: 20,
+            borderRadius: 20,
+            marginTop: 14,
+            width: '100%',
+            alignItems: 'center',
+          }}
+        >
+          <Text style={{ color: 'white', fontFamily: 'PoppinsBold' }}>
+            View leaderboard
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={{
+            backgroundColor: COLORS.darkGreen,
+            paddingVertical: 10,
+            paddingHorizontal: 20,
+            borderRadius: 20,
+            marginTop: 10,
+            width: '100%',
+            alignItems: 'center',
+          }}
+        >
+          <Text style={{ color: 'white', fontFamily: 'PoppinsBold' }}>
+            View animal collection
+          </Text>
+        </TouchableOpacity>
+      </View>
+    
+
+      <View
+        style={{
+          flexDirection: 'row',
+          gap: 10,
+          marginTop: 20,
+          width: '100%',
+        }}
+      >
+        <TouchableOpacity
+          style={{
+            flex: 1,
+            backgroundColor: COLORS.yellow,
+            paddingVertical: 10,
+            borderRadius: 20,
+            alignItems: 'center',
+          }} onPress={() => navigation.navigate('AddSettings')}
+        >
+          <Text style={{ fontFamily: 'PoppinsBold' }}>Edit Profile</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={{
+            flex: 1,
+            backgroundColor: COLORS.red,
+            paddingVertical: 10,
+            borderRadius: 20,
+            alignItems: 'center',
+          }} onPress={logOut}
+        >
+          <Text style={{ color: 'white', fontFamily: 'PoppinsBold' }}>Log out</Text>
+        </TouchableOpacity>
       </View>
     </View>
 
-    <View style={styles.postsGrid}>
+    <Text
+      style={{
+        alignSelf: 'flex-start',
+        marginLeft: 20,
+        marginTop: 20,
+        marginBottom: 10,
+        fontSize: 22,
+        fontFamily: 'PoppinsBold',
+        color: 'white'
+      }}
+    >
+      Posts:
+    </Text>
 
+   <View style={styles.postsGrid}>
       {userPosts.map((p) => (
-        
-        <Image
+        <TouchableOpacity
           key={p.ID}
-          source={{ uri: p.photoURL }}
-          style={styles.profileImage}
-        />
+          onPress={() =>
+            navigation.navigate('PostScreen', {
+              post: p,
+              profile: p.Author,
+            })
+          }
+          activeOpacity={0.8}
+        >
+          <Image
+            source={{ uri: p.photoURL }}
+            style={styles.profileImage}
+          />
+        </TouchableOpacity>
       ))}
     </View>
-
   </ScrollView>
 );
 }

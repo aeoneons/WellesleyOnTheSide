@@ -21,8 +21,9 @@ import { handleDown, handleUp } from './HandleVoting.js';
 
 
 //Written by Jessalyn, Imara, Marie
-//Marie worked on connecting the posts to the database and the delete function
 //Imara worked on the filitering and styling
+//Marie worked on connecting the posts to the database and the delete function,
+// and modified the styling
 //Jessalyn wrote everything else
 export default function HomeScreen({route}) {
   const name = route.params;
@@ -166,9 +167,13 @@ export default function HomeScreen({route}) {
                 />
               </TouchableOpacity>
               <Text style={styles.user}>
-                {datam.Author}
+                @{datam.Author}
+              </Text>
+              <Text style={styles.time}>
+              {'\n'}{'\n'}{time}
               </Text>
             </View>
+            <Text style={styles.caption}>{datam.Caption}</Text>
           </View>
           <Image
 
@@ -176,18 +181,11 @@ export default function HomeScreen({route}) {
             style={styles.postImage}
           />
           <View>
-            <Text style={styles.time}>
-              {time}
-            </Text>
             <Text style={styles.tag}>
               {tags.map((tag) => `#${tag}`)}
             </Text>
 
           </View>
-
-          <Text style={styles.caption}>
-            {datam.Caption}
-          </Text>
           <View style={{ flexDirection: 'row' }}>
 
             <TouchableOpacity onPress={() => handleUp(id, profile.ProfilePicture, user)} style={styles.button}>
@@ -323,13 +321,12 @@ export default function HomeScreen({route}) {
 
 
 
-      <Text style={styles.greeting}>{`Hi ${profileData.UserName}!!!!`}</Text>
+      <Text style={styles.greeting}>{`Hi ${profileData.UserName}!`}</Text>
       <FlatList
         data={sortedPosts()}
         keyExtractor={post => post.id}
         showsVerticalScrollIndicator={false}
         renderItem={(post) => <Posts datam={post.item}> </Posts>}
-
       />
     </SafeAreaView>
 

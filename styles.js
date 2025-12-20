@@ -2,24 +2,29 @@ import { StyleSheet } from 'react-native';
 import Constants from 'expo-constants';
 import MapView, { Marker } from 'react-native-maps';
 
+export const COLORS = {
+    darkGreen: '#0d4f19',
+    lightGreen: '#77a363',
+    yellow: '#fad864',
+    lightLightGreen: '#9db58d',
+    red: '#c10202ff',
+    gray: '#ddddddff'
+  };
+
 export default StyleSheet.create({
   screen: {
       flex: 1,
       paddingTop: Constants.statusBarHeight,
-      backgroundColor: '#ffabcfff',
+      backgroundColor: COLORS.darkGreen,
       alignItems: 'center',
       justifyContent: 'center',
       //justifyContent: 'space-between',
       //justifyContent: "flex-start",   
   },
-  mapScreen: {
-    flex: 1,         
-    justifyContent: "space-between" 
-  },
   loginScreen: {
       flex: 1,
       paddingTop: Constants.statusBarHeight,
-      backgroundColor: '#ffabcfff',
+      backgroundColor: COLORS.darkGreen,
       alignItems: 'center',
       justifyContent: 'center',
     },
@@ -92,7 +97,7 @@ export default StyleSheet.create({
       justifyContent: 'center',
       borderRadius: 10,
       elevation: 3,
-      backgroundcolor: '#a35dffff', 
+      backgroundcolor: COLORS.yellow, 
       // backgroundColor: 'steelblue',
       margin: 3,
   },
@@ -121,7 +126,7 @@ export default StyleSheet.create({
     fontSize: 40,
     fontFamily: 'Poppins',
     fontWeight: 'bold',
-    color: '#7359abff',
+    color: COLORS.yellow,
   },
   errorBox: {
       width: '80%',
@@ -225,13 +230,13 @@ export default StyleSheet.create({
     padding: 16,      
   },
   post: {
-    width:375,
+    width:360,
     display: 'flex',
-    borderColor:'#fca0c8ff',
     borderWidth: 5,
+    borderColor: COLORS.lightLightGreen,
     //alignItems: 'center',
     borderRadius: 20,
-    backgroundColor: '#fac5dcff',
+    backgroundColor: COLORS.lightLightGreen,
     marginBottom: 30,
   },
   postImage: {
@@ -239,8 +244,6 @@ export default StyleSheet.create({
     borderRadius: 10,
     width: 300,
     //height: 400,
-    borderColor: 'white',
-    borderWidth:3,
     backgroundColor: '#eee',
     alignSelf: 'center',
     marginBottom: 30,
@@ -252,23 +255,24 @@ export default StyleSheet.create({
     marginLeft: 10,
     marginBottom: 20,
     fontWeight: 'bold',
-    fontSize: 20,
-    padding: 10,
+    color: 'white',
+    fontSize: 18,
+    padding: 5,
   },
   image: {
     height: 300,
     borderRadius: 20,
-    width: 300,
+    width: 280,
     //height: 400,
-    backgroundColor: '#eee'
+    backgroundColor: '#eee',
   },
   caption: {
     fontSize: 20,
-    fontFamily: 'Amatic SC',
+    fontFamily: 'PoppinsBold',
     //fontWeight: 'bold',
-    textAlign: 'center',
-    padding: 10,
-    color: '#6e6e6eff',
+    textAlign: 'left',
+    padding: 12,
+    color: 'white',
     
   },
   logo: {
@@ -281,26 +285,25 @@ export default StyleSheet.create({
   },
   greeting: {
     textAlign: 'left',
-    fontSize: 25,
-    fontFamily: 'Lora',
-    fontWeight: 'bold',
-    color: '#000000ff',
-    marginBottom: 15,
+    fontSize: 20,
+    fontFamily: 'PoppinsBold',
+    color: 'white',
+    marginBottom: 12,
 
   },
   mapHeader:{
     textAlign: 'center',
-    fontSize: 25,
-    fontFamily: 'Lora',
+    fontSize: 28,
+    fontFamily: 'PoppinsBold',
     fontWeight: 'bold',
     color: 'black',
-    marginBottom: 15,
+    marginBottom: 30,
+    marginTop: 20
   },
-  
 card: {
   width: "100%",
   maxWidth: 370,
-  backgroundColor: '#fd88bbff',
+  backgroundColor: COLORS.lightGreen,
   padding: 10,
   borderRadius: 12,
   shadowColor: "#000",
@@ -316,16 +319,12 @@ flexDirection: "row",
 alignItems: "flex-start",
 },
 avatar: {
-borderColor: 'white',
-borderWidth:5,
 width: 80,
 height: 80,
 borderRadius: 80,
 marginRight: 15,
 },
 postAvatar: {
-borderColor: 'white',
-borderWidth:3,
 width: 60,
 height: 60,
 borderRadius: 80,
@@ -336,11 +335,13 @@ flex: 1,
 },
 username: {
 fontSize: 22,
-fontWeight: "700",
+fontFamily: 'PoppinsBold',
 },
 bio: {
 marginTop: 4,
 color: "#555",
+fontFamily: 'PoppinsBold',
+fontWeight: 200,
 fontSize: 14,
 },
 likes: {
@@ -354,28 +355,24 @@ settingsButton: {
   top: 20,
   right: 20,
   padding: 8,
-  backgroundColor: '#f891beff',
+  backgroundColor: COLORS.darkGreen,
   borderRadius: 10,
-
+  marginTop: 20
 },
 settingsText: {
   fontSize: 16,
-  fontWeight: "600",
-  color: "#333",
+  fontFamily: 'PoppinsBold',
+  color: "white",
 },
 profileImage: 
 {
   width: '33.33%',
   height: 120,
   aspectRatio: 1,
-  borderWidth: 1,
-  borderColor: '#fff',
   },
   mapScreen: {
     flex: 1,  
-    backgroundColor: '#ffabcfff',
-    //alignItems: 'center',       
-    justifyContent: "space-between" 
+    backgroundColor: COLORS.lightGreen,
   },
   mapContainer: {
     flex: 1,         
@@ -392,7 +389,7 @@ profileImage:
     borderRadius: 25,
     overflow: 'hidden',
     borderWidth: 2,
-    borderColor: '#fff',
+    borderColor: COLORS.darkGreen,
   },
   markerImage: {
     width: '100%',
@@ -453,14 +450,10 @@ profileImage:
     alignSelf: 'center',
     //textAlign: 'left',
     maxWidth: 370,
-    backgroundColor: '#fb98c3ff',
-    padding: 7,
-    borderRadius: 12,
-    shadowColor: "#000",
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
+    backgroundColor: COLORS.lightLightGreen,
     elevation: 3,
-    marginTop: 20,
+    marginTop: 8,
+    marginRight: 15,
     marginBottom: 20,  
   },
   filter:{
@@ -474,7 +467,7 @@ profileImage:
   },
   filterImage:{
     width: 3,
-    height: 50,
+    height: 40,
     aspectRatio: 1,
     alignSelf: 'left',
   },

@@ -10,11 +10,11 @@ import { db } from '../firebaseConfig';
 import { onSnapshot } from 'firebase/firestore';
 import StateContext from './StateContext';
 import { orderBy } from 'firebase/firestore';
-import styles from '../styles.js';
+import styles, { COLORS } from '../styles.js';
 
 //written by Jessalyn, Imara and Marie
-//Marie made the useffect thatt connected the posts state to the data base
 //Imara worked on the styling
+//Marie made the useffect thatt connected the posts state to the data base
 
 export default function AeMap() {
   const navigation = useNavigation()
@@ -70,23 +70,40 @@ export default function AeMap() {
   
 
   return (
-  <SafeAreaView style={styles.mapScreen}>
-    <Text style = {styles.mapHeader}>{"See animals near you!"}</Text>
-    <View style={styles.mapContainer}>
-      <MapView 
-        style={styles.map}
-        initialRegion={{
-          latitude: 42.29382386669834,
-          longitude: -71.30632218669392,
-          latitudeDelta: 0.01,
-          longitudeDelta: 0.01,
-        }}>
-        
-        {markerMaker}
-      </MapView>
+  <View style={{ flex: 1 }}>
+    <MapView
+      style={{ flex: 1 }}
+      initialRegion={{
+        latitude: 42.29382386669834,
+        longitude: -71.30632218669392,
+        latitudeDelta: 0.01,
+        longitudeDelta: 0.01,
+      }}
+    >
+      {markerMaker}
+    </MapView>
+    <View
+      style={{
+        position: 'absolute',
+        top: 60,
+        alignSelf: 'center',
+        backgroundColor: COLORS.lightGreen,
+        paddingHorizontal: 20,
+        paddingVertical: 10,
+        borderRadius: 20,
+      }}
+    >
+      <Text
+        style={{
+          fontSize: 22,
+          fontFamily: 'PoppinsBold',
+          color: 'white',
+        }}
+      >
+        Campus Map
+      </Text>
     </View>
-    </SafeAreaView>
-
+  </View>
   );
 }
 

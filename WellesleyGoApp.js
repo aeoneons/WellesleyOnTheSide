@@ -21,6 +21,11 @@ import PostScreen from './Components/PostScreen.js';
 import OtherProfileScreen from './Components/OtherProfileScreen.js';
 import FilterScreen from './Components/FilterScreen.js';
 import { Ionicons } from '@expo/vector-icons';
+import { useFonts } from 'expo-font';
+import styles, { COLORS } from './styles.js';
+
+
+//Marie worked on the bottom tab navigator
 
 const Tab = createBottomTabNavigator();
 
@@ -32,7 +37,7 @@ function myScreens() {
         tabBarShowLabel: false,
 
         tabBarStyle: {
-          backgroundColor: '#f581b3ff',
+          backgroundColor: COLORS.darkGreen,
           height: 100,
           borderTopWidth: 0,
           paddingHorizontal: 30,
@@ -95,7 +100,14 @@ const RootStack = createNativeStackNavigator({
       }
     },
     NewUser: SignUpScreen,
-    AddSettings: SettingScreen,
+    AddSettings: {
+      screen: SettingScreen,
+      options: {
+        headerShown: false,
+        headerBackVisible: false
+      
+      }
+    },
     Profile: LogInScreen,
 
     EditPost: {
@@ -133,12 +145,17 @@ export default function App() {
   const signInUser = user => (setSignedInUser(user))
   const signOutUser = () => (setSignedInUser(null))
 
+
   const signedInProps = { signedInUser, signInUser, signOutUser, filterTags};
 
   const [filteredTags, setFilteredTags] = []
   //const signInUser = username => (setSignedInUser(username))
   const filterTags = tags => (setFilteredTags(tags))
-
+  
+  const [fontsLoaded] = useFonts({
+    'PoppinsBold': require('./assets/fonts/poppins.bold.ttf'),
+    'CanvaSans': require('./assets/fonts/CanvaSans-VF.ttf')
+  });
 
   return (
     <StateContext.Provider value={signedInProps} >
