@@ -37,12 +37,12 @@ export default function EditPostScreen() {
 
 
   const tagOptions = [
-    'Dog ','Cat ','Squirrel ','Turkey ','Rabbit ','Hawk ',
-    'Duck ','Beaver ','Groundhog ','Goose ','Eastside ',
-    'Westside ','Academic Quad ','Severance Green ',
-    'Science Center ','Lulu Chow Wang Campus Center ',
-    'Quint ','Tower Court ','Stone-Davis ','Chipmunk ',
-    'Lake Waban ','Raccoon ','Insect ','Fox '
+    'dog ','cat ','squirrel ','turkey ','rabbit ','hawk ',
+    'duck ','beaver ','groundhog ','goose ','eastside ',
+    'westside ','academicquad ','sevgreen ',
+    'sci ','lulu ',
+    'quint ','towercourt ','stoned ','chipmunk ',
+    'lakewaban ','raccoon ','insect ','fox ', 'other '
   ]
 
   const toggleTag = (tag) => {

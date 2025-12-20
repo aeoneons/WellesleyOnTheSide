@@ -8,13 +8,16 @@ import { getFirestore, collection, query, where, orderBy, onSnapshot, getDoc, do
 import { ScrollView } from 'react-native';
 import styles, { COLORS } from '../styles.js';
 import { db } from '../firebaseConfig.js';
+import { signOut } from 'firebase/auth';
+import { auth } from '../firebaseInit-nonPersistentAuth';
+
 
 //Written by Jessalyn, Marie and Imara
 //Imara did the styling
 // Marie wrote the function that connects the post state to the database, 
 // organized the posts as a grid + made them clickable, 
 // added leaderboard and animal collections, 
-// and separated the editprofile/log out buttons
+// and fixed an issue with the logout button
 //Jessalyn did the rest
 export default function ProfileScreen() {
   const navigation = useNavigation()
@@ -42,12 +45,6 @@ export default function ProfileScreen() {
       const out = await Promise.all(posts)
       return out
     }
-
-  async function logOut() {
-        navigation.navigate('LogIn')
-        await signOut(auth);
-        
-      }
 
 //   useEffect(() => {
 //     if (!user) return; // wait until user is loaded
@@ -88,6 +85,16 @@ export default function ProfileScreen() {
 
   return unsub;
   }, []);
+  
+  async function logOut() {
+    await signOut(auth);
+
+    navigation.reset({
+      index: 0,
+      routes: [{ name: 'LogIn' }],
+    });
+  }
+
 
 return (
   <ScrollView style={{ flex: 1, width: '100%',  backgroundColor: COLORS.lightGreen }} contentContainerStyle={{ alignItems: 'center', paddingBottom: 40}}>

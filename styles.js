@@ -420,9 +420,8 @@ profileImage:
     width: 30,
     alignSelf: 'left',
     //justifyContent: 'center',
-    marginLeft: 10,
-    marginRight:1,
-    marginBottom: 10,
+    marginLeft: 2,
+    marginBottom: 6,
 
     objectFit: 'contain',
 
@@ -432,14 +431,15 @@ profileImage:
     width: 25,
     alignSelf: 'left',
     //justifyContent: 'center',
-    marginLeft: 10,
-    marginBottom: 4,
+    marginRight: 4,
+    marginLeft: 4,
+    marginBottom: 2,
 
     objectFit: 'contain',
 
   },
   tag:{
-    fontSize: 14,
+    fontSize: 18,
     fontFamily: 'PoppinsBold',
     //fontWeight: 'bold',
     textAlign: 'left',
@@ -461,14 +461,14 @@ profileImage:
   filter:{
     //marginTop: 10,
     fontSize: 30,
-    marginRight: 30,
+    marginRight: 80,
     fontFamily: 'Lora',
     color: 'grey',
     fontWeight: 'bold',
   },
   filterImage:{
     width: 3,
-    height: 40,
+    height: 35,
     aspectRatio: 1,
     alignSelf: 'left',
   },
@@ -492,13 +492,13 @@ headerTop: {
 tabRow: {
   flexDirection: 'row',
   marginRight: -50,
-  marginBottom: 20,
+  marginBottom: 10,
   marginTop: 20,
 },
 
 tabText: {
   color: 'gray',
-  fontSize: 22,
+  fontSize: 18,
   marginRight: 60,
   fontFamily: 'CanvaSans'
 },
