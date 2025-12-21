@@ -1,6 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, Text, View, FlatList, Image, TouchableHighlight, TouchableOpacity } from 'react-native';
-import { StyleSheet, Text, View, FlatList, Image, TouchableHighlight, TouchableOpacity } from 'react-native';
 import { SegmentedButtons, RadioButton, Provider as PaperProvider } from 'react-native-paper'
 import { useNavigation } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -28,7 +27,6 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 //Jessalyn wrote everything else
 export default function HomeScreen({route}) {
   const name = route.params;
-  const name = route.params;
   const navigation = useNavigation()
 
   const [profileData, setProfileData] = useState({})
@@ -41,8 +39,7 @@ export default function HomeScreen({route}) {
   const [Profiles, setProfiles] = useState({})
   const [popSortedPosts, setPopSortedPosts] = useState([]);
 
-  const [checked, setChecked] = useState('first');
-  const [value, setValue] = useState('popular');
+  
   const [checked, setChecked] = useState('first');
   const [value, setValue] = useState('popular');
 
@@ -277,8 +274,6 @@ export default function HomeScreen({route}) {
             <Text style={styles.caption}>{datam.Caption}</Text>
           </View>
           <Image
-
-            source={imageSource}
 
             source={imageSource}
             style={styles.postImage}
