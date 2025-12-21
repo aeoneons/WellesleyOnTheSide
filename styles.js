@@ -6,7 +6,7 @@ export default StyleSheet.create({
   screen: {
       flex: 1,
       paddingTop: Constants.statusBarHeight,
-      backgroundColor: '#ffabcfff',
+      backgroundColor: '#078c6a',
       alignItems: 'center',
       justifyContent: 'center',
       //justifyContent: 'space-between',
@@ -19,7 +19,7 @@ export default StyleSheet.create({
   loginScreen: {
       flex: 1,
       paddingTop: Constants.statusBarHeight,
-      backgroundColor: '#ffabcfff',
+      backgroundColor:'	#078c6a',
       alignItems: 'center',
       justifyContent: 'center',
     },
@@ -90,9 +90,9 @@ export default StyleSheet.create({
   button: {
       alignItems: 'center',
       justifyContent: 'center',
-      borderRadius: 10,
+      borderRadius: 20,
       elevation: 3,
-      backgroundcolor: '#a35dffff', 
+      backgroundColor: "#cafbe7", 
       // backgroundColor: 'steelblue',
       margin: 3,
   },
@@ -107,7 +107,7 @@ export default StyleSheet.create({
   buttonText: {
       fontSize: 15,
       fontWeight: 'bold',
-      color: 'white',
+      color: 'black',
   },
   smallButtonText: {
     fontSize: 13,
@@ -121,7 +121,7 @@ export default StyleSheet.create({
     fontSize: 40,
     fontFamily: 'Poppins',
     fontWeight: 'bold',
-    color: '#7359abff',
+    color: 'white',
   },
   errorBox: {
       width: '80%',
@@ -227,11 +227,11 @@ export default StyleSheet.create({
   post: {
     width:375,
     display: 'flex',
-    borderColor:'#fca0c8ff',
+    borderColor:'#40987bff',
     borderWidth: 5,
     //alignItems: 'center',
     borderRadius: 20,
-    backgroundColor: '#fac5dcff',
+    backgroundColor: '#55c29d',
     marginBottom: 30,
   },
   postImage: {
@@ -300,7 +300,7 @@ export default StyleSheet.create({
 card: {
   width: "100%",
   maxWidth: 370,
-  backgroundColor: '#fd88bbff',
+  backgroundColor: '#078c6a',
   padding: 10,
   borderRadius: 12,
   shadowColor: "#000",
@@ -453,7 +453,7 @@ profileImage:
     alignSelf: 'center',
     //textAlign: 'left',
     maxWidth: 370,
-    backgroundColor: '#fb98c3ff',
+    backgroundColor: '#078c6a',
     padding: 7,
     borderRadius: 12,
     shadowColor: "#000",
@@ -485,5 +485,14 @@ profileImage:
   },
   label: {
     fontSize: 16,
+  },
+  buttonss: {
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderRadius: 20,
+      elevation: 3,
+      backgroundColor: "white",
+      // backgroundColor: 'steelblue',
+      margin: 3,
   },
   });

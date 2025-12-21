@@ -10,7 +10,7 @@ import styles from '../styles';
 export function RNPButton({title, onPress, disabled}) {
   return (
     <Button
-      mode="contained" 
+      mode="contained"
       style={styles.button}
       labelStyle={styles.buttonText}
       disabled={disabled}
