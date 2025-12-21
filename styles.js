@@ -96,7 +96,7 @@ export default StyleSheet.create({
   button: {
       alignItems: 'center',
       justifyContent: 'center',
-      borderRadius: 10,
+      borderRadius: 20,
       elevation: 3,
       backgroundcolor: COLORS.yellow, 
       // backgroundColor: 'steelblue',
@@ -113,7 +113,7 @@ export default StyleSheet.create({
   buttonText: {
       fontSize: 15,
       fontWeight: 'bold',
-      color: 'white',
+      color: 'black',
   },
   smallButtonText: {
     fontSize: 13,
