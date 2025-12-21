@@ -13,7 +13,6 @@ export default function LeaderboardScreen() {
   const [leaderboard, setLeaderboard] = useState([]);
   const navigation = useNavigation();
 
-
   useEffect(() => {
     const q = query(
       collection(db, 'Profiles'),
@@ -32,19 +31,25 @@ export default function LeaderboardScreen() {
     return unsubscribe;
   }, []);
 
+  function goToProfile(user) {
+    const currentUsername = auth.currentUser?.displayName;
+
+    if (user.UserName === currentUsername) {
+      navigation.navigate('ProfileScreen');
+    } else {
+      navigation.navigate('OtherProfileScreen', {
+        profile: user,
+      });
+    }
+  }
+
   return (
       <ScrollView
         style={{ flex: 1, backgroundColor: COLORS.darkGreen }}
         contentContainerStyle={{ alignItems: 'center', paddingBottom: 40 }}
       >
-        <TouchableOpacity
-          onPress={() => navigation.goBack()}
-          style={{
-            position: 'absolute',
-            top: 60,
-            left: 20,
-            zIndex: 10,
-          }}
+        <TouchableOpacity onPress={() => navigation.goBack()}
+          style={styles.goBackButton}
         >
           <Ionicons
             name="chevron-back"
@@ -81,41 +86,45 @@ export default function LeaderboardScreen() {
               }}
             >
               {/* 2nd */}
-              <Image
-                source={{ uri: leaderboard[1].PhotoURL }}
-                style={{
-                  width: 80,
-                  height: 80,
-                  borderRadius: 40,
-                  marginTop: 50,
-                  backgroundColor: 'white',
-                }}
-              />
-
+              <TouchableOpacity onPress={() => goToProfile(leaderboard[1])}>
+                <Image
+                  source={{ uri: leaderboard[1].PhotoURL }}
+                  style={{
+                    width: 80,
+                    height: 80,
+                    borderRadius: 40,
+                    marginTop: 50,
+                    backgroundColor: 'white',
+                  }}
+                />
+              </TouchableOpacity>
               {/* 1st */}
-              <Image
-                source={{ uri: leaderboard[0].PhotoURL }}
-                style={{
-                  width: 90,
-                  height: 90,
-                  borderRadius: 45,
-                  marginTop: 10,
-                  backgroundColor: 'white',
-                }}
-              />
-
+              <TouchableOpacity onPress={() => goToProfile(leaderboard[0])}>
+                <Image
+                  source={{ uri: leaderboard[0].PhotoURL }}
+                  style={{
+                    width: 90,
+                    height: 90,
+                    borderRadius: 45,
+                    marginTop: 10,
+                    backgroundColor: 'white',
+                  }}
+                />
+              </TouchableOpacity>
               {/* 3rd */}
-              <Image
-                source={{ uri: leaderboard[2].PhotoURL }}
-                style={{
-                  width: 70,
-                  height: 70,
-                  borderRadius: 35,
-                  marginTop: 80,
-                  marginRight:10,
-                  backgroundColor: 'white',
-                }}
-              />
+              <TouchableOpacity onPress={() => goToProfile(leaderboard[0])}>
+                <Image
+                  source={{ uri: leaderboard[2].PhotoURL }}
+                  style={{
+                    width: 70,
+                    height: 70,
+                    borderRadius: 35,
+                    marginTop: 80,
+                    marginRight:10,
+                    backgroundColor: 'white',
+                  }}
+                />
+              </TouchableOpacity>
             </View>
 
             {/* actual podium */}
@@ -182,11 +191,12 @@ export default function LeaderboardScreen() {
         {/* rest of leaderboard */}
         <View style={{ width: '90%', marginTop: 10 }}>
           {leaderboard.slice(3).map((user, index) => {
-            const isYou = auth.currentUser?.displayName === user.UserName;
+            const isYou = auth.currentUser?.email === user.id;
 
             return (
-              <View
+              <TouchableOpacity
                 key={user.id}
+                onPress={() => goToProfile(user)}
                 style={{
                   flexDirection: 'row',
                   alignItems: 'center',
@@ -245,7 +255,7 @@ export default function LeaderboardScreen() {
                 >
                   {user.TotalUp} likes
                 </Text>
-              </View>
+              </TouchableOpacity>
             );
           })}
         </View>
