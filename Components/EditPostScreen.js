@@ -6,11 +6,10 @@ import StateContext from './StateContext';
 import { doc, setDoc } from "firebase/firestore";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { storage, db } from "../firebaseConfig";
-
 import { getDocFromBase, getAllDocs } from '../firebaseInit-nonPersistentAuth';
 import * as Location from 'expo-location';
 import { MultipleSelectList } from 'react-native-dropdown-select-list';
-import { ScrollView } from 'react-native';
+import { ScrollView, KeyboardAvoidingView } from 'react-native';
 
 //written by Marie, Imara, Jessalyn
 //Marie wrote a large amount of the base code, Jessalyn added a few things to make the post sent to to the firebase be more in line
@@ -129,6 +128,7 @@ export default function EditPostScreen() {
   };
 
   return (
+    <KeyboardAvoidingView behavior='padding'>
     <ScrollView
       contentContainerStyle={{
         padding: 20,
@@ -151,21 +151,22 @@ export default function EditPostScreen() {
         source={{ uri: selectedPhoto }}
         style={{ height:360, width:'100%', borderRadius:14 }}
       />
-
-      <TextInput
-        placeholder="Enter a caption..."
-        value={Caption}
-        onChangeText={setCaption}
-        style={{
-          marginTop:20,
-          marginBottom:15,
-          backgroundColor:'#fff',
-          padding:15,
-          borderRadius:12,
-          fontSize: 16,
-          fontFamily: 'PoppinsBold'
-        }}
-      />
+      
+        <TextInput
+          placeholder="Enter a caption..."
+          value={Caption}
+          onChangeText={setCaption}
+          style={{
+            marginTop:20,
+            marginBottom:15,
+            backgroundColor:'#fff',
+            padding:15,
+            borderRadius:12,
+            fontSize: 16,
+            fontFamily: 'PoppinsBold'
+          }}
+        />
+      
 
       <View style={{ marginTop: 5 }}>
         <Text style={{ marginBottom: 15, fontSize: 20, fontFamily: 'PoppinsBold', color: 'white'}}>
@@ -243,5 +244,6 @@ export default function EditPostScreen() {
         </TouchableOpacity>
       </View>
     </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
