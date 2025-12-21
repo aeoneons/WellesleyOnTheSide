@@ -11,7 +11,7 @@ import { getFirestore, collection, onSnapshot, query, orderBy, Transaction } fro
 import { useEffect } from "react";
 import { doc, deleteDoc, runTransaction } from "firebase/firestore";
 import { ref, deleteObject } from "firebase/storage";
-import { storage } from "../firebaseConfig";
+import { auth, storage } from "../firebaseConfig";
 import { getDocFromBase } from '../firebaseInit-nonPersistentAuth.js';
 import { setDoc } from 'firebase/firestore';
 import { getAllDocs } from '../firebaseInit-nonPersistentAuth.js';
@@ -23,9 +23,8 @@ import { Image } from 'expo-image';
 //Written by Jessalyn, Imara, Marie
 //Imara worked on the filtering and styling
 //Marie worked on connecting the posts to the database and the delete function,
-//modified the styling, added the timeAgo function, map marker for each post,
-//and attempted to optimize using https://tsvetan.dev/blog/article/beautiful-gradient-placeholders-for-images-in-react-native/
-// and https://docs.expo.dev/versions/latest/sdk/image/
+//modified the styling, added the timeAgo function, and map marker for each post
+//modified the styling, added the timeAgo function, and map marker for each post
 //Jessalyn wrote everything else
 export default function HomeScreen({route}) {
   //const name = route.params;
@@ -35,15 +34,15 @@ export default function HomeScreen({route}) {
   const screenProps = useContext(StateContext);
   const signedInProps = screenProps
   const user = signedInProps.signedInUser
+
+
   const [posts, setPosts] = useState([]);
-  const FALLBACK_BLURHASH = "LGFFaXYk^6#M@-5c,1J5@[or[Q6."; //for images that don't have blurhash
+  const [Profiles, setProfiles] = useState({})
+  const [popSortedPosts, setPopSortedPosts] = useState([]);
 
-  //const [popSortedPosts, setPopSortedPosts] = useState([]);
-
-  //const [checked, setChecked] = useState('first');
-  //const [value, setValue] = useState('popular');
-
-
+  
+  const [checked, setChecked] = useState('first');
+  const [value, setValue] = useState('popular');
 
 
   //const [data, setData] = useState(() => sortArray(posts, "popularity", true));
@@ -77,22 +76,7 @@ export default function HomeScreen({route}) {
     }
   };
 
-  useEffect(() => {
-    const q = query(
-      collection(db, "Posts"),
-      orderBy("createdAt", "desc")
-    );
-
-    const unsubscribe = onSnapshot(q, snapshot => {
-      const firebasePosts = snapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
-      }));
-      setPosts(firebasePosts);
-    });
-
-    return unsubscribe;
-  }, []);
+  
 
   useEffect(() => {
     if (!user) return; // wait until user is loaded
@@ -109,14 +93,6 @@ export default function HomeScreen({route}) {
 
     return unsub;
   }, []);
-
-
-  /**
-  const tempPhotos ={
-    1: require('../TestingData/postpics/1.jpeg'),
-    2: require('../TestingData/postpics/2.jpeg'),
-    3: require('../TestingData/postpics/3.jpeg'),
-  }*/
 
   async function getProfileData() {
     const profile = await getDocFromBase('Profiles', user.email)
@@ -160,18 +136,44 @@ export default function HomeScreen({route}) {
     return `${years}y ago`;
   }
 
-  const Posts = ({ datam, userVotes, setUserVotes }) => {
-    const [profile, setNewProfile] = useState({})
+  async function grabProf(author) {
+    console.log(author)
+    const prof = await getProfileURL(author)
+    return(prof)
+  }
+
+  useEffect(() => {
+     async function grab() {
+      const docs = await getAllDocs('Posts')
+      const profDocs = await getAllDocs('Profiles')
+      const docData = docs.map((thing) => thing.data).sort((a,b) => a.createdAt - b.createdAt)
+      const profData = profDocs.map((thing) => thing.data)
+
+      const constprofPosts = profData.map((data) => (data.Posts).map((postID) => [postID, data]))
+      setProfiles(Object.fromEntries(constprofPosts.flat()))
+      setPosts(docData)
+      
+     
+     }
+     grab()
+  }, []);
+
+  const Posts = ({ datam, Profiles }) => {
+    const id = datam.ID
+    const profile = Profiles[id]
     const time = timeAgo(datam.createdAt);
     const imageSource = { uri: datam.photoURL };
     const tags = datam.tags || [];
-    const votes = datam.Vote
-    const id = datam.id
-    const voteState = userVotes?.[id] ?? null;
-    const hasLocation = 
-      datam.coords &&
-      typeof datam.coords.latitude === 'number' &&
-      typeof datam.coords.longitude === 'number';
+    const [votes, setVotes] = useState(datam.Vote)
+    const hasLocation = !!datam.coords;
+    
+    function checkVoteState(email) {
+      if (datam.WhoVoted.Down.includes(email)) {return 'down'}
+      if (datam.WhoVoted.Up.includes(email)) {return 'up'}
+      return null
+    }
+    
+    const [voteState, setNewVoteState] = useState(checkVoteState(user.email))
 
     function goToMap() {
       if (!datam.coords) return;
@@ -181,31 +183,42 @@ export default function HomeScreen({route}) {
       });
     }
     
-    function handleUpPress() {
-      handleUp(id, profile.ProfilePicture, user);
-
-      setUserVotes(prev => ({
-        ...prev,
-        [id]: prev[id] === 'up' ? null : 'up',
-      }));
-    }
-
-    function handleDownPress() {
-      handleDown(id, profile.ProfilePicture, user);
-
-      setUserVotes(prev => ({
-        ...prev,
-        [id]: prev[id] === 'down' ? null : 'down',
-      }));
-    }
-
-    useEffect(() => {
-      async function grab() {
-        const prof = await getProfileURL(datam.Author)
-        setNewProfile(prof)
+    async function handleUpPress() {
+      const difference = await handleUp(id, profile.ProfilePicture, user);
+      setVotes((prev) => prev + difference)
+      if (difference === 1) {
+        setNewVoteState('up')
+      } else if (difference === -1) {
+        setNewVoteState(null)
       }
-      grab()
-    }, [])
+      // setUserVotes(prev => ({
+      //   ...prev,
+      //   [id]: prev[id] === 'up' ? null : 'up',
+      // }));
+    }
+
+    async function handleDownPress() {
+      const difference = await handleDown(id, profile.ProfilePicture, user);
+      setVotes((prev) => prev + difference)
+      if (difference === -1) {
+        setNewVoteState('down')
+      } else if (difference === 1) {
+        setNewVoteState(null)
+      }
+
+      // setUserVotes(prev => ({
+      //   ...prev,
+      //   [id]: prev[id] === 'down' ? null : 'down',
+      // }));
+    }
+
+    // useEffect(() => {
+    //   async function grabProf() {
+    //     const prof = await getProfileURL(datam.Author)
+    //     setNewProfile(prof)
+    //   }
+    //   grab()
+    // }, [])
 
     function sendToPost() {
       navigation.navigate('PostScreen', { post: datam, profile: datam.Author })
@@ -214,10 +227,6 @@ export default function HomeScreen({route}) {
     function sendToProfile() {
       if (profile.UserName === profileData.UserName) { navigation.navigate('ProfileScreen')}
       else {navigation.navigate('OtherProfileScreen', { profile: profile })}
-    }
-
-    if (!profile || !profile.PhotoURL) {
-      return null;
     }
 
     return (
@@ -267,7 +276,6 @@ export default function HomeScreen({route}) {
           </View>
           <Image
             source={{ uri: datam.photoURL }}
-            placeholder={datam.blurhash ?? FALLBACK_BLURHASH}
             contentFit="cover"
             transition={200}
             cachePolicy="memory-disk"
@@ -435,13 +443,12 @@ export default function HomeScreen({route}) {
       </View>
         <FlatList
           data={sortedPosts()}
-          keyExtractor={post => post.id}
+          keyExtractor={post => post.createdAt}
           showsVerticalScrollIndicator={false}
           renderItem={({ item }) => (
             <Posts
               datam={item}
-              userVotes={userVotes}
-              setUserVotes={setUserVotes}
+              Profiles={Profiles}
             />
           )}
           // optimized using: https://reactnative.dev/docs/optimizing-flatlist-configuration
