@@ -20,12 +20,13 @@ import GenTakePhoto from './Components/GenTakePhotoScreen.js';
 import PostScreen from './Components/PostScreen.js';
 import OtherProfileScreen from './Components/OtherProfileScreen.js';
 import FilterScreen from './Components/FilterScreen.js';
+import LeaderboardScreen from './Components/LeaderboardScreen.js';
 import { Ionicons } from '@expo/vector-icons';
 import { useFonts } from 'expo-font';
 import styles, { COLORS } from './styles.js';
 
 
-//Marie worked on the bottom tab navigator
+//Marie worked on the ui of the bottom tab navigator
 
 const Tab = createBottomTabNavigator();
 
@@ -120,12 +121,30 @@ const RootStack = createNativeStackNavigator({
       screen: PostScreen
     },
     OtherProfileScreen: {
-      screen: OtherProfileScreen
+      screen: OtherProfileScreen,
+      options: {
+        headerShown: false,
+        headerBackVisible: false
+      }
     },
     FilterScreen: {
       screen: FilterScreen,
       options: {
         headerShown: false
+      }
+    },
+    Leaderboard: {
+      screen: LeaderboardScreen,
+      options: {
+        headerShown: false,
+        headerBackVisible: false
+      }
+    },
+    ProfileScreen: {
+      screen: ProfileScreen,
+      options: {
+        headerShown: false,
+        headerBackVisible: false
       }
     }
     

@@ -8,7 +8,8 @@ export const COLORS = {
     yellow: '#fad864',
     lightLightGreen: '#9db58d',
     red: '#c10202ff',
-    gray: '#ddddddff'
+    gray: '#ddddddff',
+    highlightGreen: '#6fa54e'
   };
 
 export default StyleSheet.create({
@@ -172,6 +173,7 @@ export default StyleSheet.create({
   time:{
     textAlign: 'left',
     marginLeft: 7,
+    marginBottom: 15,
     fontFamily: "CanvaSans",
     color: COLORS.gray,
   },
@@ -253,7 +255,6 @@ export default StyleSheet.create({
   user: {
     textAlign: 'left',
     marginLeft: 2,
-    marginTop: 10,
     fontWeight: 'bold',
     color: 'white',
     fontSize: 15,
@@ -403,18 +404,6 @@ profileImage:
     flexWrap: 'wrap',
     width: '100%' 
   },
-  trashImage:{
-    height: 40,
-    width: 40,
-    //height: 400,
-    //backgroundColor: '#eee',
-    alignSelf: 'right',
-    //justifyContent: 'center',
-    marginLeft: 320,
-    marginBottom: 7,
-
-    objectFit: 'contain',
-  },
   upVote:{
     height: 30,
     width: 30,
@@ -439,7 +428,7 @@ profileImage:
 
   },
   tag:{
-    fontSize: 18,
+    fontSize: 16,
     fontFamily: 'PoppinsBold',
     //fontWeight: 'bold',
     textAlign: 'left',
@@ -537,10 +526,112 @@ voteBubble: {
   paddingHorizontal: 14,
   paddingVertical: 6,
   borderRadius: 20,
+  marginRight: 5,
+  marginBottom: 5
 },
 
 voteText: {
   color: 'white',
   fontWeight: 'bold',
+},
+leaderboardContainer: {
+  flex: 1,
+  backgroundColor: COLORS.darkGreen,
+},
+
+leaderboardHeader: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  padding: 16,
+  gap: 12,
+},
+
+leaderboardTitle: {
+  fontSize: 22,
+  fontFamily: 'PoppinsBold',
+  color: 'white',
+},
+
+leaderboardToggleRow: {
+  flexDirection: 'row',
+  justifyContent: 'center',
+  gap: 30,
+  marginBottom: 10,
+},
+
+leaderboardToggleActive: {
+  color: 'white',
+  fontWeight: '700',
+},
+
+leaderboardToggleInactive: {
+  color: '#A8C1A0',
+},
+
+podiumWrapper: {
+  alignItems: 'center',
+  marginBottom: 10,
+},
+
+podiumImage: {
+  width: 300,
+  height: 100,
+},
+
+podiumSpot: {
+  position: 'absolute',
+  alignItems: 'center',
+},
+
+podiumFirst: {
+  top: 40,
+},
+
+podiumSecond: {
+  left: 30,
+  top: 80,
+},
+
+podiumThird: {
+  right: 30,
+  top: 80,
+},
+
+leaderboardAvatar: {
+  width: 50,
+  height: 50,
+  borderRadius: 25,
+},
+
+leaderboardUsername: {
+  color: 'white',
+  fontFamily: 'PoppinsBold',
+},
+
+leaderboardLikes: {
+  color: 'white',
+  fontSize: 12,
+},
+
+leaderboardList: {
+  backgroundColor: COLORS.lightLightGreen,
+  borderTopLeftRadius: 20,
+  borderTopRightRadius: 20,
+  paddingTop: 10,
+},
+
+leaderboardRow: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  padding: 14,
+  borderBottomWidth: 1,
+  borderColor: '#8AA37B',
+  gap: 12,
+},
+
+leaderboardRank: {
+  color: 'white',
+  fontWeight: '700',
+  width: 28,
 },
   });

@@ -16,7 +16,7 @@ import { auth } from '../firebaseInit-nonPersistentAuth';
 //Imara did the styling
 // Marie wrote the function that connects the post state to the database, 
 // organized the posts as a grid + made them clickable, 
-// added leaderboard and animal collections, 
+// added leaderboard rankings and leaderboard/animal buttons, 
 // and fixed an issue with the logout button
 //Jessalyn did the rest
 export default function ProfileScreen() {
@@ -26,6 +26,7 @@ export default function ProfileScreen() {
   const signedInProps = screenProps
   const user = signedInProps.signedInUser
   const [userPosts, setUserPosts] = useState([]);
+  const [likeRank, setLikeRank] = useState(null);
 
   async function getProfileData() {
     const profile = await getDocFromBase('Profiles', user.email)
@@ -86,6 +87,30 @@ export default function ProfileScreen() {
   return unsub;
   }, []);
   
+  // calculate like ranking
+  useEffect(() => {
+    if (!auth.currentUser?.displayName) return;
+
+    const q = query(
+      collection(db, 'Profiles'),
+      orderBy('TotalUp', 'desc')
+    );
+
+    const unsubscribe = onSnapshot(q, snapshot => {
+      const users = snapshot.docs.map(doc => doc.data());
+
+      const index = users.findIndex(
+        u => u.UserName === auth.currentUser.displayName
+      );
+
+      if (index !== -1) {
+        setLikeRank(index + 1);
+      }
+    });
+
+    return unsubscribe;
+  }, []);
+
   async function logOut() {
     await signOut(auth);
 
@@ -191,14 +216,14 @@ return (
        <View style={{ alignItems: 'center' }}>
           <Text style={{ color: 'white', fontSize: 18, fontFamily: 'PoppinsBold', textAlign: 'center'}}>
             Total Likes:
-            {'\n'}#2 ({profileData.TotalUp} likes)
+            {'\n'}{likeRank ? `#${likeRank}` : '—'} ({profileData.TotalUp} likes)
           </Text>
         </View>
 
         <View style={{ alignItems: 'center' }}>
           <Text style={{ color: 'white', fontSize: 18, fontFamily: 'PoppinsBold', textAlign: 'center'}}>
             Total Animals
-            {'\n'}#5 ({profileData.Posts?.length ?? 0} posts)
+            {'\n'}#0 (0 animals)
           </Text>
         </View>
       </View>
@@ -213,6 +238,7 @@ return (
             width: '100%',
             alignItems: 'center',
           }}
+          onPress={() => navigation.navigate('Leaderboard')}
         >
           <Text style={{ color: 'white', fontFamily: 'PoppinsBold' }}>
             View leaderboard

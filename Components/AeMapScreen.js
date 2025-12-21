@@ -11,16 +11,22 @@ import { onSnapshot } from 'firebase/firestore';
 import StateContext from './StateContext';
 import { orderBy } from 'firebase/firestore';
 import styles, { COLORS } from '../styles.js';
+import { useRoute } from '@react-navigation/native';
 
 //written by Jessalyn, Imara and Marie
 //Imara worked on the styling
-//Marie made the useffect thatt connected the posts state to the data base
+//Marie made the useffect that connected the posts state to the data base
+//added focusLocation, and fixed an issue with marker previews not showing up
+//Jessalyn did the rest
 
 export default function AeMap() {
   const navigation = useNavigation()
   const screenProps = useContext(StateContext);
   const signedInProps = screenProps
   const user = signedInProps.signedInUser
+  const route = useRoute();
+  const focusLocation = route.params?.focusLocation;
+  const [selectedPostId, setSelectedPostId] = useState(null);
 
   const [posts, setPosts] = useState([]);
 
@@ -31,11 +37,24 @@ export default function AeMap() {
   const markerMaker = posts.map((post) => {
     return (
     <Marker
-      key = {post.ID}
-      coordinate={post.coords}
-      description={post.Caption}
+      key={post.id}
+      coordinate={{
+        latitude: Number(post.coords.latitude),
+        longitude: Number(post.coords.longitude),
+      }}
       title={post.Author}
-      onPress={() => sendToPost(post, post.Author)}
+      description={post.Caption}
+      onPress={() => {
+        if (selectedPostId === post.id) {
+          // only send to post on the second tap
+          sendToPost(post, post.Author);
+        } else {
+          // show the preview on the first tap
+          setSelectedPostId(post.id);
+        }
+      }}
+      // send to post if clicking on the preview
+      onCalloutPress={() => sendToPost(post, post.Author)} 
     >
     <View style={styles.marker}>
       <Image
@@ -74,8 +93,8 @@ export default function AeMap() {
     <MapView
       style={{ flex: 1 }}
       initialRegion={{
-        latitude: 42.29382386669834,
-        longitude: -71.30632218669392,
+        latitude: focusLocation?.latitude ?? 42.29382386669834,
+        longitude: focusLocation?.longitude ?? -71.30632218669392,
         latitudeDelta: 0.01,
         longitudeDelta: 0.01,
       }}
@@ -100,7 +119,7 @@ export default function AeMap() {
           color: 'white',
         }}
       >
-        Campus Map
+        Map View
       </Text>
     </View>
   </View>

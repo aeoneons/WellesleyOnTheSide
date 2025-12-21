@@ -12,10 +12,12 @@ import * as Location from 'expo-location';
 import { MultipleSelectList } from 'react-native-dropdown-select-list';
 import { ScrollView } from 'react-native';
 
-//written by Marie, Imara, Jessalyn
-//Marie wrote a large amount of the base code, Jessalyn added a few things to make the post sent to to the firebase be more in line
-//with how it is described inside the firebase, Imara worked on everything filtering related and the styling
-//Marie modified a lot of the styling, especially the tag selection - changing it from being a dropdown menu to selecting buttons from a list
+// Written by Marie, Imara, Jessalyn
+// Marie wrote a large amount of the base code, Jessalyn added a few things to make 
+// the post sent to to the firebase be more in line with how it is described inside 
+// the firebase, Imara worked on everything filtering related and the styling
+// Marie modified a lot of the styling, especially the tag selection - changing it 
+// from being a dropdown menu to selecting buttons from a list
 export default function EditPostScreen() {
   const [profileData, setProfileData] = useState({});
   const navigation = useNavigation();
