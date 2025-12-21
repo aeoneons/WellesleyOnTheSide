@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useState, useContext } from 'react';
 import StateContext from './StateContext';
 //import posts from '../TestingData/posts';
-import styles from '../styles.js';
+import styles, { COLORS } from '../styles.js';
 import { getFirestore, collection, onSnapshot, query, orderBy, Transaction } from "firebase/firestore";
 import { useEffect } from "react";
 import { doc, deleteDoc, runTransaction } from "firebase/firestore";
@@ -17,12 +17,12 @@ import { setDoc } from 'firebase/firestore';
 import { getAllDocs } from '../firebaseInit-nonPersistentAuth.js';
 import { db } from '../firebaseInit-nonPersistentAuth.js';
 import { handleDown, handleUp } from './HandleVoting.js';
-
-
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 //Written by Jessalyn, Imara, Marie
-//Marie worked on connecting the posts to the database and the delete function
 //Imara worked on the filitering and styling
+//Marie worked on connecting the posts to the database and the delete function,
+//modified the styling, and added the timeAgo function
 //Jessalyn wrote everything else
 export default function HomeScreen({route}) {
   const name = route.params;
@@ -46,7 +46,7 @@ export default function HomeScreen({route}) {
 
   const [sortMode, setSortMode] = useState("Newest"); //other option is sorting by "Most Popular"
 
-
+const [userVotes, setUserVotes] = useState({});
 
   // delete post + image
   const handleDelete = async (post) => {
@@ -128,13 +128,59 @@ export default function HomeScreen({route}) {
     }
   }
 
-  const Posts = ({ datam }) => {
+  function timeAgo(timestamp) {
+    const now = new Date();
+    const then = new Date(timestamp);
+
+    const seconds = Math.floor((now - then) / 1000);
+
+    if (seconds < 60) return `Just now`;
+
+    const minutes = Math.floor(seconds / 60);
+    if (minutes < 60) return `${minutes}m ago`;
+
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return `${hours}h ago`;
+
+    const days = Math.floor(hours / 24);
+    if (days < 7) return `${days}d ago`;
+
+    const weeks = Math.floor(days / 7);
+    if (weeks < 4) return `${weeks}w ago`;
+
+    const months = Math.floor(days / 30);
+    if (months < 12) return `${months}mo ago`;
+
+    const years = Math.floor(days / 365);
+    return `${years}y ago`;
+  }
+
+  const Posts = ({ datam, userVotes, setUserVotes }) => {
     const [profile, setNewProfile] = useState({})
-    const time = new Date(datam.createdAt).toLocaleString();
+    const time = timeAgo(datam.createdAt);
     const imageSource = { uri: datam.photoURL };
     const tags = datam.tags || [];
     const votes = datam.Vote
-    const id = datam.ID
+    const id = datam.id
+    const voteState = userVotes?.[id] ?? null;
+
+    function handleUpPress() {
+      handleUp(id, profile.ProfilePicture, user);
+
+      setUserVotes(prev => ({
+        ...prev,
+        [id]: prev[id] === 'up' ? null : 'up',
+      }));
+    }
+
+    function handleDownPress() {
+      handleDown(id, profile.ProfilePicture, user);
+
+      setUserVotes(prev => ({
+        ...prev,
+        [id]: prev[id] === 'down' ? null : 'down',
+      }));
+    }
 
     useEffect(() => {
       async function grab() {
@@ -158,61 +204,89 @@ export default function HomeScreen({route}) {
       <TouchableOpacity onPress={() => sendToPost()}>
         <View style={styles.post}>
           <View style={styles.postCard}>
-            <View style={styles.row}>
-              <TouchableOpacity onPress={() => sendToProfile()}>
-                <Image
-                  source={{ uri: profile.PhotoURL }}
-                  style={styles.postAvatar}
-                />
-              </TouchableOpacity>
-              <Text style={styles.user}>
-                {datam.Author}
-              </Text>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <TouchableOpacity onPress={() => sendToProfile()}>
+                  <Image
+                    source={{ uri: profile.PhotoURL }}
+                    style={styles.postAvatar}
+                  />
+                </TouchableOpacity>
+
+                <View style={{ marginLeft: 8 }}>
+                  <Text style={styles.user}>@{datam.Author}</Text>
+                  <Text style={styles.time}>{time}</Text>
+                </View>
+              </View>
+
+              {datam.authorUID === user.uid && (
+                <TouchableOpacity onPress={() => handleDelete(datam)}>
+                  <Image
+                    source={require('../TestingData/postpics/trash.jpeg')}
+                    style={styles.trashImage}
+                  />
+                </TouchableOpacity>
+              )}
             </View>
+            <Text style={styles.caption}>{datam.Caption}</Text>
           </View>
           <Image
 
             source={imageSource}
             style={styles.postImage}
           />
-          <View>
-            <Text style={styles.time}>
-              {time}
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <Text
+              style={[
+                styles.tag,
+                {
+                  flex: 1,
+                  marginRight: 10,
+                }
+              ]}
+              numberOfLines={1}
+              ellipsizeMode="tail"
+            >
+              {tags.map((tag) => `#${tag} `)}
             </Text>
-            <Text style={styles.tag}>
-              {tags.map((tag) => `#${tag}`)}
-            </Text>
-
-          </View>
-
-          <Text style={styles.caption}>
-            {datam.Caption}
-          </Text>
-          <View style={{ flexDirection: 'row' }}>
-
-            <TouchableOpacity onPress={() => handleUp(id, profile.ProfilePicture, user)} style={styles.button}>
-              <Image source={require('../TestingData/postpics/up.jpeg')} style={styles.upVote}></Image>
-
-            </TouchableOpacity>
-
-            <Text> {votes} </Text>
-
-            <TouchableOpacity onPress={() => handleDown(id, profile.ProfilePicture, user)} style={styles.button}>
-              <Image source={require('../TestingData/postpics/down.jpeg')} style={styles.downVote}></Image>
-            </TouchableOpacity>
-          </View>
-          {datam.authorUID === user.uid && (
-            <TouchableHighlight
+            <View
               style={{
-                color: "red",
-                marginTop: 10,
-                fontWeight: "bold"
+                flexDirection: 'row',
+                alignItems: 'center',
+                backgroundColor: COLORS.darkGreen,
+                borderRadius: 999,
+                paddingHorizontal: 8,
+                paddingVertical: 4,
+                gap: 10,
               }}
-              onPress={() => handleDelete(datam)}
-            ><Image source={require('../TestingData/postpics/trash.jpeg')} style={styles.trashImage}></Image>
-            </TouchableHighlight>
+            >
+              <TouchableOpacity onPress={() => handleUpPress()}>
+                <MaterialCommunityIcons
+                  name="arrow-up-bold"
+                  size={20}
+                  color={voteState === 'up' ? COLORS.yellow : 'white'}
+                />
+              </TouchableOpacity>
 
-          )}
+              <Text
+                style={{
+                  fontFamily: 'PoppinsBold',
+                  color: 'white',
+                  fontSize: 15,
+                }}
+              >
+                {votes}
+              </Text>
+
+              <TouchableOpacity onPress={() => handleDownPress()}>            
+                <MaterialCommunityIcons
+                  name="arrow-down-bold"
+                  size={20}
+                  color={voteState === 'down' ? COLORS.red : 'white'}
+                />
+              </TouchableOpacity>
+            </View>
+          </View>
         </View>
       </TouchableOpacity>
     )
@@ -290,48 +364,49 @@ export default function HomeScreen({route}) {
   //console.log("")
 
   return (
-    <SafeAreaView style={styles.screen}>
+    <View style={styles.screen}>
+      <View style={styles.header}>
+        <View style={styles.headerTop}>
+          <Text>{signedInProps.filterTags}</Text>
+          <TouchableOpacity onPress={() => sendToFilter()} style={styles.filter}>
+            <Image source={require('../assets/filter.png')} style={styles.filterImage} />
+          </TouchableOpacity>
+          <View style={styles.tabRow}>
+            <Text
+              style={[
+                styles.tabText,
+                sortMode === 'Newest' && styles.tabActive
+              ]}
+              onPress={() => setSortMode('Newest')}
+            >
+              Newest
+            </Text>
 
-      <View style={{ flexDirection: 'row' }}>
-        <Text>{signedInProps.filterTags}</Text>
-
-        <TouchableOpacity onPress={() => sendToFilter()} style={styles.filter}>
-          <Image source={require('../TestingData/postpics/filter.jpeg')} style={styles.filterImage}></Image>
-        </TouchableOpacity>
-
-        <View style={styles.radioRow}>
-          <RadioButton.Item
-            label = "Newest"
-            value = "Newest"
-            onPress={() => setSortMode('Newest')}
-            status={sortMode === 'Newest' ? 'checked' : 'unchecked'}
-          />
-        </View>
-        <View style={styles.radioRow}>
-          <RadioButton.Item
-            label = "Most Popular"
-            value="Most Popular"
-            //uncheckedColor='green'
-            status={sortMode === 'Most Popular' ? 'checked' : 'unchecked'}
-            onPress={() => setSortMode('Most Popular')}
-
-          //onPress={//handleChangeSortMode} 
-
-          />
+            <Text
+              style={[
+                styles.tabText,
+                sortMode === 'Most Popular' && styles.tabActive
+              ]}
+              onPress={() => setSortMode('Most Popular')}
+            >
+              Most Popular
+            </Text>
+          </View>
         </View>
       </View>
-
-
-
-      <Text style={styles.greeting}>{`Hi ${profileData.UserName}!!!!`}</Text>
-      <FlatList
-        data={sortedPosts()}
-        keyExtractor={post => post.id}
-        showsVerticalScrollIndicator={false}
-        renderItem={(post) => <Posts datam={post.item}> </Posts>}
-
-      />
-    </SafeAreaView>
+        <FlatList
+          data={sortedPosts()}
+          keyExtractor={post => post.id}
+          showsVerticalScrollIndicator={false}
+          renderItem={({ item }) => (
+            <Posts
+              datam={item}
+              userVotes={userVotes}
+              setUserVotes={setUserVotes}
+            />
+          )}
+        />
+    </View>
 
 
   );

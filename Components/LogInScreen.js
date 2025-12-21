@@ -28,7 +28,22 @@ import { useNavigation } from '@react-navigation/native';
 
 //Adapted from https://github.com/wellesley-cs317-f25/SimplerChatAppF25/blob/pscreenDbRealtime/components/SignInOutPScreen.js written by Franklyn Turbak
 //Imara did the styling
+//Marie modified the styling so it matches the original canva design, 
+//updated everything to fit the new theme, and fixed the problem with the splash screen showing up randomly
 //Jessalyn changed a few functions so that it links up with the database
+
+/**
+ * Logs out current user.
+ * @returns undefined
+ */
+export async function logOut({ auth, navigation }) {
+  await signOut(auth);
+  navigation.reset({
+    index: 0,
+    routes: [{ name: 'LogIn' }],
+  });
+}
+
 export default function LogIn() {
   const navigation = useNavigation()
   const screenProps = useContext(StateContext);
@@ -38,8 +53,8 @@ export default function LogIn() {
   // Default email and password (simplifies testing)
   // const defaultEmail = ... your email here ...
   // const defaultPassword = ... your password here ...
-  const defaultEmail = 'iw109@wellesley.edu';
-  const defaultPassword = 'Password' // A terrible password in general, but
+  const defaultEmail = 'ml118@wellesley.edu';
+  const defaultPassword = 'yoyoyoyo' // A terrible password in general, but
                                      // OK for testing Firebase authentication
   
 
@@ -137,7 +152,10 @@ export default function LogIn() {
         signIn(user)
 
 
-        navigation.navigate('WellesleyGO'); // Go to the Home Screen
+        navigation.reset({ // prevent users from being able to go to the splash screen
+          index: 0,
+          routes: [{ name: 'WellesleyGO' }],
+        }); // Go to the Home Screen
       } // No need for `else` b/c checkEmailVerification displays errorMsg
         // for unverified users
     } catch (error) {
@@ -159,16 +177,6 @@ export default function LogIn() {
       displayErrorMsg(`checkEmailVerification: You cannot sign in as ${user.email} until you verify that this is your email address. You can verify this email address by clicking on the link in a verification email sent by this app to ${user.email}.`)
       return false; 
     }
-  }
-
-  /**
-   * Logs out current user.
-   * @returns undefined
-   */
-  async function logOut() {
-    console.log(`signOut for email ${signedInUser.email}`);
-    await signOut(auth);
-    navigation.navigate('LogIn')
   }
 
   /*

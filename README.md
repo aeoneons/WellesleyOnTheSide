@@ -1,8 +1,8 @@
-WellesleyGO Alpha Implementation
+WellesleyGO Beta Implementation
 
 Current Screens:
-Log In, Log Out, Create New Account, Home, Map, Profile, Settings
+Log In, Log Out, Create New Account, Home, Map, Profile, Settings, Upload Photo, Take Photo, Filter
 
-All Currently Implemented Screens work as they should, although the Home and Map screen currently does not pull from the firestroage database instead it uses temp data to generate the posts and pin markers.
+All currently screens work as they should out side of the Filter screen which is still not fully implemented.
 
 There have been no changes to our Revised Design.

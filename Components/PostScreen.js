@@ -67,8 +67,6 @@ export default function PostScreen() {
         setVotes((prev) => prev + different)
     }
 
-    
-
     return (
         <View style={styles.post}>
           <View style = {styles.postCard}>

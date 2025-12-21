@@ -2,24 +2,29 @@ import { StyleSheet } from 'react-native';
 import Constants from 'expo-constants';
 import MapView, { Marker } from 'react-native-maps';
 
+export const COLORS = {
+    darkGreen: '#1d672b',
+    lightGreen: '#77a363',
+    yellow: '#fad864',
+    lightLightGreen: '#9db58d',
+    red: '#c10202ff',
+    gray: '#ddddddff'
+  };
+
 export default StyleSheet.create({
   screen: {
       flex: 1,
       paddingTop: Constants.statusBarHeight,
-      backgroundColor: '#078c6a',
+      backgroundColor: COLORS.darkGreen,
       alignItems: 'center',
       justifyContent: 'center',
       //justifyContent: 'space-between',
       //justifyContent: "flex-start",   
   },
-  mapScreen: {
-    flex: 1,         
-    justifyContent: "space-between" 
-  },
   loginScreen: {
       flex: 1,
       paddingTop: Constants.statusBarHeight,
-      backgroundColor:'	#078c6a',
+      backgroundColor: COLORS.darkGreen,
       alignItems: 'center',
       justifyContent: 'center',
     },
@@ -92,7 +97,7 @@ export default StyleSheet.create({
       justifyContent: 'center',
       borderRadius: 20,
       elevation: 3,
-      backgroundColor: "#cafbe7", 
+      backgroundcolor: COLORS.yellow, 
       // backgroundColor: 'steelblue',
       margin: 3,
   },
@@ -121,7 +126,7 @@ export default StyleSheet.create({
     fontSize: 40,
     fontFamily: 'Poppins',
     fontWeight: 'bold',
-    color: 'white',
+    color: COLORS.yellow,
   },
   errorBox: {
       width: '80%',
@@ -165,10 +170,10 @@ export default StyleSheet.create({
     color:'gray',
   },
   time:{
-    textAlign: 'right',
-    marginRight: 30,
-    paddingLeft: 5,
-    color:'gray',
+    textAlign: 'left',
+    marginLeft: 7,
+    fontFamily: "CanvaSans",
+    color: COLORS.gray,
   },
   messageAuthor: {
     paddingLeft: 5,
@@ -225,51 +230,52 @@ export default StyleSheet.create({
     padding: 16,      
   },
   post: {
-    width:375,
+    width:370,
     display: 'flex',
-    borderColor:'#40987bff',
     borderWidth: 5,
+    borderColor: COLORS.lightLightGreen,
     //alignItems: 'center',
     borderRadius: 20,
-    backgroundColor: '#55c29d',
-    marginBottom: 30,
+    backgroundColor: COLORS.lightLightGreen,
+    marginBottom: 10,
   },
   postImage: {
-    height: 300,
+    height: 340,
     borderRadius: 10,
-    width: 300,
+    width: 340,
     //height: 400,
-    borderColor: 'white',
-    borderWidth:3,
     backgroundColor: '#eee',
     alignSelf: 'center',
-    marginBottom: 30,
+    marginBottom: 20,
     //justifyContent: 'left',
     //alignItems: 'center',
   },
   user: {
     textAlign: 'left',
-    marginLeft: 10,
-    marginBottom: 20,
+    marginLeft: 2,
+    marginTop: 10,
     fontWeight: 'bold',
-    fontSize: 20,
-    padding: 10,
+    color: 'white',
+    fontSize: 15,
+    padding: 2,
+    fontFamily: "CanvaSans"
   },
   image: {
     height: 300,
     borderRadius: 20,
-    width: 300,
+    width: 280,
     //height: 400,
-    backgroundColor: '#eee'
+    backgroundColor: '#eee',
   },
   caption: {
-    fontSize: 20,
-    fontFamily: 'Amatic SC',
+    fontSize: 18,
+    fontFamily: "CanvaSans",
     //fontWeight: 'bold',
-    textAlign: 'center',
-    padding: 10,
-    color: '#6e6e6eff',
-    
+    textAlign: 'left',
+    marginLeft: 12,
+    marginTop: 12,
+    marginBottom: -10,
+    color: 'white',
   },
   logo: {
     //marginTop:1,
@@ -281,26 +287,25 @@ export default StyleSheet.create({
   },
   greeting: {
     textAlign: 'left',
-    fontSize: 25,
-    fontFamily: 'Lora',
-    fontWeight: 'bold',
-    color: '#000000ff',
-    marginBottom: 15,
+    fontSize: 18,
+    fontFamily: 'PoppinsBold',
+    color: 'white',
+    marginBottom: 12,
 
   },
   mapHeader:{
     textAlign: 'center',
-    fontSize: 25,
-    fontFamily: 'Lora',
+    fontSize: 28,
+    fontFamily: 'PoppinsBold',
     fontWeight: 'bold',
     color: 'black',
-    marginBottom: 15,
+    marginBottom: 30,
+    marginTop: 20
   },
-  
 card: {
   width: "100%",
   maxWidth: 370,
-  backgroundColor: '#078c6a',
+  backgroundColor: COLORS.lightGreen,
   padding: 10,
   borderRadius: 12,
   shadowColor: "#000",
@@ -316,16 +321,12 @@ flexDirection: "row",
 alignItems: "flex-start",
 },
 avatar: {
-borderColor: 'white',
-borderWidth:5,
 width: 80,
 height: 80,
 borderRadius: 80,
 marginRight: 15,
 },
 postAvatar: {
-borderColor: 'white',
-borderWidth:3,
 width: 60,
 height: 60,
 borderRadius: 80,
@@ -336,11 +337,13 @@ flex: 1,
 },
 username: {
 fontSize: 22,
-fontWeight: "700",
+fontFamily: 'PoppinsBold',
 },
 bio: {
 marginTop: 4,
 color: "#555",
+fontFamily: 'PoppinsBold',
+fontWeight: 200,
 fontSize: 14,
 },
 likes: {
@@ -354,28 +357,24 @@ settingsButton: {
   top: 20,
   right: 20,
   padding: 8,
-  backgroundColor: '#f891beff',
+  backgroundColor: COLORS.darkGreen,
   borderRadius: 10,
-
+  marginTop: 20
 },
 settingsText: {
   fontSize: 16,
-  fontWeight: "600",
-  color: "#333",
+  fontFamily: 'PoppinsBold',
+  color: "white",
 },
 profileImage: 
 {
   width: '33.33%',
   height: 120,
   aspectRatio: 1,
-  borderWidth: 1,
-  borderColor: '#fff',
   },
   mapScreen: {
     flex: 1,  
-    backgroundColor: '#ffabcfff',
-    //alignItems: 'center',       
-    justifyContent: "space-between" 
+    backgroundColor: COLORS.lightGreen,
   },
   mapContainer: {
     flex: 1,         
@@ -392,7 +391,7 @@ profileImage:
     borderRadius: 25,
     overflow: 'hidden',
     borderWidth: 2,
-    borderColor: '#fff',
+    borderColor: COLORS.darkGreen,
   },
   markerImage: {
     width: '100%',
@@ -421,9 +420,8 @@ profileImage:
     width: 30,
     alignSelf: 'left',
     //justifyContent: 'center',
-    marginLeft: 10,
-    marginRight:1,
-    marginBottom: 10,
+    marginLeft: 2,
+    marginBottom: 6,
 
     objectFit: 'contain',
 
@@ -433,48 +431,44 @@ profileImage:
     width: 25,
     alignSelf: 'left',
     //justifyContent: 'center',
-    marginLeft: 10,
-    marginBottom: 4,
+    marginRight: 4,
+    marginLeft: 4,
+    marginBottom: 2,
 
     objectFit: 'contain',
 
   },
   tag:{
-    fontSize: 14,
-    fontFamily: 'Amatic SC',
+    fontSize: 18,
+    fontFamily: 'PoppinsBold',
     //fontWeight: 'bold',
     textAlign: 'left',
     marginLeft: 10,
     padding: 4,
-    color: 'black',
+    color: '#606060',
   },
   postCard:{
     width: "95%",
     alignSelf: 'center',
     //textAlign: 'left',
     maxWidth: 370,
-    backgroundColor: '#078c6a',
-    padding: 7,
-    borderRadius: 12,
-    shadowColor: "#000",
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
+    backgroundColor: COLORS.lightLightGreen,
     elevation: 3,
-    marginTop: 20,
+    marginTop: 8,
+    marginRight: 15,
     marginBottom: 20,  
   },
   filter:{
     //marginTop: 10,
     fontSize: 30,
-    marginLeft: 10,
+    marginRight: 80,
     fontFamily: 'Lora',
     color: 'grey',
     fontWeight: 'bold',
-    marginBottom: 10,
   },
   filterImage:{
     width: 3,
-    height: 50,
+    height: 35,
     aspectRatio: 1,
     alignSelf: 'left',
   },
@@ -486,13 +480,67 @@ profileImage:
   label: {
     fontSize: 16,
   },
-  buttonss: {
-      alignItems: 'center',
-      justifyContent: 'center',
-      borderRadius: 20,
-      elevation: 3,
-      backgroundColor: "white",
-      // backgroundColor: 'steelblue',
-      margin: 3,
-  },
+  header: {
+  padding: 5,
+},
+
+headerTop: {
+  flexDirection: 'row',
+  alignItems: 'center',
+},
+
+tabRow: {
+  flexDirection: 'row',
+  marginRight: -50,
+  marginBottom: 10,
+  marginTop: 20,
+},
+
+tabText: {
+  color: 'gray',
+  fontSize: 18,
+  marginRight: 60,
+  fontFamily: 'CanvaSans'
+},
+
+tabActive: {
+  color: 'white',
+  fontFamily: 'CanvaSans'
+},
+
+pillRow: {
+  flexDirection: 'row',
+  marginTop: 12,
+},
+
+pill: {
+  color: '#cfe3d3',
+  marginRight: 12,
+},
+
+pillActive: {
+  color: 'white',
+  backgroundColor: '#4a7c59',
+  paddingHorizontal: 12,
+  paddingVertical: 4,
+  borderRadius: 16,
+},
+
+postFooter: {
+  flexDirection: 'row',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+},
+
+voteBubble: {
+  backgroundColor: '#2f5d3a',
+  paddingHorizontal: 14,
+  paddingVertical: 6,
+  borderRadius: 20,
+},
+
+voteText: {
+  color: 'white',
+  fontWeight: 'bold',
+},
   });
