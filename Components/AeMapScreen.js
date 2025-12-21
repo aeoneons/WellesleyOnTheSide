@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View, Image, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
 import { Button, SegmentedButtons } from 'react-native-paper'
 import { useNavigation } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -12,6 +12,7 @@ import StateContext from './StateContext';
 import { orderBy } from 'firebase/firestore';
 import styles, { COLORS } from '../styles.js';
 import { useRoute } from '@react-navigation/native';
+import { Image } from 'expo-image';
 
 //written by Jessalyn, Imara and Marie
 //Imara worked on the styling

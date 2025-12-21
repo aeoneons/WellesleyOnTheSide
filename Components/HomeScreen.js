@@ -1,5 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View, FlatList, Image, TouchableHighlight, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text, View, FlatList, TouchableHighlight, TouchableOpacity } from 'react-native';
 import { SegmentedButtons, RadioButton, Provider as PaperProvider } from 'react-native-paper'
 import { useNavigation } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -18,27 +18,32 @@ import { getAllDocs } from '../firebaseInit-nonPersistentAuth.js';
 import { db } from '../firebaseInit-nonPersistentAuth.js';
 import { handleDown, handleUp } from './HandleVoting.js';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { Image } from 'expo-image';
 
 //Written by Jessalyn, Imara, Marie
 //Imara worked on the filtering and styling
 //Marie worked on connecting the posts to the database and the delete function,
-//modified the styling, added the timeAgo function, and map marker for each post
+//modified the styling, added the timeAgo function, map marker for each post,
+//and attempted to optimize using https://tsvetan.dev/blog/article/beautiful-gradient-placeholders-for-images-in-react-native/
+// and https://docs.expo.dev/versions/latest/sdk/image/
 //Jessalyn wrote everything else
 export default function HomeScreen({route}) {
-  const name = route.params;
+  //const name = route.params;
   const navigation = useNavigation()
 
   const [profileData, setProfileData] = useState({})
   const screenProps = useContext(StateContext);
   const signedInProps = screenProps
   const user = signedInProps.signedInUser
-
   const [posts, setPosts] = useState([]);
+  const FALLBACK_BLURHASH = "LGFFaXYk^6#M@-5c,1J5@[or[Q6."; //for images that don't have blurhash
 
-  const [popSortedPosts, setPopSortedPosts] = useState([]);
+  //const [popSortedPosts, setPopSortedPosts] = useState([]);
 
-  const [checked, setChecked] = useState('first');
-  const [value, setValue] = useState('popular');
+  //const [checked, setChecked] = useState('first');
+  //const [value, setValue] = useState('popular');
+
+
 
 
   //const [data, setData] = useState(() => sortArray(posts, "popularity", true));
@@ -163,7 +168,10 @@ export default function HomeScreen({route}) {
     const votes = datam.Vote
     const id = datam.id
     const voteState = userVotes?.[id] ?? null;
-    const hasLocation = !!datam.coords;
+    const hasLocation = 
+      datam.coords &&
+      typeof datam.coords.latitude === 'number' &&
+      typeof datam.coords.longitude === 'number';
 
     function goToMap() {
       if (!datam.coords) return;
@@ -208,6 +216,9 @@ export default function HomeScreen({route}) {
       else {navigation.navigate('OtherProfileScreen', { profile: profile })}
     }
 
+    if (!profile || !profile.PhotoURL) {
+      return null;
+    }
 
     return (
       <TouchableOpacity onPress={() => sendToPost()}>
@@ -255,8 +266,11 @@ export default function HomeScreen({route}) {
             <Text style={styles.caption}>{datam.Caption}</Text>
           </View>
           <Image
-
-            source={imageSource}
+            source={{ uri: datam.photoURL }}
+            placeholder={datam.blurhash ?? FALLBACK_BLURHASH}
+            contentFit="cover"
+            transition={200}
+            cachePolicy="memory-disk"
             style={styles.postImage}
           />
           {/* tags: prevent them from taking up too much space in the home screen */}
@@ -430,6 +444,12 @@ export default function HomeScreen({route}) {
               setUserVotes={setUserVotes}
             />
           )}
+          // optimized using: https://reactnative.dev/docs/optimizing-flatlist-configuration
+          initialNumToRender={3}
+          maxToRenderPerBatch={5}
+          windowSize={7}
+          removeClippedSubviews
+          updateCellsBatchingPeriod={50}
         />
     </View>
 

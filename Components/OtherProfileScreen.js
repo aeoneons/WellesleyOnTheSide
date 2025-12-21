@@ -1,4 +1,4 @@
-import { Text, View, Image } from 'react-native';
+import { Text, View } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useContext, useState, useEffect } from 'react';
 import StateContext from './StateContext';
@@ -9,6 +9,7 @@ import { ScrollView } from 'react-native';
 import styles, { COLORS } from '../styles.js';
 import { db } from '../firebaseConfig.js';
 import { Ionicons } from '@expo/vector-icons';
+import { Image } from 'expo-image';
 
 //Written by Jessalyn
 //modified by marie to add leaderboard rankings and fix ui
