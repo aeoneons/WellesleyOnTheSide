@@ -20,9 +20,9 @@ import { handleDown, handleUp } from './HandleVoting.js';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 //Written by Jessalyn, Imara, Marie
-//Imara worked on the filitering and styling
+//Imara worked on the filtering and styling
 //Marie worked on connecting the posts to the database and the delete function,
-//modified the styling, and added the timeAgo function
+//modified the styling, added the timeAgo function, and map marker for each post
 //Jessalyn wrote everything else
 export default function HomeScreen({route}) {
   const name = route.params;
@@ -46,7 +46,7 @@ export default function HomeScreen({route}) {
 
   const [sortMode, setSortMode] = useState("Newest"); //other option is sorting by "Most Popular"
 
-const [userVotes, setUserVotes] = useState({});
+  const [userVotes, setUserVotes] = useState({});
 
   // delete post + image
   const handleDelete = async (post) => {
@@ -163,7 +163,16 @@ const [userVotes, setUserVotes] = useState({});
     const votes = datam.Vote
     const id = datam.id
     const voteState = userVotes?.[id] ?? null;
+    const hasLocation = !!datam.coords;
 
+    function goToMap() {
+      if (!datam.coords) return;
+
+      navigation.navigate('AeMap', {
+        focusLocation: datam.coords,
+      });
+    }
+    
     function handleUpPress() {
       handleUp(id, profile.ProfilePicture, user);
 
@@ -195,8 +204,8 @@ const [userVotes, setUserVotes] = useState({});
     }
 
     function sendToProfile() {
-      if (profile.UserName === profileData.UserName) { alert('You are not able to go to your own profile'); return; }
-      navigation.navigate('OtherProfileScreen', { profile: profile })
+      if (profile.UserName === profileData.UserName) { navigation.navigate('ProfileScreen')}
+      else {navigation.navigate('OtherProfileScreen', { profile: profile })}
     }
 
 
@@ -219,11 +228,26 @@ const [userVotes, setUserVotes] = useState({});
                 </View>
               </View>
 
+              {/* map marker if location is enabled */}
+              {hasLocation && (
+                <TouchableOpacity onPress={goToMap}>
+                  <MaterialCommunityIcons
+                    name="map-marker"
+                    size={30}
+                    color={COLORS.red}
+                    style={{marginLeft: 110, marginBottom: 22}}
+                  />
+                </TouchableOpacity>
+              )}
+
+              {/* trash option if you are the user */}
               {datam.authorUID === user.uid && (
                 <TouchableOpacity onPress={() => handleDelete(datam)}>
-                  <Image
-                    source={require('../TestingData/postpics/trash.jpeg')}
-                    style={styles.trashImage}
+                  <MaterialCommunityIcons
+                    name="trash-can-outline"
+                    size={30}
+                    color="black"
+                    style={{marginBottom: 20}}
                   />
                 </TouchableOpacity>
               )}
@@ -235,6 +259,7 @@ const [userVotes, setUserVotes] = useState({});
             source={imageSource}
             style={styles.postImage}
           />
+          {/* tags: prevent them from taking up too much space in the home screen */}
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Text
               style={[
@@ -242,6 +267,7 @@ const [userVotes, setUserVotes] = useState({});
                 {
                   flex: 1,
                   marginRight: 10,
+                  marginBottom: 4
                 }
               ]}
               numberOfLines={1}
@@ -290,7 +316,6 @@ const [userVotes, setUserVotes] = useState({});
         </View>
       </TouchableOpacity>
     )
-
   }
 
   /* function sortByTime(){
