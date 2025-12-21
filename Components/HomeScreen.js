@@ -11,7 +11,7 @@ import { getFirestore, collection, onSnapshot, query, orderBy, Transaction } fro
 import { useEffect } from "react";
 import { doc, deleteDoc, runTransaction } from "firebase/firestore";
 import { ref, deleteObject } from "firebase/storage";
-import { storage } from "../firebaseConfig";
+import { auth, storage } from "../firebaseConfig";
 import { getDocFromBase } from '../firebaseInit-nonPersistentAuth.js';
 import { setDoc } from 'firebase/firestore';
 import { getAllDocs } from '../firebaseInit-nonPersistentAuth.js';
@@ -34,7 +34,7 @@ export default function HomeScreen({route}) {
   const user = signedInProps.signedInUser
 
   const [posts, setPosts] = useState([]);
-
+  const [Profiles, setProfiles] = useState({})
   const [popSortedPosts, setPopSortedPosts] = useState([]);
 
   const [checked, setChecked] = useState('first');
@@ -72,22 +72,7 @@ export default function HomeScreen({route}) {
     }
   };
 
-  useEffect(() => {
-    const q = query(
-      collection(db, "Posts"),
-      orderBy("createdAt", "desc")
-    );
-
-    const unsubscribe = onSnapshot(q, snapshot => {
-      const firebasePosts = snapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
-      }));
-      setPosts(firebasePosts);
-    });
-
-    return unsubscribe;
-  }, []);
+  
 
   useEffect(() => {
     if (!user) return; // wait until user is loaded
@@ -104,14 +89,6 @@ export default function HomeScreen({route}) {
 
     return unsub;
   }, []);
-
-
-  /**
-  const tempPhotos ={
-    1: require('../TestingData/postpics/1.jpeg'),
-    2: require('../TestingData/postpics/2.jpeg'),
-    3: require('../TestingData/postpics/3.jpeg'),
-  }*/
 
   async function getProfileData() {
     const profile = await getDocFromBase('Profiles', user.email)
@@ -155,15 +132,44 @@ export default function HomeScreen({route}) {
     return `${years}y ago`;
   }
 
-  const Posts = ({ datam, userVotes, setUserVotes }) => {
-    const [profile, setNewProfile] = useState({})
+  async function grabProf(author) {
+    console.log(author)
+    const prof = await getProfileURL(author)
+    return(prof)
+  }
+
+  useEffect(() => {
+     async function grab() {
+      const docs = await getAllDocs('Posts')
+      const profDocs = await getAllDocs('Profiles')
+      const docData = docs.map((thing) => thing.data).sort((a,b) => a.createdAt - b.createdAt)
+      const profData = profDocs.map((thing) => thing.data)
+
+      const constprofPosts = profData.map((data) => (data.Posts).map((postID) => [postID, data]))
+      setProfiles(Object.fromEntries(constprofPosts.flat()))
+      setPosts(docData)
+      
+     
+     }
+     grab()
+  }, []);
+
+  const Posts = ({ datam, Profiles }) => {
+    const id = datam.ID
+    const profile = Profiles[id]
     const time = timeAgo(datam.createdAt);
     const imageSource = { uri: datam.photoURL };
     const tags = datam.tags || [];
-    const votes = datam.Vote
-    const id = datam.id
-    const voteState = userVotes?.[id] ?? null;
+    const [votes, setVotes] = useState(datam.Vote)
     const hasLocation = !!datam.coords;
+    
+    function checkVoteState(email) {
+      if (datam.WhoVoted.Down.includes(email)) {return 'down'}
+      if (datam.WhoVoted.Up.includes(email)) {return 'up'}
+      return null
+    }
+    
+    const [voteState, setNewVoteState] = useState(checkVoteState(user.email))
 
     function goToMap() {
       if (!datam.coords) return;
@@ -173,31 +179,42 @@ export default function HomeScreen({route}) {
       });
     }
     
-    function handleUpPress() {
-      handleUp(id, profile.ProfilePicture, user);
-
-      setUserVotes(prev => ({
-        ...prev,
-        [id]: prev[id] === 'up' ? null : 'up',
-      }));
-    }
-
-    function handleDownPress() {
-      handleDown(id, profile.ProfilePicture, user);
-
-      setUserVotes(prev => ({
-        ...prev,
-        [id]: prev[id] === 'down' ? null : 'down',
-      }));
-    }
-
-    useEffect(() => {
-      async function grab() {
-        const prof = await getProfileURL(datam.Author)
-        setNewProfile(prof)
+    async function handleUpPress() {
+      const difference = await handleUp(id, profile.ProfilePicture, user);
+      setVotes((prev) => prev + difference)
+      if (difference === 1) {
+        setNewVoteState('up')
+      } else if (difference === -1) {
+        setNewVoteState(null)
       }
-      grab()
-    }, [])
+      // setUserVotes(prev => ({
+      //   ...prev,
+      //   [id]: prev[id] === 'up' ? null : 'up',
+      // }));
+    }
+
+    async function handleDownPress() {
+      const difference = await handleDown(id, profile.ProfilePicture, user);
+      setVotes((prev) => prev + difference)
+      if (difference === -1) {
+        setNewVoteState('down')
+      } else if (difference === 1) {
+        setNewVoteState(null)
+      }
+
+      // setUserVotes(prev => ({
+      //   ...prev,
+      //   [id]: prev[id] === 'down' ? null : 'down',
+      // }));
+    }
+
+    // useEffect(() => {
+    //   async function grabProf() {
+    //     const prof = await getProfileURL(datam.Author)
+    //     setNewProfile(prof)
+    //   }
+    //   grab()
+    // }, [])
 
     function sendToPost() {
       navigation.navigate('PostScreen', { post: datam, profile: datam.Author })
@@ -207,7 +224,6 @@ export default function HomeScreen({route}) {
       if (profile.UserName === profileData.UserName) { navigation.navigate('ProfileScreen')}
       else {navigation.navigate('OtherProfileScreen', { profile: profile })}
     }
-
 
     return (
       <TouchableOpacity onPress={() => sendToPost()}>
@@ -421,13 +437,12 @@ export default function HomeScreen({route}) {
       </View>
         <FlatList
           data={sortedPosts()}
-          keyExtractor={post => post.id}
+          keyExtractor={post => post.createdAt}
           showsVerticalScrollIndicator={false}
           renderItem={({ item }) => (
             <Posts
               datam={item}
-              userVotes={userVotes}
-              setUserVotes={setUserVotes}
+              Profiles={Profiles}
             />
           )}
         />

@@ -6,7 +6,6 @@ import { db } from '../firebaseInit-nonPersistentAuth.js';
 //Written by Jessalyn
 export async function handleUp(id, profID, user) {
     if (profID === user.email) {alert("You can't vote on your own post."); return 0;} 
-    
     const postRef = doc(db, 'Posts', id)
     const profRef = doc(db, 'Profiles', profID)
 
@@ -16,9 +15,11 @@ export async function handleUp(id, profID, user) {
         const profDoc = await trans.get(profRef);
         const newTotal = profDoc.data().TotalUp + 1;
         const newCount = postDoc.data().Vote + 1;
+        
         const upVotedUsers = postDoc.data().WhoVoted.Up
         const downVotedUsers = postDoc.data().WhoVoted.Down
-
+        
+        if (downVotedUsers.includes(user.email)) {alert('You already downvoted this post'); return 0;}
         if (upVotedUsers.includes(user.email)) {
 
           const newUpVotedUsers = upVotedUsers.filter((email) => email !== user.email )
@@ -54,7 +55,12 @@ export async function handleDown(id, profID, user) {
         const newCount = postDoc.data().Vote - 1;
         const upVotedUsers = postDoc.data().WhoVoted.Up
         const downVotedUsers = postDoc.data().WhoVoted.Down
-
+        
+        if (upVotedUsers.includes(user.email)) {
+          alert('You already upvoted this post'); 
+          return 0;
+        
+        }
         if (downVotedUsers.includes(user.email)) {
         console.log('removing downvote'); 
 
