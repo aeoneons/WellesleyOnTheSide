@@ -1,4 +1,4 @@
-import { View, Text, Image, ScrollView } from 'react-native';
+import { View, Text, ScrollView } from 'react-native';
 import styles, { COLORS } from '../styles';
 import { useEffect, useState } from 'react';
 import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
@@ -6,7 +6,9 @@ import { auth, db } from '../firebaseInit-nonPersistentAuth.js';
 import { TouchableOpacity } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
+import { Image } from 'expo-image';
 
+//Written by Marie
 export default function LeaderboardScreen() {
   const [leaderboard, setLeaderboard] = useState([]);
   const navigation = useNavigation();

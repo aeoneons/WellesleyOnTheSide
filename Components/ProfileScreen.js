@@ -1,4 +1,4 @@
-import { Text, View, Image } from 'react-native';
+import { Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useContext, useState, useEffect } from 'react';
 import StateContext from './StateContext';
@@ -10,6 +10,8 @@ import styles, { COLORS } from '../styles.js';
 import { db } from '../firebaseConfig.js';
 import { signOut } from 'firebase/auth';
 import { auth } from '../firebaseInit-nonPersistentAuth';
+import { Image } from 'expo-image';
+
 
 
 //Written by Jessalyn, Marie and Imara

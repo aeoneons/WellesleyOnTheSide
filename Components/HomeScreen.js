@@ -1,5 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View, FlatList, Image, TouchableHighlight, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text, View, FlatList, TouchableHighlight, TouchableOpacity } from 'react-native';
 import { SegmentedButtons, RadioButton, Provider as PaperProvider } from 'react-native-paper'
 import { useNavigation } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -18,6 +18,7 @@ import { getAllDocs } from '../firebaseInit-nonPersistentAuth.js';
 import { db } from '../firebaseInit-nonPersistentAuth.js';
 import { handleDown, handleUp } from './HandleVoting.js';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { Image } from 'expo-image';
 
 //Written by Jessalyn, Imara, Marie
 //Imara worked on the filtering and styling
@@ -26,7 +27,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 //modified the styling, added the timeAgo function, and map marker for each post
 //Jessalyn wrote everything else
 export default function HomeScreen({route}) {
-  const name = route.params;
+  //const name = route.params;
   const navigation = useNavigation()
 
   const [profileData, setProfileData] = useState({})
@@ -274,8 +275,10 @@ export default function HomeScreen({route}) {
             <Text style={styles.caption}>{datam.Caption}</Text>
           </View>
           <Image
-
-            source={imageSource}
+            source={{ uri: datam.photoURL }}
+            contentFit="cover"
+            transition={200}
+            cachePolicy="memory-disk"
             style={styles.postImage}
           />
           {/* tags: prevent them from taking up too much space in the home screen */}
@@ -448,6 +451,12 @@ export default function HomeScreen({route}) {
               Profiles={Profiles}
             />
           )}
+          // optimized using: https://reactnative.dev/docs/optimizing-flatlist-configuration
+          initialNumToRender={3}
+          maxToRenderPerBatch={5}
+          windowSize={7}
+          removeClippedSubviews
+          updateCellsBatchingPeriod={50}
         />
     </View>
 

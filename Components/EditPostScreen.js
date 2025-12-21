@@ -1,4 +1,4 @@
-import { View, TextInput, Text, Image, TouchableOpacity, Switch } from 'react-native';
+import { View, TextInput, Text, TouchableOpacity, Switch } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useState, useContext, useEffect } from "react";
 import StateContext from './StateContext';
@@ -10,6 +10,7 @@ import { getDocFromBase, getAllDocs } from '../firebaseInit-nonPersistentAuth';
 import * as Location from 'expo-location';
 import { MultipleSelectList } from 'react-native-dropdown-select-list';
 import { ScrollView, KeyboardAvoidingView } from 'react-native';
+import { Image } from 'expo-image';
 
 // Written by Marie, Imara, Jessalyn
 // Marie wrote a large amount of the base code, Jessalyn added a few things to make 
@@ -55,9 +56,13 @@ export default function EditPostScreen() {
   };
 
   useEffect(() => {
-    getProfileData();
-    startTracking();
-  }, []);
+    if (locationPublic) {
+      startTracking();
+    } else {
+      setLocation({});
+      setgottenLocation(false);
+    }
+  }, [locationPublic]);
 
   async function startTracking() {
     let permission = await Location.requestForegroundPermissionsAsync();
