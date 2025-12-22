@@ -21,11 +21,14 @@ import { Image } from 'expo-image';
 export default function LeaderboardScreen() {
   const [leaderboard, setLeaderboard] = useState([]);
   const navigation = useNavigation();
+  const [mode, setMode] = useState('likes');
 
   useEffect(() => {
+    const field = mode === 'likes' ? 'TotalUp' : 'TotalAnimals';
+
     const q = query(
       collection(db, 'Profiles'),
-      orderBy('TotalUp', 'desc')
+      orderBy(field, 'desc')
     );
 
     const unsubscribe = onSnapshot(q, snapshot => {
@@ -33,12 +36,11 @@ export default function LeaderboardScreen() {
         id: doc.id,
         ...doc.data(),
       }));
-
       setLeaderboard(users);
     });
 
     return unsubscribe;
-  }, []);
+  }, [mode]);
 
   function goToProfile(user) {
     const currentUsername = auth.currentUser?.displayName;
@@ -74,6 +76,40 @@ export default function LeaderboardScreen() {
         >
           Leaderboard
         </Text>
+
+        <View
+          style={{
+            flexDirection: 'row',
+            backgroundColor: COLORS.lightLightGreen,
+            borderRadius: 20,
+            padding: 6,
+            marginBottom: 20,
+          }}
+        >
+          <TouchableOpacity
+            onPress={() => setMode('likes')}
+            style={{
+              paddingVertical: 8,
+              paddingHorizontal: 16,
+              borderRadius: 16,
+              backgroundColor: mode === 'likes' ? COLORS.yellow : 'transparent',
+            }}
+          >
+            <Text style={{ fontFamily: 'PoppinsBold' }}>Total Likes</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={() => setMode('animals')}
+            style={{
+              paddingVertical: 8,
+              paddingHorizontal: 16,
+              borderRadius: 16,
+              backgroundColor: mode === 'animals' ? COLORS.yellow : 'transparent',
+            }}
+          >
+            <Text style={{ fontFamily: 'PoppinsBold' }}>Total Animals</Text>
+          </TouchableOpacity>
+        </View>
 
         {/* podium */}
         {leaderboard.length >= 3 && (
@@ -162,7 +198,7 @@ export default function LeaderboardScreen() {
               >
                 @{leaderboard[1].UserName}
               </Text>
-              <Text style={styles.podiumLikes}>{leaderboard[1].TotalUp} likes</Text>
+              <Text style={styles.podiumLikes}>{mode === 'likes' ? `${leaderboard[1].TotalUp} likes` : `${leaderboard[1].TotalAnimals} animals`}</Text>
             </View>
 
             {/* 1st place */}
@@ -175,7 +211,8 @@ export default function LeaderboardScreen() {
               >
                 @{leaderboard[0].UserName}
               </Text>
-              <Text style={styles.podiumLikes}>{leaderboard[0].TotalUp} likes</Text>
+              <Text style={styles.podiumLikes}>{mode === 'likes' ? `${leaderboard[0].TotalUp} likes`
+              : `${leaderboard[0].TotalAnimals} animals`}</Text>
             </View>
 
             {/* 3rd place */}
@@ -188,7 +225,8 @@ export default function LeaderboardScreen() {
               >
                 @{leaderboard[2].UserName}
               </Text>
-              <Text style={styles.podiumLikes}>{leaderboard[2].TotalUp} likes</Text>
+              <Text style={styles.podiumLikes}>{mode === 'likes' ? `${leaderboard[2].TotalUp} likes`
+              : `${leaderboard[2].TotalAnimals} animals`}</Text>
             </View>
           </View>
           </View>
@@ -258,7 +296,9 @@ export default function LeaderboardScreen() {
                     color: COLORS.yellow,
                   }}
                 >
-                  {user.TotalUp} likes
+                  {mode === 'likes'
+                    ? `${user.TotalUp} likes`
+                    : `${user.TotalAnimals} animals`}
                 </Text>
               </TouchableOpacity>
             );
