@@ -1,20 +1,13 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View, FlatList, TouchableHighlight, TouchableOpacity, RefreshControl } from 'react-native';
-import { SegmentedButtons, RadioButton, Provider as PaperProvider } from 'react-native-paper'
-import { useNavigation } from '@react-navigation/native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Text, View, FlatList, TouchableOpacity, RefreshControl } from 'react-native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import { useState, useContext } from 'react';
 import StateContext from './StateContext';
 import styles, { COLORS } from '../styles.js';
-import { getFirestore, collection, onSnapshot, query, orderBy, Transaction } from "firebase/firestore";
+import { onSnapshot, query, doc, deleteDoc, setDoc } from "firebase/firestore";
 import { useEffect } from "react";
-import { doc, deleteDoc, runTransaction } from "firebase/firestore";
 import { ref, deleteObject } from "firebase/storage";
-import { auth, storage } from "../firebaseConfig";
-import { getDocFromBase } from '../firebaseInit-nonPersistentAuth.js';
-import { setDoc } from 'firebase/firestore';
-import { getAllDocs } from '../firebaseInit-nonPersistentAuth.js';
-import { db } from '../firebaseInit-nonPersistentAuth.js';
+import { storage } from "../firebaseConfig";
+import { getDocFromBase, getAllDocs, db } from '../firebaseInit-nonPersistentAuth.js';
 import { handleDown, handleUp } from './HandleVoting.js';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
@@ -24,7 +17,7 @@ import { Image } from 'expo-image';
 //Marie worked on connecting the posts to the database and the delete function,
 //modified the styling, added the timeAgo function, and map marker for each post
 //Jessalyn wrote everything else
-export default function HomeScreen({route}) {
+export default function HomeScreen() {
   //const name = route.params;
   const navigation = useNavigation()
 
@@ -36,11 +29,6 @@ export default function HomeScreen({route}) {
   const [gettingPosts, setGettingPosts] = useState(false);
   const [posts, setPosts] = useState([]);
   const [Profiles, setProfiles] = useState({})
-  const [popSortedPosts, setPopSortedPosts] = useState([]);
-
-  
-  const [checked, setChecked] = useState('first');
-  const [value, setValue] = useState('popular');
 
 
   //const [data, setData] = useState(() => sortArray(posts, "popularity", true));
@@ -231,7 +219,8 @@ export default function HomeScreen({route}) {
     }
 
     function sendToProfile() {
-      if (profile.UserName === profileData.UserName) { navigation.navigate('ProfileScreen')}
+      if (!profile) return;
+      if (datam.authorUID === user.uid) { navigation.navigate('ProfileScreen')}
       else {navigation.navigate('OtherProfileScreen', { profile: profile })}
     }
 
@@ -473,8 +462,6 @@ export default function HomeScreen({route}) {
           updateCellsBatchingPeriod={50}
         />
     </View>
-
-
   );
 }
 

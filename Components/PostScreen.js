@@ -44,6 +44,79 @@ export default function PostScreen() {
     const tags = post.tags || [];
     const id = post.ID
 
+    const [votes, setVotes] = useState(post.Vote);
+
+    function checkVoteState(email) {
+      const upVotes = post?.WhoVoted?.Up ?? [];
+      const downVotes = post?.WhoVoted?.Down ?? [];
+
+      if (downVotes.includes(email)) return 'down';
+      if (upVotes.includes(email)) return 'up';
+      return null;
+    }
+
+    const [voteState, setVoteState] = useState(checkVoteState(user.email));
+
+    const hasLocation =
+      post.coords &&
+      typeof post.coords.latitude === 'number' &&
+      typeof post.coords.longitude === 'number';
+
+    async function handleUpPress() {
+      const difference = await handleUp(post.ID, postProf.ProfilePicture, user);
+      setVotes(prev => prev + difference);
+
+      if (difference === 1) setVoteState('up');
+      else if (difference === -1) setVoteState(null);
+    }
+
+    async function handleDownPress() {
+      const difference = await handleDown(post.ID, postProf.ProfilePicture, user);
+      setVotes(prev => prev + difference);
+
+      if (difference === -1) setVoteState('down');
+      else if (difference === 1) setVoteState(null);
+    }
+
+    function goToMap() {
+      if (!hasLocation) return;
+
+      const focusLocation = {
+        latitude: Number(post.coords.latitude),
+        longitude: Number(post.coords.longitude),
+      };
+
+      navigation.navigate('AeMap', {
+        focusLocation,
+        focusPostId: post.ID,
+      });
+    }
+
+    async function handleDelete() {
+      try {
+        await deleteDoc(doc(db, "Posts", post.ID));
+
+        const userDocRef = doc(db, 'Profiles', user.email);
+        const profile = await getDocFromBase('Profiles', user.email);
+        const beforePosts = profile.Posts ?? [];
+
+        await setDoc(
+          userDocRef,
+          { Posts: beforePosts.filter(p => p !== post.ID) },
+          { merge: true }
+        );
+
+        if (post.photoPath) {
+          const storageRef = ref(storage, post.photoPath);
+          await deleteObject(storageRef);
+        }
+
+        navigation.goBack();
+      } catch (err) {
+        console.log("delete error:", err);
+      }
+    }
+
     async function getProfileURL(authorname) {
       const allProfileDocs = await getAllDocs('Profiles')
       const allProfileData = allProfileDocs.map((doc) => doc.data)
@@ -65,12 +138,10 @@ export default function PostScreen() {
     function sendToProfile() {
       if (!postProf) return;
 
-      if (postProf.Email === user.email) {
+      if (postProf.UserName === user.UserName) {
         navigation.navigate('ProfileScreen');
       } else {
-        navigation.navigate('OtherProfileScreen', {
-          profile: postProf,
-        });
+        navigation.navigate('OtherProfileScreen', { profile: postProf });
       }
     }
 
@@ -106,22 +177,43 @@ export default function PostScreen() {
         </View>
         <View style={[styles.post, {backgroundColor: COLORS.lightLightGreen, marginLeft: 10, borderWidth: 0, marginTop: 10}]}>
           <View style={[styles.postCard, {backgroundColor: COLORS.lightLightGreen, marginLeft: 10}]}>
+            <View style={{ flexDirection: 'row', marginLeft: 'auto', gap: 12 }}>
+                {hasLocation && (
+                  <TouchableOpacity onPress={goToMap}>
+                    <MaterialCommunityIcons
+                      name="map-marker"
+                      size={28}
+                      color={COLORS.red}
+                    />
+                  </TouchableOpacity>
+                )}
+
+                {post.authorUID === user.uid && (
+                  <TouchableOpacity onPress={handleDelete}>
+                    <MaterialCommunityIcons
+                      name="trash-can-outline"
+                      size={28}
+                      color="black"
+                    />
+                  </TouchableOpacity>
+                )}
+              </View>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               {postProf && (<TouchableOpacity onPress={() => sendToProfile()}>
                 <Image
                   source={{ uri: postProf.PhotoURL }}
-                  style={styles.postAvatar}
+                  style={[styles.postAvatar, {width: 80, height: 80}]}
                 />
               </TouchableOpacity>
               )}
 
               <View style={{ marginLeft: 8 }}>
-                <Text style={[styles.user, {fontSize: 20}]}>@{post.Author}</Text>
-                <Text style={[styles.time, {fontSize: 18}]}>{time}</Text>
+                <Text style={[styles.user, {fontSize: 22}]}>@{post.Author}</Text>
+                <Text style={[styles.time, {fontSize: 20}]}>{time}</Text>
               </View>
             </View>
 
-            <Text style={[styles.caption, {fontSize: 20}]}>{post.Caption}</Text>
+            <Text style={[styles.caption, {fontSize: 22, marginLeft: 15}]}>{post.Caption}</Text>
           </View>
 
           {/* post image */}
@@ -130,21 +222,59 @@ export default function PostScreen() {
             style={[styles.postImage, {height: 370, width: 370}]}
           />
 
-          {/* tags */}
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          {/* tags + votes */}
+          <View style={{ flexDirection: 'row', marginLeft: 8 }}>
             <Text
-              style={[{
+              style={{
+                flex: 1,
                 fontSize: 18,
                 fontFamily: 'PoppinsBold',
-                textAlign: 'left',
                 marginLeft: 10,
-                padding: 4,
                 color: COLORS.gray,
-              }]}
+              }}
             >
-              {tags.map((tag) => `#${tag} `)}
+              {tags.map(tag => `#${tag} `)}
             </Text>
-            </View>
+          </View>
+
+          <View
+            style={{
+              position: 'absolute',
+              top: 625,
+              right: 12,
+
+              flexDirection: 'row',
+              alignItems: 'center',
+              alignSelf: 'flex-end',
+
+              backgroundColor: COLORS.darkGreen,
+              borderRadius: 999,
+              paddingHorizontal: 10,
+              paddingVertical: 6,
+              marginRight: 10,
+              gap: 10,
+            }}
+          >
+            <TouchableOpacity onPress={handleUpPress}>
+              <MaterialCommunityIcons
+                name="arrow-up-bold"
+                size={25}
+                color={voteState === 'up' ? COLORS.yellow : 'white'}
+              />
+            </TouchableOpacity>
+
+            <Text style={{ color: 'white', fontFamily: 'PoppinsBold', fontSize: 22 }}>
+              {votes}
+            </Text>
+
+            <TouchableOpacity onPress={handleDownPress}>
+              <MaterialCommunityIcons
+                name="arrow-down-bold"
+                size={25}
+                color={voteState === 'down' ? COLORS.red : 'white'}
+              />
+            </TouchableOpacity>
+          </View>
         </View>
       </View>
     );

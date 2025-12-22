@@ -1,4 +1,4 @@
-import { Text, View } from 'react-native';
+import { Text, View, Alert } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useContext, useState, useEffect } from 'react';
 import StateContext from './StateContext';
@@ -23,6 +23,22 @@ import { animalTags } from './AnimalCollection';
 // added leaderboard rankings and leaderboard/animal buttons, 
 // and fixed an issue with the logout button
 //Jessalyn did the rest
+
+export function computeAnimalSet(posts) {
+      const set = new Set();
+
+      posts.forEach(post => {
+        (post.tags || []).forEach(rawTag => {
+          const tag = rawTag.trim().toLowerCase();
+          if (animalTags.includes(tag)) {
+            set.add(tag);
+          }
+        });
+      });
+
+      return Array.from(set);
+    }
+
 export default function ProfileScreen() {
   const navigation = useNavigation()
   const [profileData, setProfileData] = useState({})
@@ -32,12 +48,6 @@ export default function ProfileScreen() {
   const [userPosts, setUserPosts] = useState([]);
   const [likeRank, setLikeRank] = useState(null);
   const [animalRank, setAnimalRank] = useState(null);
-
-  async function getProfileData() {
-    const profile = await getDocFromBase('Profiles', user.email)
-    console.log(profile)
-    setProfileData(profile)
-  }
 
   async function getPosts(postIds) {
       const posts = postIds.map(async (id) => 
@@ -76,25 +86,9 @@ export default function ProfileScreen() {
 //   return unsub;
 // }, []);
 
-  function computeAnimalSet(posts) {
-      const set = new Set();
-
-      posts.forEach(post => {
-        (post.tags || []).forEach(rawTag => {
-          const tag = rawTag.trim().toLowerCase();
-          if (animalTags.includes(tag)) {
-            set.add(tag);
-          }
-        });
-      });
-
-      return Array.from(set);
-    }
-
   useEffect(() => {
     if (!user) return; // wait until user is loaded
 
-    console.log("Signed-in user UID:", user.uid);
     const profileRef = doc(db, 'Profiles', user.email);
 
     const unsub = onSnapshot(profileRef, async (snap) => {
@@ -194,37 +188,49 @@ return (
           marginTop: 40
         }}
       >
-        <Image
-          source={{ uri: profileData.PhotoURL }}
-          style={{
-            width: 80,
-            height: 80,
-            borderRadius: 16,
-            backgroundColor: 'white',
-            marginRight: 14,
-          }}
-        />
-        <View style={{ flexDirection: 'column' }}>
-          <Text
+        {profileData.PhotoURL ? (
+          <Image
+            source={{ uri: profileData.PhotoURL }}
             style={{
-              color: 'white',
-              fontSize: 20,
-              fontFamily: 'PoppinsBold',
-              marginBottom: 4,
+              width: 80,
+              height: 80,
+              borderRadius: 16,
+              backgroundColor: 'white',
+              marginRight: 14,
             }}
-          >
-            @{profileData.UserName}
-          </Text>
+          /> 
+          ) : (
+            <View
+              style={{
+                width: 80,
+                height: 80,
+                borderRadius: 16,
+                backgroundColor: COLORS.gray,
+                marginRight: 14,
+              }}
+            />
+          )}
+          <View style={{ flexDirection: 'column' }}>
+            <Text
+              style={{
+                color: 'white',
+                fontSize: 20,
+                fontFamily: 'PoppinsBold',
+                marginBottom: 4,
+              }}
+            >
+              @{profileData.UserName}
+            </Text>
 
-          <Text
-            style={{
-              color: COLORS.gray,
-              fontSize: 15,
-              fontFamily: 'PoppinsBold',
-            }}
-          >
-            {profileData.Summary}
-          </Text>
+            <Text
+              style={{
+                color: COLORS.gray,
+                fontSize: 15,
+                fontFamily: 'PoppinsBold',
+              }}
+            >
+              {profileData.Summary}
+            </Text>
         </View>
       </View>
 
@@ -340,7 +346,23 @@ return (
             paddingVertical: 10,
             borderRadius: 20,
             alignItems: 'center',
-          }} onPress={logOut}
+          }} onPress={() => {
+              Alert.alert(
+                "Log out?",
+                "You will need to log in again to access your account.",
+                [
+                  {
+                    text: "Cancel",
+                    style: "cancel",
+                  },
+                  {
+                    text: "Log out",
+                    style: "destructive",
+                    onPress: logOut,
+                  },
+                ]
+              );
+            }}
         >
           <Text style={{ color: 'white', fontFamily: 'PoppinsBold' }}>Log out</Text>
         </TouchableOpacity>
@@ -362,16 +384,16 @@ return (
     </Text>
 
    <View style={styles.postsGrid}>
-      {userPosts.map((p) => (
+      {userPosts
+        .filter(p => p && p.photoURL)
+        .map((p) => (
         <TouchableOpacity
           key={p.ID}
           onPress={() =>
             navigation.navigate('PostScreen', {
               post: p,
-              profile: p.Author,
             })
           }
-          activeOpacity={0.8}
         >
           <Image
             source={{ uri: p.photoURL }}

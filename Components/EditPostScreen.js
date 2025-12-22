@@ -12,6 +12,7 @@ import { MultipleSelectList } from 'react-native-dropdown-select-list';
 import { ScrollView, KeyboardAvoidingView } from 'react-native';
 import { Image } from 'expo-image';
 import styles, { COLORS } from '../styles.js';
+import { Alert } from 'react-native';
   
 /**
  * The screen the user is taken to after taking a photo/uploading a photo from the
@@ -161,7 +162,7 @@ export default function EditPostScreen() {
       { merge: true }
     );
 
-    navigation.navigate("WellesleyGO", { screen: "Home" });
+    navigation.navigate("WellesleyGO", { screen: "Home" , params: { showPostedSuccess: true }});
   };
 
   return (
@@ -251,7 +252,23 @@ export default function EditPostScreen() {
         }}
       >
         <TouchableOpacity
-          onPress={() => navigation.goBack()}
+          onPress={() => {
+          Alert.alert(
+            "Cancel post?",
+            "Cancelled posts cannot be recovered.",
+            [
+              {
+                text: "Go back",
+                style: "cancel",
+              },
+              {
+                text: "Yes, delete",
+                style: "destructive",
+                onPress: () => navigation.goBack(),
+              },
+            ]
+          );
+        }}
           style={{
             flex:1,
             marginLeft: 15,

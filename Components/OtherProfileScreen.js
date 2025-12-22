@@ -17,7 +17,7 @@ import { Image } from 'expo-image';
 export default function OtherProfileScreen() {
   const navigation = useNavigation();
   const route = useRoute();
-  const { profile } = route.params;
+  const profile = route.params?.profile;
 
   const [userPosts, setUserPosts] = useState([]);
   const [likeRank, setLikeRank] = useState(null);
@@ -38,7 +38,9 @@ export default function OtherProfileScreen() {
   }
 
   useEffect(() => {
-    const q = doc(db, 'Profiles', profile.Email);
+    if (!profile) return;
+
+    const q = doc(db, 'Profiles', profile.ProfilePicture);
 
     const unsub = onSnapshot(q, async snap => {
       const postIds = snap.data().Posts || [];
@@ -196,29 +198,53 @@ export default function OtherProfileScreen() {
             Leaderboard Rankings:
           </Text>
 
-          <Text
+          <View
             style={{
-              color: 'white',
-              fontSize: 18,
-              fontFamily: 'PoppinsBold',
-              textAlign: 'center',
+              flexDirection: 'row',
+              justifyContent: 'center',
+              gap: 60,
+              marginTop: 2,
             }}
           >
-            Total Likes{'\n'}
-            {likeRank ? `#${likeRank}` : '—'} ({profile.TotalUp} likes)
-          </Text>
-          <Text
+            <Text
+              style={{
+                color: 'white',
+                fontSize: 18,
+                fontFamily: 'PoppinsBold',
+                textAlign: 'center',
+              }}
+            >
+              Total Likes
+              {'\n'}{likeRank ? `#${likeRank}` : '—'} ({profile.TotalUp} likes)
+            </Text>
+            <Text
+              style={{
+                color: 'white',
+                fontSize: 18,
+                fontFamily: 'PoppinsBold',
+                textAlign: 'center',
+              }}
+            >
+              Total Animals
+              {'\n'}{animalRank ? `#${animalRank}` : '—'} ({profile.TotalAnimals ?? 0} animals)
+            </Text>
+          </View>
+          <TouchableOpacity
             style={{
-              color: 'white',
-              fontSize: 18,
-              fontFamily: 'PoppinsBold',
-              textAlign: 'center',
-              marginTop: 8,
+              backgroundColor: COLORS.darkGreen,
+              paddingVertical: 10,
+              paddingHorizontal: 20,
+              borderRadius: 20,
+              marginTop: 14,
+              width: '100%',
+              alignItems: 'center',
             }}
+            onPress={() => navigation.navigate('Leaderboard')}
           >
-            Total Animals{'\n'}
-            {animalRank ? `#${animalRank}` : '—'} ({profile.TotalAnimals ?? 0} animals)
-          </Text>
+            <Text style={{ color: 'white', fontFamily: 'PoppinsBold' }}>
+              View leaderboard
+            </Text>
+        </TouchableOpacity>
           <TouchableOpacity
             style={{
               backgroundColor: COLORS.darkGreen,
@@ -232,7 +258,6 @@ export default function OtherProfileScreen() {
             onPress={() =>
               navigation.navigate('Animals', {
                 username: profile.UserName,
-                email: profile.Email, 
               })
             }
           >
