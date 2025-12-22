@@ -100,7 +100,13 @@ const RootStack = createNativeStackNavigator({
       
       }
     },
-    NewUser: SignUpScreen,
+    NewUser: {
+    screen: SignUpScreen,
+    options: {
+        headerShown: false,
+        headerBackVisible: false
+      }
+    },
     AddSettings: {
       screen: SettingScreen,
       options: {
@@ -118,11 +124,7 @@ const RootStack = createNativeStackNavigator({
       }
     },
     PostScreen: {
-      screen: PostScreen,
-      options: {
-        headerShown: false,
-        headerBackVisible: false
-      }
+      screen: PostScreen
     },
     OtherProfileScreen: {
       screen: OtherProfileScreen,
