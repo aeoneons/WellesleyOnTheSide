@@ -22,15 +22,14 @@ import { KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 
 
 //Written by Jessalyn
-//Marie did the styling
+//Marie did the styling, and added the ability to change only the username/bio/profilepic
+//instead of changing everything all at once
 export default function SettingScreen() {
     const [newUsername, setNewUsername] = useState('');
     const [newBio, setNewBio] = useState('');
     const [newPhoto, setNewPhoto] = useState(null)
     const navigation = useNavigation()
     const [profileData, setProfileData] = useState({})
-
-
 
     const screenProps = useContext(StateContext);
     const signedInProps = screenProps
@@ -42,14 +41,14 @@ export default function SettingScreen() {
         setProfileData(profile)
     }
 
-    async function changeName(postID) {
+    async function changeName(postID, username) {
         const postRef = doc(db, 'Posts', postID)
-        await setDoc(postRef, {Author: newUsername}, {merge: true})
+        await setDoc(postRef, {Author: username}, {merge: true})
     }
 
-    async function changeOldPostName() {
+    async function changeOldPostName(username) {
         const needToChange = profileData.Posts
-        needToChange.forEach((post) => changeName(post))
+        needToChange.forEach((post) => changeName(post, username))
     }
 
     useEffect(() => {
@@ -60,13 +59,18 @@ export default function SettingScreen() {
         const allDocs = await getAllDocs('Profiles')
         const userNameData = allDocs.map((doc) => doc.data).map((data) => data.UserName)
 
-        if (userNameData.includes(newUsername)) {alert('Username already taken!'); return;}
-        if (newUsername === '') {alert('Please choose a new name'); return;}
-        if (newBio === '') {alert('Please choose a new bio'); return;}
+        // if the user puts nothing for the new username, assume they want to keep the previous username
+        const finalUsername = newUsername.trim() === '' ? profileData.UserName : newUsername.trim();
+        // if the user puts nothing for the new bio, assume they want to keep the previous bio
+        const finalBio = newBio.trim() === '' ? profileData.Summary : newBio.trim();
+
+        if (finalUsername !== profileData.UserName && userNameData.includes(newUsername)) {
+            alert('Username already taken!'); 
+            return;
+        }
         
         const userProfile = doc(db, 'Profiles', user.email)
         
-
         if (newPhoto !== null) {
             try {
                   // convert local photo to blob
@@ -79,20 +83,18 @@ export default function SettingScreen() {
                   await uploadBytes(storageRef, blob);
                   const photoURL = await getDownloadURL(storageRef);
 
-                  setDoc(userProfile, {UserName: newUsername, Summary: newBio, PhotoURL: photoURL}, {merge: true})
+                  setDoc(userProfile, {UserName: finalUsername, Summary: finalBio, PhotoURL: photoURL}, {merge: true})
                   console.log('Setting New Photo')
             
             } catch (error) {
                 console.log("error posting:", error);
             }
-        
-
         console.log('YAAY')
-    } else {
-            setDoc(userProfile, {UserName: newUsername, Summary: newBio}, {merge: true})
+        } else {
+            setDoc(userProfile, {UserName: finalUsername, Summary: finalBio}, {merge: true})
         }
-    changeOldPostName()
-    navigation.goBack()
+            if (finalUsername !== profileData.UserName) {changeOldPostName(finalUsername)}
+        navigation.goBack()
     }
 
     const pickImage = async () => {

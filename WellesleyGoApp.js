@@ -118,7 +118,11 @@ const RootStack = createNativeStackNavigator({
       }
     },
     PostScreen: {
-      screen: PostScreen
+      screen: PostScreen,
+      options: {
+        headerShown: false,
+        headerBackVisible: false
+      }
     },
     OtherProfileScreen: {
       screen: OtherProfileScreen,

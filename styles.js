@@ -634,4 +634,10 @@ leaderboardRank: {
   fontWeight: '700',
   width: 28,
 },
+goBackButton: {
+  position: 'absolute',
+  top: 60,
+  left: 20,
+  zIndex: 10,
+},
   });
