@@ -19,14 +19,9 @@ export default function OtherProfileScreen() {
   const route = useRoute();
   const { profile } = route.params;
 
-  const [profileData, setProfileData] = useState({});
   const [userPosts, setUserPosts] = useState([]);
   const [likeRank, setLikeRank] = useState(null);
 
-  async function getProfileData() {
-    const newProfile = await getDocFromBase('Profiles', profile.ProfilePicture);
-    setProfileData(newProfile);
-  }
 
   async function getPosts(postIds) {
     const posts = postIds.map(async id => {
@@ -44,8 +39,8 @@ export default function OtherProfileScreen() {
     const unsub = onSnapshot(q, async snap => {
       const postIds = snap.data().Posts || [];
       const posts = await getPosts(postIds);
+      console.log('posts', posts);
       setUserPosts(posts);
-      getProfileData();
     });
 
     return unsub;
@@ -53,7 +48,7 @@ export default function OtherProfileScreen() {
 
   // compute leaderboard rank for user
   useEffect(() => {
-    if (!profileData?.UserName) return;
+    if (!profile?.UserName) return;
 
     const q = query(
       collection(db, 'Profiles'),
@@ -63,14 +58,14 @@ export default function OtherProfileScreen() {
     const unsub = onSnapshot(q, snapshot => {
       const users = snapshot.docs.map(doc => doc.data());
       const index = users.findIndex(
-        u => u.UserName === profileData.UserName
+        u => u.UserName === profile.UserName
       );
 
       if (index !== -1) setLikeRank(index + 1);
     });
 
     return unsub;
-  }, [profileData]);
+  }, [profile]);
 
   return (
     <ScrollView
@@ -116,7 +111,7 @@ export default function OtherProfileScreen() {
           }}
         >
           <Image
-            source={{ uri: profileData.PhotoURL }}
+            source={{ uri: profile.PhotoURL }}
             style={{
               width: 80,
               height: 80,
@@ -134,7 +129,7 @@ export default function OtherProfileScreen() {
                 fontFamily: 'PoppinsBold',
               }}
             >
-              @{profileData.UserName}
+              @{profile.UserName}
             </Text>
           {/* bio */}
             <Text
@@ -144,7 +139,7 @@ export default function OtherProfileScreen() {
                 fontFamily: 'PoppinsBold',
               }}
             >
-              {profileData.Summary}
+              {profile.Summary}
             </Text>
           </View>
         </View>
@@ -180,7 +175,7 @@ export default function OtherProfileScreen() {
             }}
           >
             Total Likes{'\n'}
-            {likeRank ? `#${likeRank}` : '—'} ({profileData.TotalUp} likes)
+            {likeRank ? `#${likeRank}` : '—'} ({profile.TotalUp} likes)
           </Text>
         </View>
       </View>

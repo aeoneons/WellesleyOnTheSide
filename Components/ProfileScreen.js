@@ -32,6 +32,7 @@ export default function ProfileScreen() {
 
   async function getProfileData() {
     const profile = await getDocFromBase('Profiles', user.email)
+    console.log(profile)
     setProfileData(profile)
   }
 
@@ -92,7 +93,6 @@ export default function ProfileScreen() {
   // calculate like ranking
   useEffect(() => {
     if (!auth.currentUser?.displayName) return;
-
     const q = query(
       collection(db, 'Profiles'),
       orderBy('TotalUp', 'desc')

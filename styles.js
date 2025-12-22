@@ -640,4 +640,15 @@ goBackButton: {
   left: 20,
   zIndex: 10,
 },
-  });
+SignUpScreen: {
+  flex: 1,
+  backgroundColor: COLORS.darkGreen,
+  alignItems: 'center',
+  justifyContent: 'center',
+  },
+SignUplogo: {
+  height: 140,
+  borderRadius: 20,
+  objectFit: 'contain',
+},
+});

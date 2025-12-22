@@ -2,7 +2,7 @@
 //import { StyleSheet, Text, View } from 'react-native';
 import { getAllDocs } from '../firebaseInit-nonPersistentAuth.js';
 import { useState, useEffect } from 'react';
-import { KeyboardAvoidingView, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Text, TextInput, View, Image } from 'react-native';
 import { RNPButton } from './RNPButton.js'; // Lyn's wrapper for react-native-paper button
 import LabeledTextInput from './LabeledTextInput.js';
 import styles from '../styles.js';
@@ -28,8 +28,9 @@ import { useNavigation } from '@react-navigation/native';
 
 //Adapted from https://github.com/wellesley-cs317-f25/SimplerChatAppF25/blob/pscreenDbRealtime/components/SignInOutPScreen.js written by Franklyn Turbak
 //Jessalyn connected this to the firebase database when the user creates an account
-//Imara did the styling
+//Jessalyn did the styling
 export default function NewUser() {
+  navigator = useNavigation();
   const [email, setEmail] = useState(''); 
   const [password, setPassword] = useState('');
   const [username, setUsername] = useState('')
@@ -160,11 +161,16 @@ export default function NewUser() {
           defaultValue={''}
           onChangeText={ text => {setUsername(text);  setErrorMsg('');} }
           keyboardType='default'
+          style = {{backgroundColor:'#add8e6'}}
       />
   );
 
   const AuthButtons = () => (
       <View style={styles.buttonHolder}>
+        <RNPButton
+          title='Log In'
+          onPress={() => navigator.pop()}
+        />
         <RNPButton 
            title='Sign Up' 
            onPress={signUpUserEmailPasswordName}
@@ -196,11 +202,12 @@ export default function NewUser() {
     //   https://reactnative.dev/docs/keyboardavoidingview
     // and
     //   https://www.freecodecamp.org/news/how-to-make-your-react-native-app-respond-gracefully-when-the-keyboard-pops-up-7442c1535580/
+    
     <KeyboardAvoidingView
        behavior='padding'
        // Using styles.hidden (with display 'none') and other styles
        // is another way to hide/show views. 
-       style={signedInUser?.emailVerified ? styles.hidden : styles.signInOutPane }
+       style={styles.signInOutPane}
     >	   
       {emailInput()}
       {passwordInput()}  
@@ -213,7 +220,9 @@ export default function NewUser() {
   
 
   return (
-    <View style={styles.pscreen}>
+    <View style={styles.SignUpScreen}>
+      <Image source={require('../TestingData/postpics/white+goose.jpeg') } style={styles.SignUplogo}/>
+      <Text style={styles.WellesleyGOText}>WellesleyGo</Text>
       {signUpPane()}
     </View>
   );
