@@ -21,6 +21,7 @@ import PostScreen from './Components/PostScreen.js';
 import OtherProfileScreen from './Components/OtherProfileScreen.js';
 import FilterScreen from './Components/FilterScreen.js';
 import LeaderboardScreen from './Components/LeaderboardScreen.js';
+import AnimalCollection from './Components/AnimalCollection.js';
 import { Ionicons } from '@expo/vector-icons';
 import { useFonts } from 'expo-font';
 import styles, { COLORS } from './styles.js';
@@ -124,7 +125,10 @@ const RootStack = createNativeStackNavigator({
       }
     },
     PostScreen: {
-      screen: PostScreen
+      screen: PostScreen,
+      options: {
+        headerShown: false
+      }
     },
     OtherProfileScreen: {
       screen: OtherProfileScreen,
@@ -141,6 +145,13 @@ const RootStack = createNativeStackNavigator({
     },
     Leaderboard: {
       screen: LeaderboardScreen,
+      options: {
+        headerShown: false,
+        headerBackVisible: false
+      }
+    },
+    Animals: {
+      screen: AnimalCollection,
       options: {
         headerShown: false,
         headerBackVisible: false

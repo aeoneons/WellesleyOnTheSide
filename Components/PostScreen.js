@@ -5,7 +5,7 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useState, useContext } from 'react';
 import StateContext from './StateContext.js';
-import styles from '../styles.js';
+import styles, { COLORS } from '../styles.js';
 import { getFirestore, collection, onSnapshot, query, orderBy, Transaction } from "firebase/firestore";
 import { useEffect } from "react";
 import { doc, deleteDoc, runTransaction} from "firebase/firestore";
@@ -15,27 +15,34 @@ import { getDocFromBase } from '../firebaseInit-nonPersistentAuth.js';
 import { setDoc } from 'firebase/firestore';
 import { getAllDocs } from '../firebaseInit-nonPersistentAuth.js';
 import { handleDown, handleUp } from './HandleVoting.js';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
 
+/**
+ * PostScreen allows users to see an individual post in its entirety, with the
+ * full list of tags, larger view in general, and actual timestamp of the post
+ * 
+ * Written by Jessalyn, Imara, and Marie:
+ *   - Imara did the initial styling
+ *   - Jessalyn covered the functionality
+ *   - Marie modified the styling to match the homescreen and look clearer/easier to read
+ * 
+ * @returns The PostScreen component
+ */
 
-//Written by Jessalyn and Imara
-//Imara did the styling
-//Functionality was done by Jessalyn
 export default function PostScreen() {
     const route = useRoute()
     const navigation = useNavigation();
-    const { post, profile } = route.params;
-    const [postProf, setPostProf] = useState({})
+    const { post } = route.params;
+    const [postProf, setPostProf] = useState(null)
     
     const screenProps = useContext(StateContext);
     const signedInProps = screenProps
     const user = signedInProps.signedInUser
 
     const time = new Date(post.createdAt).toLocaleString();
-    const imageSource = { uri: post.photoURL };
     const tags = post.tags || [];
-    const [votes, setVotes] = useState(post.Vote)
     const id = post.ID
-
 
     async function getProfileURL(authorname) {
       const allProfileDocs = await getAllDocs('Profiles')
@@ -49,67 +56,96 @@ export default function PostScreen() {
 
      useEffect(() => {
         async function grab() {
-        const prof = await getProfileURL(profile)
+        const prof = await getProfileURL(post.Author)
         setPostProf(prof)
             }
       grab()
   }, [])
-    
-    async function upPressed() {
-        console.log('aaa', votes)
-        const different = await handleUp(id, postProf.ProfilePicture, user)
-        setVotes((prev) => prev + different)
-    }
 
-    async function downPressed() {
-        console.log('aaa', votes)
-        const different = await handleDown(id, postProf.ProfilePicture, user)
-        setVotes((prev) => prev + different)
+    function sendToProfile() {
+      if (!postProf) return;
+
+      if (postProf.Email === user.email) {
+        navigation.navigate('ProfileScreen');
+      } else {
+        navigation.navigate('OtherProfileScreen', {
+          profile: postProf,
+        });
+      }
     }
 
     return (
-        <View style={styles.post}>
-          <View style = {styles.postCard}>
-          <View style={styles.row}>
-           <Image
-            source={{uri : postProf.PhotoURL}}
-            style = {styles.postAvatar}
-          />
-          <Text style={styles.user}>
-            {post.Author}
+      <View style={{ flex: 1, backgroundColor: COLORS.lightLightGreen }}>
+        {/* back button */}
+        <TouchableOpacity
+          onPress={() => navigation.goBack()}
+          style={{ position: 'absolute', top: 52, left: 20, zIndex: 10 }}
+        >
+          <Ionicons name="arrow-back" size={28} color="white" />
+        </TouchableOpacity>
+        
+        <View
+          style={{
+            alignItems: 'center',
+            paddingTop: 50,
+            paddingHorizontal: 16,
+            marginBottom: 10,
+          }}
+        >
+          <Text
+            style={{
+              fontSize: 32,
+              fontFamily: 'PoppinsBold',
+              color: 'white',
+              marginBottom: 20,
+            }}
+          >
+            View Post
           </Text>
-          </View>
-          </View>
-          <Image
-          
-            source={imageSource}
-            style = {styles.postImage}
-          />
-          <View>
-            <Text style = {styles.time}>
-              {time}
-            </Text>
-            <Text style = {styles.tag}>
-              {tags.map((tag) => `#${tag}`)}
-            </Text>
 
-          </View>
-          
-          <Text style={styles.caption}>
-            {post.Caption}
-          </Text>
-          <View style={{flexDirection:'row'}}> 
-
-            <TouchableOpacity onPress={() => upPressed()} style={styles.button}>
-              <Text>Up</Text>
-            </TouchableOpacity>
-
-            <Text> {votes} </Text>
-
-            <TouchableOpacity onPress={() => downPressed()} style={styles.button}>
-              <Text>Down</Text>
-            </TouchableOpacity>
-          </View>
         </View>
-    )   
+        <View style={[styles.post, {backgroundColor: COLORS.lightLightGreen, marginLeft: 10, borderWidth: 0, marginTop: 10}]}>
+          <View style={[styles.postCard, {backgroundColor: COLORS.lightLightGreen, marginLeft: 10}]}>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              {postProf && (<TouchableOpacity onPress={() => sendToProfile()}>
+                <Image
+                  source={{ uri: postProf.PhotoURL }}
+                  style={styles.postAvatar}
+                />
+              </TouchableOpacity>
+              )}
+
+              <View style={{ marginLeft: 8 }}>
+                <Text style={[styles.user, {fontSize: 20}]}>@{post.Author}</Text>
+                <Text style={[styles.time, {fontSize: 18}]}>{time}</Text>
+              </View>
+            </View>
+
+            <Text style={[styles.caption, {fontSize: 20}]}>{post.Caption}</Text>
+          </View>
+
+          {/* post image */}
+          <Image
+            source={{ uri: post.photoURL }}
+            style={[styles.postImage, {height: 370, width: 370}]}
+          />
+
+          {/* tags */}
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <Text
+              style={[{
+                fontSize: 18,
+                fontFamily: 'PoppinsBold',
+                textAlign: 'left',
+                marginLeft: 10,
+                padding: 4,
+                color: COLORS.gray,
+              }]}
+            >
+              {tags.map((tag) => `#${tag} `)}
+            </Text>
+            </View>
+        </View>
+      </View>
+    );
 }

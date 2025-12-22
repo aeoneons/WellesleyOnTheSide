@@ -263,7 +263,7 @@ export default function HomeScreen({route}) {
                     name="map-marker"
                     size={30}
                     color={COLORS.red}
-                    style={{marginLeft: 110, marginBottom: 22}}
+                    style={{marginLeft: 90, marginBottom: 22}}
                   />
                 </TouchableOpacity>
               )}
@@ -289,7 +289,7 @@ export default function HomeScreen({route}) {
             cachePolicy="memory-disk"
             style={styles.postImage}
           />
-          {/* tags: prevent them from taking up too much space in the home screen */}
+          {/* tags */}
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Text
               style={[
@@ -311,15 +311,17 @@ export default function HomeScreen({route}) {
                 alignItems: 'center',
                 backgroundColor: COLORS.darkGreen,
                 borderRadius: 999,
-                paddingHorizontal: 8,
-                paddingVertical: 4,
+                paddingHorizontal: 10,
+                paddingVertical: 6,
+                marginRight: 10,
+                marginBottom: 10,
                 gap: 10,
               }}
             >
               <TouchableOpacity onPress={() => handleUpPress()}>
                 <MaterialCommunityIcons
                   name="arrow-up-bold"
-                  size={20}
+                  size={22}
                   color={voteState === 'up' ? COLORS.yellow : 'white'}
                 />
               </TouchableOpacity>
@@ -328,7 +330,7 @@ export default function HomeScreen({route}) {
                 style={{
                   fontFamily: 'PoppinsBold',
                   color: 'white',
-                  fontSize: 15,
+                  fontSize: 18,
                 }}
               >
                 {votes}
@@ -337,7 +339,7 @@ export default function HomeScreen({route}) {
               <TouchableOpacity onPress={() => handleDownPress()}>            
                 <MaterialCommunityIcons
                   name="arrow-down-bold"
-                  size={20}
+                  size={22}
                   color={voteState === 'down' ? COLORS.red : 'white'}
                 />
               </TouchableOpacity>

@@ -1,14 +1,13 @@
 import { StyleSheet } from 'react-native';
 import Constants from 'expo-constants';
-import MapView, { Marker } from 'react-native-maps';
 
 export const COLORS = {
-    darkGreen: '#1d672b',
+    darkGreen: '#0d4f19',
     lightGreen: '#77a363',
     yellow: '#fad864',
-    lightLightGreen: '#9db58d',
+    lightLightGreen: '#719368',
     red: '#c10202ff',
-    gray: '#ddddddff',
+    gray: '#656464ff',
     highlightGreen: '#6fa54e'
   };
 
@@ -176,6 +175,7 @@ export default StyleSheet.create({
     marginBottom: 15,
     fontFamily: "CanvaSans",
     color: COLORS.gray,
+    fontSize: 14
   },
   messageAuthor: {
     paddingLeft: 5,
@@ -257,7 +257,7 @@ export default StyleSheet.create({
     marginLeft: 2,
     fontWeight: 'bold',
     color: 'white',
-    fontSize: 15,
+    fontSize: 16,
     padding: 2,
     fontFamily: "CanvaSans"
   },
@@ -651,4 +651,28 @@ SignUplogo: {
   borderRadius: 20,
   objectFit: 'contain',
 },
+podiumText: {
+  color: 'white',
+  fontFamily: 'PoppinsBold',
+  fontSize: 16,
+  textAlign: 'center',
+},podiumAvatar: {
+  width: 60,
+  height: 60,
+  borderRadius: 30,
+  borderWidth: 3,
+  borderColor: COLORS.yellow,
+  backgroundColor: 'white',
+},podiumName: {
+  color: 'white',
+  fontFamily: 'PoppinsBold',
+  fontSize: 18,
+  textAlign: 'center',
+},podiumLikes: {
+  color: COLORS.yellow,
+  fontFamily: 'PoppinsBold',
+  fontSize: 14,
+  marginTop: 2,
+},
+
 });

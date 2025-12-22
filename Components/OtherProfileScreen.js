@@ -2,7 +2,7 @@ import { Text, View } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useContext, useState, useEffect } from 'react';
 import StateContext from './StateContext';
-import { getDocFromBase } from '../firebaseInit-nonPersistentAuth';
+import { getDocFromBase, auth } from '../firebaseInit-nonPersistentAuth';
 import { TouchableOpacity } from 'react-native';
 import { getFirestore, collection, query, where, orderBy, onSnapshot, getDoc, doc } from "firebase/firestore";
 import { ScrollView } from 'react-native';
@@ -21,7 +21,11 @@ export default function OtherProfileScreen() {
 
   const [userPosts, setUserPosts] = useState([]);
   const [likeRank, setLikeRank] = useState(null);
+  const [animalRank, setAnimalRank] = useState(null);
 
+  if (!profile) {
+    return null;
+  }
 
   async function getPosts(postIds) {
     const posts = postIds.map(async id => {
@@ -34,7 +38,7 @@ export default function OtherProfileScreen() {
   }
 
   useEffect(() => {
-    const q = doc(db, 'Profiles', profile.ProfilePicture);
+    const q = doc(db, 'Profiles', profile.Email);
 
     const unsub = onSnapshot(q, async snap => {
       const postIds = snap.data().Posts || [];
@@ -49,22 +53,36 @@ export default function OtherProfileScreen() {
   // compute leaderboard rank for user
   useEffect(() => {
     if (!profile?.UserName) return;
-
     const q = query(
       collection(db, 'Profiles'),
       orderBy('TotalUp', 'desc')
     );
 
-    const unsub = onSnapshot(q, snapshot => {
+    const q2 = query(
+      collection(db, 'Profiles'),
+      orderBy('TotalAnimals', 'desc')
+    );
+
+    const unsubLikes = onSnapshot(q, snapshot => {
       const users = snapshot.docs.map(doc => doc.data());
       const index = users.findIndex(
         u => u.UserName === profile.UserName
       );
-
       if (index !== -1) setLikeRank(index + 1);
     });
 
-    return unsub;
+    const unsubAnimals = onSnapshot(q2, snapshot => {
+      const users = snapshot.docs.map(d => d.data());
+      const index = users.findIndex(
+        u => u.UserName === profile.UserName
+      );
+      if (index !== -1) setAnimalRank(index + 1);
+    });
+
+    return () => {
+      unsubLikes();
+      unsubAnimals();
+    };
   }, [profile]);
 
   return (
@@ -76,7 +94,7 @@ export default function OtherProfileScreen() {
         onPress={() => navigation.goBack()}
         style={{ position: 'absolute', top: 50, left: 20, zIndex: 10 }}
       >
-        <Ionicons name="chevron-back" size={32} color="white" />
+        <Ionicons name="arrow-back" size={28} color="white" />
       </TouchableOpacity>
 
       <View
@@ -110,16 +128,28 @@ export default function OtherProfileScreen() {
             alignItems: 'center',
           }}
         >
-          <Image
-            source={{ uri: profile.PhotoURL }}
-            style={{
-              width: 80,
-              height: 80,
-              borderRadius: 16,
-              backgroundColor: 'white',
-              marginRight: 14,
-            }}
-          />
+          {profile.PhotoURL ? (
+            <Image
+              source={{ uri: profile.PhotoURL }}
+              style={{
+                width: 80,
+                height: 80,
+                borderRadius: 16,
+                backgroundColor: 'white',
+                marginRight: 14,
+              }}
+            />
+          ) : (
+            <View
+              style={{
+                width: 80,
+                height: 80,
+                borderRadius: 16,
+                backgroundColor: COLORS.gray,
+                marginRight: 14,
+              }}
+            />
+          )}
           {/* username */}
           <View>
             <Text
@@ -177,6 +207,39 @@ export default function OtherProfileScreen() {
             Total Likes{'\n'}
             {likeRank ? `#${likeRank}` : '—'} ({profile.TotalUp} likes)
           </Text>
+          <Text
+            style={{
+              color: 'white',
+              fontSize: 18,
+              fontFamily: 'PoppinsBold',
+              textAlign: 'center',
+              marginTop: 8,
+            }}
+          >
+            Total Animals{'\n'}
+            {animalRank ? `#${animalRank}` : '—'} ({profile.TotalAnimals ?? 0} animals)
+          </Text>
+          <TouchableOpacity
+            style={{
+              backgroundColor: COLORS.darkGreen,
+              paddingVertical: 10,
+              paddingHorizontal: 20,
+              borderRadius: 20,
+              marginTop: 10,
+              width: '100%',
+              alignItems: 'center',
+            }}
+            onPress={() =>
+              navigation.navigate('Animals', {
+                username: profile.UserName,
+                email: profile.Email, 
+              })
+            }
+          >
+            <Text style={{ color: 'white', fontFamily: 'PoppinsBold' }}>
+              View animal collection
+            </Text>
+          </TouchableOpacity>
         </View>
       </View>
       <Text
@@ -194,21 +257,22 @@ export default function OtherProfileScreen() {
       </Text>
 
       <View style={styles.postsGrid}>
-        {userPosts.map(p => (
-          <TouchableOpacity
-            key={p.ID}
-            onPress={() =>
-              navigation.navigate('PostScreen', {
-                post: p,
-                profile: p.Author,
-              })
-            }
-          >
-            <Image
-              source={{ uri: p.photoURL }}
-              style={styles.profileImage}
-            />
-          </TouchableOpacity>
+        {userPosts
+          .filter(p => p && p.photoURL)
+          .map(p => (
+            <TouchableOpacity
+              key={p.ID}
+              onPress={() =>
+                navigation.navigate('PostScreen', {
+                  post: p,
+                })
+              }
+            >
+              <Image
+                source={{ uri: p.photoURL }}
+                style={styles.profileImage}
+              />
+            </TouchableOpacity>
         ))}
       </View>
     </ScrollView>

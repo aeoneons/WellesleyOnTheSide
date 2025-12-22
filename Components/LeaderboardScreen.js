@@ -8,7 +8,16 @@ import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 
-//Written by Marie
+/**
+ * The Leaderboard Screen shows you the ranking of all users. You can choose to view 
+ * the rankings based on total number of upvotes across each user's posts, or total number
+ * of animals (unique animal tags) that each user has posted. You can go to the 
+ * 
+ * Written by Marie
+ * 
+ * @returns The LeaderboardScreen component
+ */
+
 export default function LeaderboardScreen() {
   const [leaderboard, setLeaderboard] = useState([]);
   const navigation = useNavigation();
@@ -51,11 +60,7 @@ export default function LeaderboardScreen() {
         <TouchableOpacity onPress={() => navigation.goBack()}
           style={styles.goBackButton}
         >
-          <Ionicons
-            name="chevron-back"
-            size={28}
-            color="white"
-          />
+          <Ionicons name="arrow-back" size={28} color="white" />
         </TouchableOpacity>
         {/* title */}
         <Text
@@ -153,11 +158,11 @@ export default function LeaderboardScreen() {
                 numberOfLines={1}
                 adjustsFontSizeToFit
                 minimumFontScale={0.6}
-                style={podiumName}
+                style={styles.podiumName}
               >
                 @{leaderboard[1].UserName}
               </Text>
-              <Text style={podiumLikes}>{leaderboard[1].TotalUp} likes</Text>
+              <Text style={styles.podiumLikes}>{leaderboard[1].TotalUp} likes</Text>
             </View>
 
             {/* 1st place */}
@@ -166,11 +171,11 @@ export default function LeaderboardScreen() {
                 numberOfLines={1}
                 adjustsFontSizeToFit
                 minimumFontScale={0.6}
-                style={[podiumName, {fontSize: 22, marginTop: -5 }]}
+                style={[styles.podiumName, {fontSize: 22, marginTop: -5 }]}
               >
                 @{leaderboard[0].UserName}
               </Text>
-              <Text style={podiumLikes}>{leaderboard[0].TotalUp} likes</Text>
+              <Text style={styles.podiumLikes}>{leaderboard[0].TotalUp} likes</Text>
             </View>
 
             {/* 3rd place */}
@@ -179,11 +184,11 @@ export default function LeaderboardScreen() {
                 numberOfLines={1}
                 adjustsFontSizeToFit
                 minimumFontScale={0.6}
-                style={podiumName}
+                style={styles.podiumName}
               >
                 @{leaderboard[2].UserName}
               </Text>
-              <Text style={podiumLikes}>{leaderboard[2].TotalUp} likes</Text>
+              <Text style={styles.podiumLikes}>{leaderboard[2].TotalUp} likes</Text>
             </View>
           </View>
           </View>
@@ -262,33 +267,3 @@ export default function LeaderboardScreen() {
     </ScrollView>
   );
 }
-
-const podiumText = {
-  color: 'white',
-  fontFamily: 'PoppinsBold',
-  fontSize: 16,
-  textAlign: 'center',
-};
-
-const podiumAvatar = {
-  width: 60,
-  height: 60,
-  borderRadius: 30,
-  borderWidth: 3,
-  borderColor: COLORS.yellow,
-  backgroundColor: 'white',
-};
-
-const podiumName = {
-  color: 'white',
-  fontFamily: 'PoppinsBold',
-  fontSize: 18,
-  textAlign: 'center',
-};
-
-const podiumLikes = {
-  color: COLORS.yellow,
-  fontFamily: 'PoppinsBold',
-  fontSize: 14,
-  marginTop: 2,
-};

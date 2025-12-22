@@ -4,13 +4,15 @@ import { useContext, useState, useEffect } from 'react';
 import StateContext from './StateContext';
 import { getDocFromBase } from '../firebaseInit-nonPersistentAuth';
 import { TouchableOpacity } from 'react-native';
-import { getFirestore, collection, query, where, orderBy, onSnapshot, getDoc, doc } from "firebase/firestore";
+import { getFirestore, collection, query, where, orderBy, onSnapshot, getDoc, doc, updateDoc } from "firebase/firestore";
 import { ScrollView } from 'react-native';
 import styles, { COLORS } from '../styles.js';
 import { db } from '../firebaseConfig.js';
 import { signOut } from 'firebase/auth';
 import { auth } from '../firebaseInit-nonPersistentAuth';
 import { Image } from 'expo-image';
+import { animalTags } from './AnimalCollection';
+
 
 
 
@@ -29,6 +31,7 @@ export default function ProfileScreen() {
   const user = signedInProps.signedInUser
   const [userPosts, setUserPosts] = useState([]);
   const [likeRank, setLikeRank] = useState(null);
+  const [animalRank, setAnimalRank] = useState(null);
 
   async function getProfileData() {
     const profile = await getDocFromBase('Profiles', user.email)
@@ -73,24 +76,51 @@ export default function ProfileScreen() {
 //   return unsub;
 // }, []);
 
+  function computeAnimalSet(posts) {
+      const set = new Set();
+
+      posts.forEach(post => {
+        (post.tags || []).forEach(rawTag => {
+          const tag = rawTag.trim().toLowerCase();
+          if (animalTags.includes(tag)) {
+            set.add(tag);
+          }
+        });
+      });
+
+      return Array.from(set);
+    }
 
   useEffect(() => {
     if (!user) return; // wait until user is loaded
 
     console.log("Signed-in user UID:", user.uid);
-    const q = doc(db, 'Profiles', user.email);
+    const profileRef = doc(db, 'Profiles', user.email);
 
-    const unsub = onSnapshot(q, async (snap) => {
-      const postids = snap.data().Posts
+    const unsub = onSnapshot(profileRef, async (snap) => {
+      const postids = snap.data()?.Posts ?? [];
       const userposts = await getPosts(postids)
+      const animalSet = computeAnimalSet(userposts.map(p => p.data()));
+      const existingAnimals = snap.data().AnimalSet || [];
+      const changed =
+        existingAnimals.length !== animalSet.length ||
+        !existingAnimals.every(a => animalSet.includes(a));
+
+      if (changed) {
+        await updateDoc(profileRef, {
+          AnimalSet: animalSet,
+          TotalAnimals: animalSet.length,
+        });
+      }
+
       setUserPosts(userposts.map((thing) => thing.data()))
-      getProfileData()
+      setProfileData(snap.data());
   });
 
   return unsub;
   }, []);
   
-  // calculate like ranking
+  // calculate like+animal rankings
   useEffect(() => {
     if (!auth.currentUser?.displayName) return;
     const q = query(
@@ -98,19 +128,32 @@ export default function ProfileScreen() {
       orderBy('TotalUp', 'desc')
     );
 
-    const unsubscribe = onSnapshot(q, snapshot => {
+    const q2 = query(
+      collection(db, 'Profiles'),
+      orderBy('TotalAnimals', 'desc')
+    );
+
+    const unsubLikes = onSnapshot(q, snapshot => {
       const users = snapshot.docs.map(doc => doc.data());
       const index = users.findIndex(
         u => u.UserName === profileData.UserName
       );
-
-      if (index !== -1) {
-        setLikeRank(index + 1);
-      }
+      if (index !== -1) setLikeRank(index + 1);
     });
 
-    return unsubscribe;
-  }, []);
+    const unsubAnimals = onSnapshot(q2, snapshot => {
+      const users = snapshot.docs.map(d => d.data());
+      const index = users.findIndex(
+        u => u.UserName === profileData.UserName
+      );
+      if (index !== -1) setAnimalRank(index + 1);
+    });
+
+    return () => {
+      unsubLikes();
+      unsubAnimals();
+    };
+  }, [profileData]);
 
   async function logOut() {
     await signOut(auth);
@@ -217,14 +260,14 @@ return (
        <View style={{ alignItems: 'center' }}>
           <Text style={{ color: 'white', fontSize: 18, fontFamily: 'PoppinsBold', textAlign: 'center'}}>
             Total Likes:
-            {'\n'}{`#${likeRank}`} ({profileData.TotalUp} likes)
+            {'\n'}{likeRank ? `#${likeRank}` : '—'} ({profileData.TotalUp} likes)
           </Text>
         </View>
 
         <View style={{ alignItems: 'center' }}>
           <Text style={{ color: 'white', fontSize: 18, fontFamily: 'PoppinsBold', textAlign: 'center'}}>
             Total Animals
-            {'\n'}#0 (0 animals)
+            {'\n'}{animalRank ? `#${animalRank}` : '—'} ({profileData.TotalAnimals} animals)
           </Text>
         </View>
       </View>
@@ -256,6 +299,12 @@ return (
             width: '100%',
             alignItems: 'center',
           }}
+          disabled={!profileData?.UserName}
+          onPress={() =>
+            navigation.navigate('Animals', {
+              username: profileData.UserName,
+            })
+          }
         >
           <Text style={{ color: 'white', fontFamily: 'PoppinsBold' }}>
             View animal collection

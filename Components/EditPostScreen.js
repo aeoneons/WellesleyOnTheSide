@@ -12,13 +12,24 @@ import { MultipleSelectList } from 'react-native-dropdown-select-list';
 import { ScrollView, KeyboardAvoidingView } from 'react-native';
 import { Image } from 'expo-image';
 import styles, { COLORS } from '../styles.js';
+  
+/**
+ * The screen the user is taken to after taking a photo/uploading a photo from the
+ * GenTakePhotoScreen. Allows the user to add a caption, add tags, share their current
+ * location so that their post appears with a marker icon (which takes users to the spot
+ * on the map where the photo was posted), and finally post/cancel the post.
+ * 
+ * Written by Marie, Imara, Jessalyn:
+ *   - Marie wrote a large amount of the base code
+ *   - Jessalyn added a few things to make the post sent to to the firebase be more in 
+ *     line with how it is described inside the firebase
+ *   - Imara worked on everything filtering related and the styling
+ *   - Marie modified a lot of the styling, especially the tag selection - changing it 
+ *     from being a dropdown menu to selecting buttons from a list
+ * 
+ * @returns The EditPostScreenComponent
+ */
 
-// Written by Marie, Imara, Jessalyn
-// Marie wrote a large amount of the base code, Jessalyn added a few things to make 
-// the post sent to to the firebase be more in line with how it is described inside 
-// the firebase, Imara worked on everything filtering related and the styling
-// Marie modified a lot of the styling, especially the tag selection - changing it 
-// from being a dropdown menu to selecting buttons from a list
 export default function EditPostScreen() {
   const [profileData, setProfileData] = useState({});
   const navigation = useNavigation();
@@ -44,10 +55,14 @@ export default function EditPostScreen() {
   const tagOptions = [
     'dog ','cat ','squirrel ','turkey ','rabbit ','hawk ',
     'duck ','beaver ','groundhog ','goose ','eastside ',
-    'westside ','academicquad ','sevgreen ',
-    'sci ','lulu ',
+    'westside ','academicquad ','sevgreen ', 'sheep ',
+    'sci ','lulu ', 'offcampus ', 'frog ', 'cow ',
     'quint ','towercourt ','stoned ','chipmunk ',
-    'lakewaban ','raccoon ','insect ','fox ', 'other '
+    'lakewaban ','raccoon ','insect ','fox ','deer ',
+    'skunk ','opossum ','snake ','mouse ','beetle ',
+    'rat ','bat ','crow ','bluejay ','swan ','turtle ',
+    'fish ','owl ','woodpecker ','butterfly ','dragonfly ',
+    'bee ','firefly ','ladybug ','cicada ','coyote ','other ',
   ]
 
   const toggleTag = (tag) => {
@@ -107,6 +122,12 @@ export default function EditPostScreen() {
   }, [user]);
 
   const handlePost = async () => {
+    if (!profileDataReady || posting) {
+      alert("An error occurred. Please try again");
+      return;
+    }
+    setPosting(true);
+
     const response = await fetch(selectedPhoto);
     const blob = await response.blob();
 
@@ -117,12 +138,6 @@ export default function EditPostScreen() {
 
     const postDocRef = doc(db, 'Posts', postnum);
     const userDocRef = doc(db, 'Profiles', user.email);
-
-    if (!profileDataReady || posting) {
-      alert("An error occurred. Please try again");
-      return;
-    }
-    setPosting(true);
 
     const beforePosts = profileData.Posts ?? [];
 
