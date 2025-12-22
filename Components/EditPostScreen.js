@@ -3,7 +3,7 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import { useState, useContext, useEffect } from "react";
 import StateContext from './StateContext';
 
-import { doc, setDoc } from "firebase/firestore";
+import { doc, setDoc, runTransaction } from "firebase/firestore";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { storage, db } from "../firebaseConfig";
 import { getDocFromBase, getAllDocs } from '../firebaseInit-nonPersistentAuth';
@@ -11,6 +11,7 @@ import * as Location from 'expo-location';
 import { MultipleSelectList } from 'react-native-dropdown-select-list';
 import { ScrollView, KeyboardAvoidingView } from 'react-native';
 import { Image } from 'expo-image';
+import styles, { COLORS } from '../styles.js';
 
 // Written by Marie, Imara, Jessalyn
 // Marie wrote a large amount of the base code, Jessalyn added a few things to make 
@@ -30,13 +31,15 @@ export default function EditPostScreen() {
 
   const [Caption, setCaption] = useState("");
   const [locationPublic, setLocationPublic] = useState(true);
-  const [postnum, setPostNum] = useState('0');
+  const [postnum, setPostNum] = useState('1');
   const [location, setLocation] = useState({});
   const [gottenLocation, setgottenLocation] = useState(false);
 
   const [selected, setSelected] = useState([]);
   const [tagsOpen, setTagsOpen] = useState(false);
 
+  const [posting, setPosting] = useState(false);
+  const [profileDataReady, setProfileDataReady] = useState(false);
 
   const tagOptions = [
     'dog ','cat ','squirrel ','turkey ','rabbit ','hawk ',
@@ -78,26 +81,32 @@ export default function EditPostScreen() {
 
   async function getProfileData() {
     const profile = await getDocFromBase('Profiles', user.email);
+    const counterRef = doc(db, "Counters", "PostNum");
+    const newPostNum = await runTransaction(db, async (transaction) => {
+      const numCounter = await transaction.get(counterRef);
+
+      if (!numCounter.exists()) {
+        transaction.set(counterRef, { current: 1 });
+        return 1;
+      }
+
+      const currentNum = numCounter.data().current;
+      transaction.update(counterRef, { current: currentNum + 1 });
+      return currentNum;
+    });
+
     setProfileData(profile);
-
-    const allPosts = await getAllDocs('Posts');
-    const postnums = allPosts
-      .map((doc) => parseInt(doc.data.ID))
-      .sort((a, b) => a - b);
-
-    if (postnums.length === 0) {
-      setPostNum('0');
-      return;
-    }
-    setPostNum(String(postnums.at(-1) + 1));
+    setPostNum(String(newPostNum));
+    setProfileDataReady(true);
   }
 
-  const handlePost = async () => {
-    if (!gottenLocation && locationPublic) {
-      alert("Please wait while we get your location");
-      return;
+  useEffect(() => {
+    if (user?.email) {
+      getProfileData();
     }
+  }, [user]);
 
+  const handlePost = async () => {
     const response = await fetch(selectedPhoto);
     const blob = await response.blob();
 
@@ -109,7 +118,13 @@ export default function EditPostScreen() {
     const postDocRef = doc(db, 'Posts', postnum);
     const userDocRef = doc(db, 'Profiles', user.email);
 
-    const beforePosts = profileData.Posts;
+    if (!profileDataReady || posting) {
+      alert("An error occurred. Please try again");
+      return;
+    }
+    setPosting(true);
+
+    const beforePosts = profileData.Posts ?? [];
 
     const postData = {
       Author: profileData.UserName ?? "",
@@ -120,7 +135,7 @@ export default function EditPostScreen() {
       createdAt: Date.now(),
       Vote: 0,
       ID: postnum,
-      coords: location,
+      coords: locationPublic && gottenLocation ? location : null,
       WhoVoted: { Up: [], Down: [] },
     };
 
@@ -140,7 +155,7 @@ export default function EditPostScreen() {
       contentContainerStyle={{
         padding: 20,
         paddingBottom: 40,
-        backgroundColor: '#0d4f19',
+        backgroundColor: COLORS.darkGreen,
         flexGrow: 1, 
       }}>
       <Text
@@ -166,7 +181,7 @@ export default function EditPostScreen() {
           style={{
             marginTop:20,
             marginBottom:15,
-            backgroundColor:'#fff',
+            backgroundColor:'white',
             padding:15,
             borderRadius:12,
             fontSize: 16,
@@ -194,9 +209,9 @@ export default function EditPostScreen() {
                   borderRadius: 20,
                   marginRight: 8,
                   marginBottom: 8,
-                  backgroundColor: isSelected ? '#fad864' : '#588158',
+                  backgroundColor: isSelected ? COLORS.yellow : COLORS.lightLightGreen,
                   borderWidth: 1,
-                  borderColor: isSelected ? '#fad864' : '#588158',
+                  borderColor: isSelected ?  COLORS.yellow : COLORS.lightLightGreen,
                 }}
               >
                 <Text style={{ fontSize: 14, fontFamily: 'PoppinsBold', color: isSelected ? 'black' : 'white' }}>
@@ -226,7 +241,7 @@ export default function EditPostScreen() {
             flex:1,
             marginLeft: 15,
             marginRight: 10,
-            backgroundColor:'#d12a2aff',
+            backgroundColor: COLORS.red,
             padding:20,
             borderRadius:22,
             alignItems:'center',
@@ -237,17 +252,20 @@ export default function EditPostScreen() {
 
         <TouchableOpacity
           onPress={handlePost}
+          disabled={posting}
           style={{
             flex:1,
             marginLeft: 15,
             marginRight: 10,
-            backgroundColor:'#fad864',
+            backgroundColor: posting ? "#a6986bff" : COLORS.yellow,
             padding:20,
             borderRadius:22,
             alignItems:'center',
           }}
         >
-          <Text style={{ color:'black', fontFamily:'PoppinsBold', fontSize: '20'}}>Post</Text>
+          <Text style={{ color:'black', fontFamily:'PoppinsBold', fontSize: '20'}}>
+            {posting ? "Posting... " : "Post" }
+          </Text>
         </TouchableOpacity>
       </View>
     </ScrollView>

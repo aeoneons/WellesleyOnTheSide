@@ -100,9 +100,8 @@ export default function ProfileScreen() {
 
     const unsubscribe = onSnapshot(q, snapshot => {
       const users = snapshot.docs.map(doc => doc.data());
-
       const index = users.findIndex(
-        u => u.UserName === auth.currentUser.displayName
+        u => u.UserName === profileData.UserName
       );
 
       if (index !== -1) {
@@ -218,7 +217,7 @@ return (
        <View style={{ alignItems: 'center' }}>
           <Text style={{ color: 'white', fontSize: 18, fontFamily: 'PoppinsBold', textAlign: 'center'}}>
             Total Likes:
-            {'\n'}{likeRank ? `#${likeRank}` : '—'} ({profileData.TotalUp} likes)
+            {'\n'}{`#${likeRank}`} ({profileData.TotalUp} likes)
           </Text>
         </View>
 

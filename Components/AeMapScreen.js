@@ -3,7 +3,7 @@ import { Button, SegmentedButtons } from 'react-native-paper'
 import { useNavigation } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import MapView, { Marker } from 'react-native-maps';
-import { useContext, useState, useEffect } from 'react';
+import { useContext, useState, useEffect, useRef } from 'react';
 import { query } from 'firebase/firestore';
 import { collection } from 'firebase/firestore';
 import { db } from '../firebaseConfig'; 
@@ -16,8 +16,8 @@ import { Image } from 'expo-image';
 
 //written by Jessalyn, Imara and Marie
 //Imara worked on the styling
-//Marie made the useffect that connected the posts state to the data base
-//added focusLocation, and fixed an issue with marker previews not showing up
+//Marie made the useffect that connected the posts state to the data base added focusLocation, 
+// and fixed an issue with marker previews not showing up
 //Jessalyn did the rest
 
 export default function AeMap() {
@@ -27,17 +27,21 @@ export default function AeMap() {
   const user = signedInProps.signedInUser
   const route = useRoute();
   const focusLocation = route.params?.focusLocation;
+  const focusPostId = route.params?.focusPostId;
   const [selectedPostId, setSelectedPostId] = useState(null);
-
   const [posts, setPosts] = useState([]);
-
+  const markerRefs = useRef({});
   
   function sendToPost(post, profileID) {
     navigation.navigate('PostScreen', {post: post, profile: profileID})
   }
-  const markerMaker = posts.map((post) => {
-    return (
+
+  const markerMaker = posts.filter(post => post.coords && post.coords.latitude && post.coords.longitude)
+  .map(post => (
     <Marker
+      ref={(ref) => {
+        if (ref) markerRefs.current[post.id] = ref;
+      }}
       key={post.id}
       coordinate={{
         latitude: Number(post.coords.latitude),
@@ -47,28 +51,21 @@ export default function AeMap() {
       description={post.Caption}
       onPress={() => {
         if (selectedPostId === post.id) {
-          // only send to post on the second tap
           sendToPost(post, post.Author);
         } else {
-          // show the preview on the first tap
           setSelectedPostId(post.id);
         }
       }}
-      // send to post if clicking on the preview
-      onCalloutPress={() => sendToPost(post, post.Author)} 
+      onCalloutPress={() => sendToPost(post, post.Author)}
     >
-    <View style={styles.marker}>
-      <Image
-      style={styles.markerImage}
-      source = {{ uri: post.photoURL }}
-      />
-    </View>
+      <View style={styles.marker}>
+        <Image
+          style={styles.markerImage}
+          source={{ uri: post.photoURL }}
+        />
+      </View>
     </Marker>
-        )
-      }
-    )
-
-
+  ));
   
   useEffect(() => {
     const q = query(
@@ -87,17 +84,31 @@ export default function AeMap() {
     
     return unsubscribe;
   }, []);
-  
+
+  useEffect(() => {
+    if (!focusPostId) return;
+
+    const marker = markerRefs.current[focusPostId];
+    if (marker) {
+      marker.showCallout();
+      setSelectedPostId(focusPostId);
+    }
+  }, [posts, focusPostId]);
 
   return (
   <View style={{ flex: 1 }}>
     <MapView
+      key={
+        focusLocation
+          ? `${focusLocation.latitude}-${focusLocation.longitude}`
+          : 'default-map'
+      }
       style={{ flex: 1 }}
       initialRegion={{
         latitude: focusLocation?.latitude ?? 42.29382386669834,
         longitude: focusLocation?.longitude ?? -71.30632218669392,
-        latitudeDelta: 0.01,
-        longitudeDelta: 0.01,
+        latitudeDelta: focusLocation ? 0.003 : 0.01,
+        longitudeDelta: focusLocation ? 0.003 : 0.01,
       }}
     >
       {markerMaker}

@@ -24,7 +24,6 @@ import { Image } from 'expo-image';
 //Imara worked on the filtering and styling
 //Marie worked on connecting the posts to the database and the delete function,
 //modified the styling, added the timeAgo function, and map marker for each post
-//modified the styling, added the timeAgo function, and map marker for each post
 //Jessalyn wrote everything else
 export default function HomeScreen({route}) {
   //const name = route.params;
@@ -55,16 +54,18 @@ export default function HomeScreen({route}) {
   // delete post + image
   const handleDelete = async (post) => {
     try {
+      // delete from screen immediately
+      setPosts(prev => prev.filter(p => p.ID !== post.ID));
+
       // delete firestore doc
-      await deleteDoc(doc(db, "Posts", post.id));
+      await deleteDoc(doc(db, "Posts", post.ID));
 
       // delete imgage from profile posts
-      const userDocRef = doc(db, 'Profiles', user.email)
+      const userDocRef = doc(db, 'Profiles', user.email);
 
-      const beforePosts = profileData.Posts
+      const beforePosts = profileData.Posts ?? [];
 
       await setDoc(userDocRef, { Posts: beforePosts.filter((oldpost) => oldpost !== post.ID) }, { merge: true })
-
 
       // delete image from storage
       if (post.photoPath) {
@@ -162,25 +163,32 @@ export default function HomeScreen({route}) {
     const id = datam.ID
     const profile = Profiles[id]
     const time = timeAgo(datam.createdAt);
-    const imageSource = { uri: datam.photoURL };
     const tags = datam.tags || [];
     const [votes, setVotes] = useState(datam.Vote)
-    const hasLocation = !!datam.coords;
+    const hasLocation = 
+      datam.coords && typeof datam.coords.latitude === 'number' 
+      && typeof datam.coords.longitude === 'number';    
     
     function checkVoteState(email) {
-      if (datam.WhoVoted.Down.includes(email)) {return 'down'}
-      if (datam.WhoVoted.Up.includes(email)) {return 'up'}
+      const upVotes = datam?.WhoVoted?.Up ?? [];
+      const downVotes = datam?.WhoVoted?.Down ?? [];
+
+      if (downVotes.includes(email)) {return 'down'}
+      if (upVotes.includes(email)) {return 'up'}
       return null
     }
     
     const [voteState, setNewVoteState] = useState(checkVoteState(user.email))
 
     function goToMap() {
-      if (!datam.coords) return;
+      if (!hasLocation) return;
 
-      navigation.navigate('AeMap', {
-        focusLocation: datam.coords,
-      });
+      const focusLocation = {
+        latitude: Number(datam.coords.latitude),
+        longitude: Number(datam.coords.longitude),
+      };
+
+      navigation.navigate('AeMap', {focusLocation: focusLocation, focusPostId: datam.id,});
     }
     
     async function handleUpPress() {

@@ -19,7 +19,7 @@ export async function handleUp(id, profID, user) {
         const upVotedUsers = postDoc.data().WhoVoted.Up
         const downVotedUsers = postDoc.data().WhoVoted.Down
         
-        if (downVotedUsers.includes(user.email)) {alert('You already downvoted this post'); return 0;}
+        if (downVotedUsers.includes(user.email)) {alert('You already downvoted this post. Please remove your vote first.'); return 0;}
         if (upVotedUsers.includes(user.email)) {
 
           const newUpVotedUsers = upVotedUsers.filter((email) => email !== user.email )
@@ -57,7 +57,7 @@ export async function handleDown(id, profID, user) {
         const downVotedUsers = postDoc.data().WhoVoted.Down
         
         if (upVotedUsers.includes(user.email)) {
-          alert('You already upvoted this post'); 
+          alert('You already upvoted this post. Please remove your vote first.'); 
           return 0;
         
         }
