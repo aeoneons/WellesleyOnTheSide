@@ -1,11 +1,10 @@
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View, FlatList, TouchableHighlight, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text, View, FlatList, TouchableHighlight, TouchableOpacity, RefreshControl } from 'react-native';
 import { SegmentedButtons, RadioButton, Provider as PaperProvider } from 'react-native-paper'
 import { useNavigation } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useState, useContext } from 'react';
 import StateContext from './StateContext';
-//import posts from '../TestingData/posts';
 import styles, { COLORS } from '../styles.js';
 import { getFirestore, collection, onSnapshot, query, orderBy, Transaction } from "firebase/firestore";
 import { useEffect } from "react";
@@ -34,7 +33,7 @@ export default function HomeScreen({route}) {
   const signedInProps = screenProps
   const user = signedInProps.signedInUser
 
-
+  const [gettingPosts, setGettingPosts] = useState(false);
   const [posts, setPosts] = useState([]);
   const [Profiles, setProfiles] = useState({})
   const [popSortedPosts, setPopSortedPosts] = useState([]);
@@ -137,14 +136,7 @@ export default function HomeScreen({route}) {
     return `${years}y ago`;
   }
 
-  async function grabProf(author) {
-    console.log(author)
-    const prof = await getProfileURL(author)
-    return(prof)
-  }
-
-  useEffect(() => {
-     async function grab() {
+  async function grab() {
       const docs = await getAllDocs('Posts')
       const profDocs = await getAllDocs('Profiles')
       const docData = docs.map((thing) => thing.data).sort((a,b) => a.createdAt - b.createdAt)
@@ -153,11 +145,17 @@ export default function HomeScreen({route}) {
       const constprofPosts = profData.map((data) => (data.Posts).map((postID) => [postID, data]))
       setProfiles(Object.fromEntries(constprofPosts.flat()))
       setPosts(docData)
-      
-     
-     }
+    }
+
+  useEffect(() => {
      grab()
   }, []);
+
+  function handleRefresh() {
+    setGettingPosts(true);
+    grab()
+    setGettingPosts(false);
+  }
 
   const Posts = ({ datam, Profiles }) => {
     const id = datam.ID
@@ -453,6 +451,12 @@ export default function HomeScreen({route}) {
           data={sortedPosts()}
           keyExtractor={post => post.createdAt}
           showsVerticalScrollIndicator={false}
+          refreshControl={
+            <RefreshControl
+              refreshing={gettingPosts}
+              onRefresh={handleRefresh}
+            />
+            }
           renderItem={({ item }) => (
             <Posts
               datam={item}

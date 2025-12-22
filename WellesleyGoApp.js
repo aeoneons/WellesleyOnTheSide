@@ -174,7 +174,6 @@ export default function App() {
   const signedInProps = { signedInUser, signInUser, signOutUser, filterTags};
 
   const [filteredTags, setFilteredTags] = []
-  //const signInUser = username => (setSignedInUser(username))
   const filterTags = tags => (setFilteredTags(tags))
   
   const [fontsLoaded] = useFonts({
