@@ -1,3 +1,5 @@
+// Imports
+
 import { Text, View, FlatList, TouchableOpacity, RefreshControl } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useState, useContext } from 'react';
@@ -12,11 +14,15 @@ import { handleDown, handleUp } from './HandleVoting.js';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 
-//Written by Jessalyn, Imara, Marie
-//Imara worked on the filtering and styling
-//Marie worked on connecting the posts to the database and the delete function,
-//modified the styling, added the timeAgo function, and map marker for each post
-//Jessalyn wrote everything else
+/*
+  Written by Jessalyn, Imara, Marie
+  - Imara: filtering & styling
+  - Marie: Firebase posts, delete function, timeAgo, map markers
+  - Jessalyn: overall structure, remaining logic and everything else
+*/
+
+
+// Home Screen Component
 export default function HomeScreen() {
   //const name = route.params;
   const navigation = useNavigation()
@@ -31,14 +37,14 @@ export default function HomeScreen() {
   const [Profiles, setProfiles] = useState({})
 
 
-  //const [data, setData] = useState(() => sortArray(posts, "popularity", true));
-  //  const [sortKey, setSortKey] = useState("Vote");
+  
 
   const [sortMode, setSortMode] = useState("Newest"); //other option is sorting by "Most Popular"
 
   const [userVotes, setUserVotes] = useState({});
 
-  // delete post + image
+
+  // Delete a Post (Firestore + Storage)
   const handleDelete = async (post) => {
     try {
       // delete from screen immediately
@@ -65,7 +71,7 @@ export default function HomeScreen() {
   };
 
   
-
+  // Listens for profile updates
   useEffect(() => {
     if (!user) return; // wait until user is loaded
 
@@ -82,6 +88,7 @@ export default function HomeScreen() {
     return unsub;
   }, []);
 
+  // Fetches current user profile
   async function getProfileData() {
     const profile = await getDocFromBase('Profiles', user.email)
     setProfileData(profile)
@@ -97,6 +104,7 @@ export default function HomeScreen() {
     }
   }
 
+  //Converts the timestamps to "time ago"
   function timeAgo(timestamp) {
     const now = new Date();
     const then = new Date(timestamp);
@@ -123,13 +131,15 @@ export default function HomeScreen() {
     const years = Math.floor(days / 365);
     return `${years}y ago`;
   }
-
+  //Gets posts & profiles
   async function grab() {
       const docs = await getAllDocs('Posts')
       const profDocs = await getAllDocs('Profiles')
+      // Sort posts by creation time
       const docData = docs.map((thing) => thing.data).sort((a,b) => a.createdAt - b.createdAt)
       const profData = profDocs.map((thing) => thing.data)
 
+      // Creates a lookup table
       const constprofPosts = profData.map((data) => (data.Posts).map((postID) => [postID, data]))
       setProfiles(Object.fromEntries(constprofPosts.flat()))
       setPosts(docData)
@@ -139,22 +149,27 @@ export default function HomeScreen() {
      grab()
   }, []);
 
+  // Refresh handler
   function handleRefresh() {
     setGettingPosts(true);
     grab()
     setGettingPosts(false);
   }
 
+  // Individual post component
   const Posts = ({ datam, Profiles }) => {
     const id = datam.ID
     const profile = Profiles[id]
     const time = timeAgo(datam.createdAt);
     const tags = datam.tags || [];
     const [votes, setVotes] = useState(datam.Vote)
+
+    // Checks if post has loctaions coordinates
     const hasLocation = 
       datam.coords && typeof datam.coords.latitude === 'number' 
       && typeof datam.coords.longitude === 'number';    
     
+    // Checks the users current vote states
     function checkVoteState(email) {
       const upVotes = datam?.WhoVoted?.Up ?? [];
       const downVotes = datam?.WhoVoted?.Down ?? [];
@@ -166,6 +181,7 @@ export default function HomeScreen() {
     
     const [voteState, setNewVoteState] = useState(checkVoteState(user.email))
 
+    // Navigation Helper Function 
     function goToMap() {
       if (!hasLocation) return;
 
@@ -173,7 +189,6 @@ export default function HomeScreen() {
         latitude: Number(datam.coords.latitude),
         longitude: Number(datam.coords.longitude),
       };
-
       navigation.navigate('AeMap', {focusLocation: focusLocation, focusPostId: datam.id,});
     }
     
