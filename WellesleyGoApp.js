@@ -140,6 +140,7 @@ const Navigation = createStaticNavigation(RootStack);
 export default function App() {
 
   //const filterProps =  { selectedFilters, userSelectedTags };
+  const [filteredTags, setFilteredTags] = []
 
   const [signedInUser, setSignedInUser] = useState(null);
   const signInUser = user => (setSignedInUser(user))
@@ -148,7 +149,6 @@ export default function App() {
 
   const signedInProps = { signedInUser, signInUser, signOutUser, filterTags};
 
-  const [filteredTags, setFilteredTags] = []
   //const signInUser = username => (setSignedInUser(username))
   const filterTags = tags => (setFilteredTags(tags))
   
