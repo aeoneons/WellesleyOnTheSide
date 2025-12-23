@@ -1,21 +1,36 @@
-import { View, TextInput, Text, Image, TouchableOpacity, Switch } from 'react-native';
+import { View, TextInput, Text, TouchableOpacity, Switch } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useState, useContext, useEffect } from "react";
 import StateContext from './StateContext';
 
-import { doc, setDoc } from "firebase/firestore";
+import { doc, setDoc, runTransaction } from "firebase/firestore";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { storage, db } from "../firebaseConfig";
-
 import { getDocFromBase, getAllDocs } from '../firebaseInit-nonPersistentAuth';
 import * as Location from 'expo-location';
 import { MultipleSelectList } from 'react-native-dropdown-select-list';
-import { ScrollView } from 'react-native';
+import { ScrollView, KeyboardAvoidingView } from 'react-native';
+import { Image } from 'expo-image';
+import styles, { COLORS } from '../styles.js';
+import { Alert } from 'react-native';
+  
+/**
+ * The screen the user is taken to after taking a photo/uploading a photo from the
+ * GenTakePhotoScreen. Allows the user to add a caption, add tags, share their current
+ * location so that their post appears with a marker icon (which takes users to the spot
+ * on the map where the photo was posted), and finally post/cancel the post.
+ * 
+ * Written by Marie, Imara, Jessalyn:
+ *   - Marie wrote a large amount of the base code
+ *   - Jessalyn added a few things to make the post sent to to the firebase be more in 
+ *     line with how it is described inside the firebase
+ *   - Imara worked on everything filtering related and the styling
+ *   - Marie modified a lot of the styling, especially the tag selection - changing it 
+ *     from being a dropdown menu to selecting buttons from a list
+ * 
+ * @returns The EditPostScreenComponent
+ */
 
-//written by Marie, Imara, Jessalyn
-//Marie wrote a large amount of the base code, Jessalyn added a few things to make the post sent to to the firebase be more in line
-//with how it is described inside the firebase, Imara worked on everything filtering related and the styling
-//Marie modified a lot of the styling, especially the tag selection - changing it from being a dropdown menu to selecting buttons from a list
 export default function EditPostScreen() {
   const [profileData, setProfileData] = useState({});
   const navigation = useNavigation();
@@ -28,21 +43,27 @@ export default function EditPostScreen() {
 
   const [Caption, setCaption] = useState("");
   const [locationPublic, setLocationPublic] = useState(true);
-  const [postnum, setPostNum] = useState('0');
+  const [postnum, setPostNum] = useState('1');
   const [location, setLocation] = useState({});
   const [gottenLocation, setgottenLocation] = useState(false);
 
   const [selected, setSelected] = useState([]);
   const [tagsOpen, setTagsOpen] = useState(false);
 
+  const [posting, setPosting] = useState(false);
+  const [profileDataReady, setProfileDataReady] = useState(false);
 
   const tagOptions = [
     'dog ','cat ','squirrel ','turkey ','rabbit ','hawk ',
     'duck ','beaver ','groundhog ','goose ','eastside ',
-    'westside ','academicquad ','sevgreen ',
-    'sci ','lulu ',
+    'westside ','academicquad ','sevgreen ', 'sheep ',
+    'sci ','lulu ', 'offcampus ', 'frog ', 'cow ',
     'quint ','towercourt ','stoned ','chipmunk ',
-    'lakewaban ','raccoon ','insect ','fox ', 'other '
+    'lakewaban ','raccoon ','insect ','fox ','deer ',
+    'skunk ','opossum ','snake ','mouse ','beetle ',
+    'rat ','bat ','crow ','bluejay ','swan ','turtle ',
+    'fish ','owl ','woodpecker ','butterfly ','dragonfly ',
+    'bee ','firefly ','ladybug ','cicada ','coyote ','other ',
   ]
 
   const toggleTag = (tag) => {
@@ -54,9 +75,13 @@ export default function EditPostScreen() {
   };
 
   useEffect(() => {
-    getProfileData();
-    startTracking();
-  }, []);
+    if (locationPublic) {
+      startTracking();
+    } else {
+      setLocation({});
+      setgottenLocation(false);
+    }
+  }, [locationPublic]);
 
   async function startTracking() {
     let permission = await Location.requestForegroundPermissionsAsync();
@@ -72,25 +97,37 @@ export default function EditPostScreen() {
 
   async function getProfileData() {
     const profile = await getDocFromBase('Profiles', user.email);
+    const counterRef = doc(db, "Counters", "PostNum");
+    const newPostNum = await runTransaction(db, async (transaction) => {
+      const numCounter = await transaction.get(counterRef);
+
+      if (!numCounter.exists()) {
+        transaction.set(counterRef, { current: 1 });
+        return 1;
+      }
+
+      const currentNum = numCounter.data().current;
+      transaction.update(counterRef, { current: currentNum + 1 });
+      return currentNum;
+    });
+
     setProfileData(profile);
-
-    const allPosts = await getAllDocs('Posts');
-    const postnums = allPosts
-      .map((doc) => parseInt(doc.data.ID))
-      .sort((a, b) => a - b);
-
-    if (postnums.length === 0) {
-      setPostNum('0');
-      return;
-    }
-    setPostNum(String(postnums.at(-1) + 1));
+    setPostNum(String(newPostNum));
+    setProfileDataReady(true);
   }
 
+  useEffect(() => {
+    if (user?.email) {
+      getProfileData();
+    }
+  }, [user]);
+
   const handlePost = async () => {
-    if (!gottenLocation && locationPublic) {
-      alert("Please wait while we get your location");
+    if (!profileDataReady || posting) {
+      alert("An error occurred. Please try again");
       return;
     }
+    setPosting(true);
 
     const response = await fetch(selectedPhoto);
     const blob = await response.blob();
@@ -103,7 +140,7 @@ export default function EditPostScreen() {
     const postDocRef = doc(db, 'Posts', postnum);
     const userDocRef = doc(db, 'Profiles', user.email);
 
-    const beforePosts = profileData.Posts;
+    const beforePosts = profileData.Posts ?? [];
 
     const postData = {
       Author: profileData.UserName ?? "",
@@ -114,7 +151,7 @@ export default function EditPostScreen() {
       createdAt: Date.now(),
       Vote: 0,
       ID: postnum,
-      coords: location,
+      coords: locationPublic && gottenLocation ? location : null,
       WhoVoted: { Up: [], Down: [] },
     };
 
@@ -125,15 +162,16 @@ export default function EditPostScreen() {
       { merge: true }
     );
 
-    navigation.navigate("WellesleyGO", { screen: "Home" });
+    navigation.navigate("WellesleyGO", { screen: "Home" , params: { showPostedSuccess: true }});
   };
 
   return (
+    <KeyboardAvoidingView behavior='padding'>
     <ScrollView
       contentContainerStyle={{
         padding: 20,
         paddingBottom: 40,
-        backgroundColor: '#0d4f19',
+        backgroundColor: COLORS.darkGreen,
         flexGrow: 1, 
       }}>
       <Text
@@ -151,21 +189,22 @@ export default function EditPostScreen() {
         source={{ uri: selectedPhoto }}
         style={{ height:360, width:'100%', borderRadius:14 }}
       />
-
-      <TextInput
-        placeholder="Enter a caption..."
-        value={Caption}
-        onChangeText={setCaption}
-        style={{
-          marginTop:20,
-          marginBottom:15,
-          backgroundColor:'#fff',
-          padding:15,
-          borderRadius:12,
-          fontSize: 16,
-          fontFamily: 'PoppinsBold'
-        }}
-      />
+      
+        <TextInput
+          placeholder="Enter a caption..."
+          value={Caption}
+          onChangeText={setCaption}
+          style={{
+            marginTop:20,
+            marginBottom:15,
+            backgroundColor:'white',
+            padding:15,
+            borderRadius:12,
+            fontSize: 16,
+            fontFamily: 'PoppinsBold'
+          }}
+        />
+      
 
       <View style={{ marginTop: 5 }}>
         <Text style={{ marginBottom: 15, fontSize: 20, fontFamily: 'PoppinsBold', color: 'white'}}>
@@ -186,9 +225,9 @@ export default function EditPostScreen() {
                   borderRadius: 20,
                   marginRight: 8,
                   marginBottom: 8,
-                  backgroundColor: isSelected ? '#fad864' : '#588158',
+                  backgroundColor: isSelected ? COLORS.yellow : COLORS.lightLightGreen,
                   borderWidth: 1,
-                  borderColor: isSelected ? '#fad864' : '#588158',
+                  borderColor: isSelected ?  COLORS.yellow : COLORS.lightLightGreen,
                 }}
               >
                 <Text style={{ fontSize: 14, fontFamily: 'PoppinsBold', color: isSelected ? 'black' : 'white' }}>
@@ -213,12 +252,28 @@ export default function EditPostScreen() {
         }}
       >
         <TouchableOpacity
-          onPress={() => navigation.goBack()}
+          onPress={() => {
+          Alert.alert(
+            "Cancel post?",
+            "Cancelled posts cannot be recovered.",
+            [
+              {
+                text: "Go back",
+                style: "cancel",
+              },
+              {
+                text: "Yes, delete",
+                style: "destructive",
+                onPress: () => navigation.goBack(),
+              },
+            ]
+          );
+        }}
           style={{
             flex:1,
             marginLeft: 15,
             marginRight: 10,
-            backgroundColor:'#d12a2aff',
+            backgroundColor: COLORS.red,
             padding:20,
             borderRadius:22,
             alignItems:'center',
@@ -229,19 +284,23 @@ export default function EditPostScreen() {
 
         <TouchableOpacity
           onPress={handlePost}
+          disabled={posting}
           style={{
             flex:1,
             marginLeft: 15,
             marginRight: 10,
-            backgroundColor:'#fad864',
+            backgroundColor: posting ? "#a6986bff" : COLORS.yellow,
             padding:20,
             borderRadius:22,
             alignItems:'center',
           }}
         >
-          <Text style={{ color:'black', fontFamily:'PoppinsBold', fontSize: '20'}}>Post</Text>
+          <Text style={{ color:'black', fontFamily:'PoppinsBold', fontSize: '20'}}>
+            {posting ? "Posting... " : "Post" }
+          </Text>
         </TouchableOpacity>
       </View>
     </ScrollView>
+    </KeyboardAvoidingView>
   );
 }

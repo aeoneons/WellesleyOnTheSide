@@ -1,31 +1,24 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View, FlatList, Image, TouchableHighlight, TouchableOpacity } from 'react-native';
-import { SegmentedButtons, RadioButton, Provider as PaperProvider } from 'react-native-paper'
-import { useNavigation } from '@react-navigation/native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Text, View, FlatList, TouchableOpacity, RefreshControl } from 'react-native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import { useState, useContext } from 'react';
 import StateContext from './StateContext';
-//import posts from '../TestingData/posts';
 import styles, { COLORS } from '../styles.js';
-import { getFirestore, collection, onSnapshot, query, orderBy, Transaction } from "firebase/firestore";
+import { onSnapshot, query, doc, deleteDoc, setDoc } from "firebase/firestore";
 import { useEffect } from "react";
-import { doc, deleteDoc, runTransaction } from "firebase/firestore";
 import { ref, deleteObject } from "firebase/storage";
 import { storage } from "../firebaseConfig";
-import { getDocFromBase } from '../firebaseInit-nonPersistentAuth.js';
-import { setDoc } from 'firebase/firestore';
-import { getAllDocs } from '../firebaseInit-nonPersistentAuth.js';
-import { db } from '../firebaseInit-nonPersistentAuth.js';
+import { getDocFromBase, getAllDocs, db } from '../firebaseInit-nonPersistentAuth.js';
 import { handleDown, handleUp } from './HandleVoting.js';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { Image } from 'expo-image';
 
 //Written by Jessalyn, Imara, Marie
-//Imara worked on the filitering and styling
+//Imara worked on the filtering and styling
 //Marie worked on connecting the posts to the database and the delete function,
-//modified the styling, and added the timeAgo function
+//modified the styling, added the timeAgo function, and map marker for each post
 //Jessalyn wrote everything else
-export default function HomeScreen({route}) {
-  const name = route.params;
+export default function HomeScreen() {
+  //const name = route.params;
   const navigation = useNavigation()
 
   const [profileData, setProfileData] = useState({})
@@ -33,12 +26,9 @@ export default function HomeScreen({route}) {
   const signedInProps = screenProps
   const user = signedInProps.signedInUser
 
+  const [gettingPosts, setGettingPosts] = useState(false);
   const [posts, setPosts] = useState([]);
-
-  const [popSortedPosts, setPopSortedPosts] = useState([]);
-
-  const [checked, setChecked] = useState('first');
-  const [value, setValue] = useState('popular');
+  const [Profiles, setProfiles] = useState({})
 
 
   //const [data, setData] = useState(() => sortArray(posts, "popularity", true));
@@ -46,21 +36,23 @@ export default function HomeScreen({route}) {
 
   const [sortMode, setSortMode] = useState("Newest"); //other option is sorting by "Most Popular"
 
-const [userVotes, setUserVotes] = useState({});
+  const [userVotes, setUserVotes] = useState({});
 
   // delete post + image
   const handleDelete = async (post) => {
     try {
+      // delete from screen immediately
+      setPosts(prev => prev.filter(p => p.ID !== post.ID));
+
       // delete firestore doc
-      await deleteDoc(doc(db, "Posts", post.id));
+      await deleteDoc(doc(db, "Posts", post.ID));
 
       // delete imgage from profile posts
-      const userDocRef = doc(db, 'Profiles', user.email)
+      const userDocRef = doc(db, 'Profiles', user.email);
 
-      const beforePosts = profileData.Posts
+      const beforePosts = profileData.Posts ?? [];
 
       await setDoc(userDocRef, { Posts: beforePosts.filter((oldpost) => oldpost !== post.ID) }, { merge: true })
-
 
       // delete image from storage
       if (post.photoPath) {
@@ -72,22 +64,7 @@ const [userVotes, setUserVotes] = useState({});
     }
   };
 
-  useEffect(() => {
-    const q = query(
-      collection(db, "Posts"),
-      orderBy("createdAt", "desc")
-    );
-
-    const unsubscribe = onSnapshot(q, snapshot => {
-      const firebasePosts = snapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
-      }));
-      setPosts(firebasePosts);
-    });
-
-    return unsubscribe;
-  }, []);
+  
 
   useEffect(() => {
     if (!user) return; // wait until user is loaded
@@ -104,14 +81,6 @@ const [userVotes, setUserVotes] = useState({});
 
     return unsub;
   }, []);
-
-
-  /**
-  const tempPhotos ={
-    1: require('../TestingData/postpics/1.jpeg'),
-    2: require('../TestingData/postpics/2.jpeg'),
-    3: require('../TestingData/postpics/3.jpeg'),
-  }*/
 
   async function getProfileData() {
     const profile = await getDocFromBase('Profiles', user.email)
@@ -155,50 +124,105 @@ const [userVotes, setUserVotes] = useState({});
     return `${years}y ago`;
   }
 
-  const Posts = ({ datam, userVotes, setUserVotes }) => {
-    const [profile, setNewProfile] = useState({})
+  async function grab() {
+      const docs = await getAllDocs('Posts')
+      const profDocs = await getAllDocs('Profiles')
+      const docData = docs.map((thing) => thing.data).sort((a,b) => a.createdAt - b.createdAt)
+      const profData = profDocs.map((thing) => thing.data)
+
+      const constprofPosts = profData.map((data) => (data.Posts).map((postID) => [postID, data]))
+      setProfiles(Object.fromEntries(constprofPosts.flat()))
+      setPosts(docData)
+    }
+
+  useEffect(() => {
+     grab()
+  }, []);
+
+  function handleRefresh() {
+    setGettingPosts(true);
+    grab()
+    setGettingPosts(false);
+  }
+
+  const Posts = ({ datam, Profiles }) => {
+    const id = datam.ID
+    const profile = Profiles[id]
     const time = timeAgo(datam.createdAt);
-    const imageSource = { uri: datam.photoURL };
     const tags = datam.tags || [];
-    const votes = datam.Vote
-    const id = datam.id
-    const voteState = userVotes?.[id] ?? null;
+    const [votes, setVotes] = useState(datam.Vote)
+    const hasLocation = 
+      datam.coords && typeof datam.coords.latitude === 'number' 
+      && typeof datam.coords.longitude === 'number';    
+    
+    function checkVoteState(email) {
+      const upVotes = datam?.WhoVoted?.Up ?? [];
+      const downVotes = datam?.WhoVoted?.Down ?? [];
 
-    function handleUpPress() {
-      handleUp(id, profile.ProfilePicture, user);
-
-      setUserVotes(prev => ({
-        ...prev,
-        [id]: prev[id] === 'up' ? null : 'up',
-      }));
+      if (downVotes.includes(email)) {return 'down'}
+      if (upVotes.includes(email)) {return 'up'}
+      return null
     }
+    
+    const [voteState, setNewVoteState] = useState(checkVoteState(user.email))
 
-    function handleDownPress() {
-      handleDown(id, profile.ProfilePicture, user);
+    function goToMap() {
+      if (!hasLocation) return;
 
-      setUserVotes(prev => ({
-        ...prev,
-        [id]: prev[id] === 'down' ? null : 'down',
-      }));
+      const focusLocation = {
+        latitude: Number(datam.coords.latitude),
+        longitude: Number(datam.coords.longitude),
+      };
+
+      navigation.navigate('AeMap', {focusLocation: focusLocation, focusPostId: datam.id,});
     }
-
-    useEffect(() => {
-      async function grab() {
-        const prof = await getProfileURL(datam.Author)
-        setNewProfile(prof)
+    
+    async function handleUpPress() {
+      const difference = await handleUp(id, profile.ProfilePicture, user);
+      setVotes((prev) => prev + difference)
+      if (difference === 1) {
+        setNewVoteState('up')
+      } else if (difference === -1) {
+        setNewVoteState(null)
       }
-      grab()
-    }, [])
+      // setUserVotes(prev => ({
+      //   ...prev,
+      //   [id]: prev[id] === 'up' ? null : 'up',
+      // }));
+    }
+
+    async function handleDownPress() {
+      const difference = await handleDown(id, profile.ProfilePicture, user);
+      setVotes((prev) => prev + difference)
+      if (difference === -1) {
+        setNewVoteState('down')
+      } else if (difference === 1) {
+        setNewVoteState(null)
+      }
+
+      // setUserVotes(prev => ({
+      //   ...prev,
+      //   [id]: prev[id] === 'down' ? null : 'down',
+      // }));
+    }
+
+    // useEffect(() => {
+    //   async function grabProf() {
+    //     const prof = await getProfileURL(datam.Author)
+    //     setNewProfile(prof)
+    //   }
+    //   grab()
+    // }, [])
 
     function sendToPost() {
       navigation.navigate('PostScreen', { post: datam, profile: datam.Author })
     }
 
     function sendToProfile() {
-      if (profile.UserName === profileData.UserName) { alert('You are not able to go to your own profile'); return; }
-      navigation.navigate('OtherProfileScreen', { profile: profile })
+      if (!profile) return;
+      if (datam.authorUID === user.uid) { navigation.navigate('ProfileScreen')}
+      else {navigation.navigate('OtherProfileScreen', { profile: profile })}
     }
-
 
     return (
       <TouchableOpacity onPress={() => sendToPost()}>
@@ -219,11 +243,26 @@ const [userVotes, setUserVotes] = useState({});
                 </View>
               </View>
 
+              {/* map marker if location is enabled */}
+              {hasLocation && (
+                <TouchableOpacity onPress={goToMap}>
+                  <MaterialCommunityIcons
+                    name="map-marker"
+                    size={30}
+                    color={COLORS.red}
+                    style={{marginLeft: 90, marginBottom: 22}}
+                  />
+                </TouchableOpacity>
+              )}
+
+              {/* trash option if you are the user */}
               {datam.authorUID === user.uid && (
                 <TouchableOpacity onPress={() => handleDelete(datam)}>
-                  <Image
-                    source={require('../TestingData/postpics/trash.jpeg')}
-                    style={styles.trashImage}
+                  <MaterialCommunityIcons
+                    name="trash-can-outline"
+                    size={30}
+                    color="black"
+                    style={{marginBottom: 20}}
                   />
                 </TouchableOpacity>
               )}
@@ -231,10 +270,13 @@ const [userVotes, setUserVotes] = useState({});
             <Text style={styles.caption}>{datam.Caption}</Text>
           </View>
           <Image
-
-            source={imageSource}
+            source={{ uri: datam.photoURL }}
+            contentFit="cover"
+            transition={200}
+            cachePolicy="memory-disk"
             style={styles.postImage}
           />
+          {/* tags */}
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Text
               style={[
@@ -242,6 +284,7 @@ const [userVotes, setUserVotes] = useState({});
                 {
                   flex: 1,
                   marginRight: 10,
+                  marginBottom: 4
                 }
               ]}
               numberOfLines={1}
@@ -255,15 +298,17 @@ const [userVotes, setUserVotes] = useState({});
                 alignItems: 'center',
                 backgroundColor: COLORS.darkGreen,
                 borderRadius: 999,
-                paddingHorizontal: 8,
-                paddingVertical: 4,
+                paddingHorizontal: 10,
+                paddingVertical: 6,
+                marginRight: 10,
+                marginBottom: 10,
                 gap: 10,
               }}
             >
               <TouchableOpacity onPress={() => handleUpPress()}>
                 <MaterialCommunityIcons
                   name="arrow-up-bold"
-                  size={20}
+                  size={22}
                   color={voteState === 'up' ? COLORS.yellow : 'white'}
                 />
               </TouchableOpacity>
@@ -272,7 +317,7 @@ const [userVotes, setUserVotes] = useState({});
                 style={{
                   fontFamily: 'PoppinsBold',
                   color: 'white',
-                  fontSize: 15,
+                  fontSize: 18,
                 }}
               >
                 {votes}
@@ -281,7 +326,7 @@ const [userVotes, setUserVotes] = useState({});
               <TouchableOpacity onPress={() => handleDownPress()}>            
                 <MaterialCommunityIcons
                   name="arrow-down-bold"
-                  size={20}
+                  size={22}
                   color={voteState === 'down' ? COLORS.red : 'white'}
                 />
               </TouchableOpacity>
@@ -290,7 +335,6 @@ const [userVotes, setUserVotes] = useState({});
         </View>
       </TouchableOpacity>
     )
-
   }
 
   /* function sortByTime(){
@@ -396,19 +440,28 @@ const [userVotes, setUserVotes] = useState({});
       </View>
         <FlatList
           data={sortedPosts()}
-          keyExtractor={post => post.id}
+          keyExtractor={post => post.createdAt}
           showsVerticalScrollIndicator={false}
+          refreshControl={
+            <RefreshControl
+              refreshing={gettingPosts}
+              onRefresh={handleRefresh}
+            />
+            }
           renderItem={({ item }) => (
             <Posts
               datam={item}
-              userVotes={userVotes}
-              setUserVotes={setUserVotes}
+              Profiles={Profiles}
             />
           )}
+          // optimized using: https://reactnative.dev/docs/optimizing-flatlist-configuration
+          initialNumToRender={3}
+          maxToRenderPerBatch={5}
+          windowSize={7}
+          removeClippedSubviews
+          updateCellsBatchingPeriod={50}
         />
     </View>
-
-
   );
 }
 

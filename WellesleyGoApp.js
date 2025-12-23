@@ -20,12 +20,14 @@ import GenTakePhoto from './Components/GenTakePhotoScreen.js';
 import PostScreen from './Components/PostScreen.js';
 import OtherProfileScreen from './Components/OtherProfileScreen.js';
 import FilterScreen from './Components/FilterScreen.js';
+import LeaderboardScreen from './Components/LeaderboardScreen.js';
+import AnimalCollection from './Components/AnimalCollection.js';
 import { Ionicons } from '@expo/vector-icons';
 import { useFonts } from 'expo-font';
 import styles, { COLORS } from './styles.js';
 
 
-//Marie worked on the bottom tab navigator
+//Marie worked on the ui of the bottom tab navigator
 
 const Tab = createBottomTabNavigator();
 
@@ -99,7 +101,13 @@ const RootStack = createNativeStackNavigator({
       
       }
     },
-    NewUser: SignUpScreen,
+    NewUser: {
+    screen: SignUpScreen,
+    options: {
+        headerShown: false,
+        headerBackVisible: false
+      }
+    },
     AddSettings: {
       screen: SettingScreen,
       options: {
@@ -117,15 +125,43 @@ const RootStack = createNativeStackNavigator({
       }
     },
     PostScreen: {
-      screen: PostScreen
+      screen: PostScreen,
+      options: {
+        headerShown: false
+      }
     },
     OtherProfileScreen: {
-      screen: OtherProfileScreen
+      screen: OtherProfileScreen,
+      options: {
+        headerShown: false,
+        headerBackVisible: false
+      }
     },
     FilterScreen: {
       screen: FilterScreen,
       options: {
         headerShown: false
+      }
+    },
+    Leaderboard: {
+      screen: LeaderboardScreen,
+      options: {
+        headerShown: false,
+        headerBackVisible: false
+      }
+    },
+    Animals: {
+      screen: AnimalCollection,
+      options: {
+        headerShown: false,
+        headerBackVisible: false
+      }
+    },
+    ProfileScreen: {
+      screen: ProfileScreen,
+      options: {
+        headerShown: false,
+        headerBackVisible: false
       }
     }
     
@@ -149,7 +185,7 @@ export default function App() {
 
   const signedInProps = { signedInUser, signInUser, signOutUser, filterTags};
 
-  //const signInUser = username => (setSignedInUser(username))
+  const [filteredTags, setFilteredTags] = []
   const filterTags = tags => (setFilteredTags(tags))
   
   const [fontsLoaded] = useFonts({

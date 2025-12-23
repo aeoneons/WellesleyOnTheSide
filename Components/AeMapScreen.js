@@ -1,9 +1,9 @@
-import { StyleSheet, Text, View, Image, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
 import { Button, SegmentedButtons } from 'react-native-paper'
 import { useNavigation } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import MapView, { Marker } from 'react-native-maps';
-import { useContext, useState, useEffect } from 'react';
+import { useContext, useState, useEffect, useRef } from 'react';
 import { query } from 'firebase/firestore';
 import { collection } from 'firebase/firestore';
 import { db } from '../firebaseConfig'; 
@@ -11,44 +11,70 @@ import { onSnapshot } from 'firebase/firestore';
 import StateContext from './StateContext';
 import { orderBy } from 'firebase/firestore';
 import styles, { COLORS } from '../styles.js';
+import { useRoute } from '@react-navigation/native';
+import { Image } from 'expo-image';
 
-//written by Jessalyn, Imara and Marie
-//Imara worked on the styling
-//Marie made the useffect thatt connected the posts state to the data base
+/**
+ * Allows users to view the posts on a map, based on where other users have posted them.
+ * Clicking on a map button from the homescreen will take you to the location of that post.
+ * Clicking on marker will show the post's caption and the poster's username.
+ * Clicking on a marker again will take you to that post.
+ * 
+ * Written by Jessalyn, Imara and Marie:
+ *   - Imara worked on the styling
+ *   - Marie made the useffect that connected the posts state to the data base added 
+ *     focusLocation, and fixed an issue with marker previews not showing up
+ *   - Jessalyn did the rest
+ * 
+ * @returns The AeMapScreen component
+ */
 
 export default function AeMap() {
   const navigation = useNavigation()
   const screenProps = useContext(StateContext);
   const signedInProps = screenProps
   const user = signedInProps.signedInUser
-
+  const route = useRoute();
+  const focusLocation = route.params?.focusLocation;
+  const focusPostId = route.params?.focusPostId;
+  const [selectedPostId, setSelectedPostId] = useState(null);
   const [posts, setPosts] = useState([]);
-
+  const markerRefs = useRef({});
   
   function sendToPost(post, profileID) {
     navigation.navigate('PostScreen', {post: post, profile: profileID})
   }
-  const markerMaker = posts.map((post) => {
-    return (
+
+  const markerMaker = posts.filter(post => post.coords && post.coords.latitude && post.coords.longitude)
+  .map(post => (
     <Marker
-      key = {post.ID}
-      coordinate={post.coords}
-      description={post.Caption}
+      ref={(ref) => {
+        if (ref) markerRefs.current[post.id] = ref;
+      }}
+      key={post.id}
+      coordinate={{
+        latitude: Number(post.coords.latitude),
+        longitude: Number(post.coords.longitude),
+      }}
       title={post.Author}
-      onPress={() => sendToPost(post, post.Author)}
+      description={post.Caption}
+      onPress={() => {
+        if (selectedPostId === post.id) {
+          sendToPost(post, post.Author);
+        } else {
+          setSelectedPostId(post.id);
+        }
+      }}
+      onCalloutPress={() => sendToPost(post, post.Author)}
     >
-    <View style={styles.marker}>
-      <Image
-      style={styles.markerImage}
-      source = {{ uri: post.photoURL }}
-      />
-    </View>
+      <View style={styles.marker}>
+        <Image
+          style={styles.markerImage}
+          source={{ uri: post.photoURL }}
+        />
+      </View>
     </Marker>
-        )
-      }
-    )
-
-
+  ));
   
   useEffect(() => {
     const q = query(
@@ -67,17 +93,31 @@ export default function AeMap() {
     
     return unsubscribe;
   }, []);
-  
+
+  useEffect(() => {
+    if (!focusPostId) return;
+
+    const marker = markerRefs.current[focusPostId];
+    if (marker) {
+      marker.showCallout();
+      setSelectedPostId(focusPostId);
+    }
+  }, [posts, focusPostId]);
 
   return (
   <View style={{ flex: 1 }}>
     <MapView
+      key={
+        focusLocation
+          ? `${focusLocation.latitude}-${focusLocation.longitude}`
+          : 'default-map'
+      }
       style={{ flex: 1 }}
       initialRegion={{
-        latitude: 42.29382386669834,
-        longitude: -71.30632218669392,
-        latitudeDelta: 0.01,
-        longitudeDelta: 0.01,
+        latitude: focusLocation?.latitude ?? 42.29382386669834,
+        longitude: focusLocation?.longitude ?? -71.30632218669392,
+        latitudeDelta: focusLocation ? 0.003 : 0.01,
+        longitudeDelta: focusLocation ? 0.003 : 0.01,
       }}
     >
       {markerMaker}
@@ -100,7 +140,7 @@ export default function AeMap() {
           color: 'white',
         }}
       >
-        Campus Map
+        Map View
       </Text>
     </View>
   </View>

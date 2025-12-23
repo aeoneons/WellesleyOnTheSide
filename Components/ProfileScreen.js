@@ -1,24 +1,44 @@
-import { Text, View, Image } from 'react-native';
+import { Text, View, Alert } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useContext, useState, useEffect } from 'react';
 import StateContext from './StateContext';
 import { getDocFromBase } from '../firebaseInit-nonPersistentAuth';
 import { TouchableOpacity } from 'react-native';
-import { getFirestore, collection, query, where, orderBy, onSnapshot, getDoc, doc } from "firebase/firestore";
+import { getFirestore, collection, query, where, orderBy, onSnapshot, getDoc, doc, updateDoc } from "firebase/firestore";
 import { ScrollView } from 'react-native';
 import styles, { COLORS } from '../styles.js';
 import { db } from '../firebaseConfig.js';
 import { signOut } from 'firebase/auth';
 import { auth } from '../firebaseInit-nonPersistentAuth';
+import { Image } from 'expo-image';
+import { animalTags } from './AnimalCollection';
+
+
 
 
 //Written by Jessalyn, Marie and Imara
 //Imara did the styling
 // Marie wrote the function that connects the post state to the database, 
 // organized the posts as a grid + made them clickable, 
-// added leaderboard and animal collections, 
+// added leaderboard rankings and leaderboard/animal buttons, 
 // and fixed an issue with the logout button
 //Jessalyn did the rest
+
+export function computeAnimalSet(posts) {
+      const set = new Set();
+
+      posts.forEach(post => {
+        (post.tags || []).forEach(rawTag => {
+          const tag = rawTag.trim().toLowerCase();
+          if (animalTags.includes(tag)) {
+            set.add(tag);
+          }
+        });
+      });
+
+      return Array.from(set);
+    }
+
 export default function ProfileScreen() {
   const navigation = useNavigation()
   const [profileData, setProfileData] = useState({})
@@ -26,11 +46,8 @@ export default function ProfileScreen() {
   const signedInProps = screenProps
   const user = signedInProps.signedInUser
   const [userPosts, setUserPosts] = useState([]);
-
-  async function getProfileData() {
-    const profile = await getDocFromBase('Profiles', user.email)
-    setProfileData(profile)
-  }
+  const [likeRank, setLikeRank] = useState(null);
+  const [animalRank, setAnimalRank] = useState(null);
 
   async function getPosts(postIds) {
       const posts = postIds.map(async (id) => 
@@ -69,23 +86,69 @@ export default function ProfileScreen() {
 //   return unsub;
 // }, []);
 
-
   useEffect(() => {
     if (!user) return; // wait until user is loaded
 
-    console.log("Signed-in user UID:", user.uid);
-    const q = doc(db, 'Profiles', user.email);
+    const profileRef = doc(db, 'Profiles', user.email);
 
-    const unsub = onSnapshot(q, async (snap) => {
-      const postids = snap.data().Posts
+    const unsub = onSnapshot(profileRef, async (snap) => {
+      const postids = snap.data()?.Posts ?? [];
       const userposts = await getPosts(postids)
+      const animalSet = computeAnimalSet(userposts.map(p => p.data()));
+      const existingAnimals = snap.data().AnimalSet || [];
+      const changed =
+        existingAnimals.length !== animalSet.length ||
+        !existingAnimals.every(a => animalSet.includes(a));
+
+      if (changed) {
+        await updateDoc(profileRef, {
+          AnimalSet: animalSet,
+          TotalAnimals: animalSet.length,
+        });
+      }
+
       setUserPosts(userposts.map((thing) => thing.data()))
-      getProfileData()
+      setProfileData(snap.data());
   });
 
   return unsub;
   }, []);
   
+  // calculate like+animal rankings
+  useEffect(() => {
+    if (!auth.currentUser?.displayName) return;
+    const q = query(
+      collection(db, 'Profiles'),
+      orderBy('TotalUp', 'desc')
+    );
+
+    const q2 = query(
+      collection(db, 'Profiles'),
+      orderBy('TotalAnimals', 'desc')
+    );
+
+    const unsubLikes = onSnapshot(q, snapshot => {
+      const users = snapshot.docs.map(doc => doc.data());
+      const index = users.findIndex(
+        u => u.UserName === profileData.UserName
+      );
+      if (index !== -1) setLikeRank(index + 1);
+    });
+
+    const unsubAnimals = onSnapshot(q2, snapshot => {
+      const users = snapshot.docs.map(d => d.data());
+      const index = users.findIndex(
+        u => u.UserName === profileData.UserName
+      );
+      if (index !== -1) setAnimalRank(index + 1);
+    });
+
+    return () => {
+      unsubLikes();
+      unsubAnimals();
+    };
+  }, [profileData]);
+
   async function logOut() {
     await signOut(auth);
 
@@ -125,37 +188,49 @@ return (
           marginTop: 40
         }}
       >
-        <Image
-          source={{ uri: profileData.PhotoURL }}
-          style={{
-            width: 80,
-            height: 80,
-            borderRadius: 16,
-            backgroundColor: 'white',
-            marginRight: 14,
-          }}
-        />
-        <View style={{ flexDirection: 'column' }}>
-          <Text
+        {profileData.PhotoURL ? (
+          <Image
+            source={{ uri: profileData.PhotoURL }}
             style={{
-              color: 'white',
-              fontSize: 20,
-              fontFamily: 'PoppinsBold',
-              marginBottom: 4,
+              width: 80,
+              height: 80,
+              borderRadius: 16,
+              backgroundColor: 'white',
+              marginRight: 14,
             }}
-          >
-            @{profileData.UserName}
-          </Text>
+          /> 
+          ) : (
+            <View
+              style={{
+                width: 80,
+                height: 80,
+                borderRadius: 16,
+                backgroundColor: COLORS.gray,
+                marginRight: 14,
+              }}
+            />
+          )}
+          <View style={{ flexDirection: 'column' }}>
+            <Text
+              style={{
+                color: 'white',
+                fontSize: 20,
+                fontFamily: 'PoppinsBold',
+                marginBottom: 4,
+              }}
+            >
+              @{profileData.UserName}
+            </Text>
 
-          <Text
-            style={{
-              color: COLORS.gray,
-              fontSize: 15,
-              fontFamily: 'PoppinsBold',
-            }}
-          >
-            {profileData.Summary}
-          </Text>
+            <Text
+              style={{
+                color: COLORS.gray,
+                fontSize: 15,
+                fontFamily: 'PoppinsBold',
+              }}
+            >
+              {profileData.Summary}
+            </Text>
         </View>
       </View>
 
@@ -191,14 +266,14 @@ return (
        <View style={{ alignItems: 'center' }}>
           <Text style={{ color: 'white', fontSize: 18, fontFamily: 'PoppinsBold', textAlign: 'center'}}>
             Total Likes:
-            {'\n'}#2 ({profileData.TotalUp} likes)
+            {'\n'}{likeRank ? `#${likeRank}` : '—'} ({profileData.TotalUp} likes)
           </Text>
         </View>
 
         <View style={{ alignItems: 'center' }}>
           <Text style={{ color: 'white', fontSize: 18, fontFamily: 'PoppinsBold', textAlign: 'center'}}>
             Total Animals
-            {'\n'}#5 ({profileData.Posts?.length ?? 0} posts)
+            {'\n'}{animalRank ? `#${animalRank}` : '—'} ({profileData.TotalAnimals} animals)
           </Text>
         </View>
       </View>
@@ -213,6 +288,7 @@ return (
             width: '100%',
             alignItems: 'center',
           }}
+          onPress={() => navigation.navigate('Leaderboard')}
         >
           <Text style={{ color: 'white', fontFamily: 'PoppinsBold' }}>
             View leaderboard
@@ -229,6 +305,12 @@ return (
             width: '100%',
             alignItems: 'center',
           }}
+          disabled={!profileData?.UserName}
+          onPress={() =>
+            navigation.navigate('Animals', {
+              username: profileData.UserName,
+            })
+          }
         >
           <Text style={{ color: 'white', fontFamily: 'PoppinsBold' }}>
             View animal collection
@@ -264,7 +346,23 @@ return (
             paddingVertical: 10,
             borderRadius: 20,
             alignItems: 'center',
-          }} onPress={logOut}
+          }} onPress={() => {
+              Alert.alert(
+                "Log out?",
+                "You will need to log in again to access your account.",
+                [
+                  {
+                    text: "Cancel",
+                    style: "cancel",
+                  },
+                  {
+                    text: "Log out",
+                    style: "destructive",
+                    onPress: logOut,
+                  },
+                ]
+              );
+            }}
         >
           <Text style={{ color: 'white', fontFamily: 'PoppinsBold' }}>Log out</Text>
         </TouchableOpacity>
@@ -286,16 +384,16 @@ return (
     </Text>
 
    <View style={styles.postsGrid}>
-      {userPosts.map((p) => (
+      {userPosts
+        .filter(p => p && p.photoURL)
+        .map((p) => (
         <TouchableOpacity
           key={p.ID}
           onPress={() =>
             navigation.navigate('PostScreen', {
               post: p,
-              profile: p.Author,
             })
           }
-          activeOpacity={0.8}
         >
           <Image
             source={{ uri: p.photoURL }}
