@@ -44,27 +44,29 @@ export default function AnimalCollection() {
   }
 
   useEffect(() => {
-    if (!email) return;
+    if (!user) return;
 
     const profileRef = doc(db, 'Profiles', email);
 
     const unsub = onSnapshot(profileRef, async (snap) => {
-      if (!snap.exists()) return;
-
       const postIds = snap.data()?.Posts || [];
       const posts = await getPosts(postIds);
 
       const tagMap = {};
-      const postCount = posts.length;
+      let postCount = posts.length;
 
       posts.forEach(post => {
         (post.tags || []).forEach(rawTag => {
           const tag = rawTag.trim().toLowerCase();
+          // skip non-animal tags
           if (!animalTags.includes(tag)) return;
 
-          if (!tagMap[tag]) tagMap[tag] = [];
+          if (!tagMap[tag]) {
+            tagMap[tag] = [];
+          }
+
           tagMap[tag].push({
-            post,
+            post: post,
             id: post.ID,
             uri: post.photoURL,
           });
@@ -72,7 +74,7 @@ export default function AnimalCollection() {
       });
 
       const groupedData = Object.keys(tagMap)
-        .sort()
+        .sort() // put them in alphabetical order
         .map(tag => ({
           tag,
           posts: tagMap[tag],
@@ -83,8 +85,8 @@ export default function AnimalCollection() {
       setTotalAnimals(groupedData.length);
     });
 
-    return () => unsub();
-  }, [email]);
+    return unsub;
+  }, []);
 
   return (
     <View style={{ flex: 1, backgroundColor: COLORS.lightGreen }}>

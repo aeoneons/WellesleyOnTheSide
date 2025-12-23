@@ -17,14 +17,15 @@ import { Image } from 'expo-image';
 export default function OtherProfileScreen() {
   const navigation = useNavigation();
   const route = useRoute();
-  const initialProfile = route.params?.profile;
-  const [profileData, setProfileData] = useState(initialProfile);
+  const profile = route.params?.profile;
 
   const [userPosts, setUserPosts] = useState([]);
   const [likeRank, setLikeRank] = useState(null);
   const [animalRank, setAnimalRank] = useState(null);
 
-  if (!profileData) return null;
+  if (!profile) {
+    return null;
+  }
 
   async function getPosts(postIds) {
     const posts = postIds.map(async id => {
@@ -37,27 +38,23 @@ export default function OtherProfileScreen() {
   }
 
   useEffect(() => {
-    if (!initialProfile) return;
+    if (!profile) return;
 
-    const profileRef = doc(db, 'Profiles', initialProfile.ProfilePicture);
+    const q = doc(db, 'Profiles', profile.ProfilePicture);
 
-    const unsub = onSnapshot(profileRef, async (snap) => {
-      if (!snap.exists()) return;
-
-      const data = snap.data();
-      setProfileData(data);
-
-      const postIds = data.Posts || [];
+    const unsub = onSnapshot(q, async snap => {
+      const postIds = snap.data().Posts || [];
       const posts = await getPosts(postIds);
+      console.log('posts', posts);
       setUserPosts(posts);
     });
 
-    return () => unsub();
-  }, [initialProfile]);
+    return unsub;
+  }, []);
 
   // compute leaderboard rank for user
   useEffect(() => {
-    if (!profileData?.UserName) return;
+    if (!profile?.UserName) return;
     const q = query(
       collection(db, 'Profiles'),
       orderBy('TotalUp', 'desc')
@@ -71,7 +68,7 @@ export default function OtherProfileScreen() {
     const unsubLikes = onSnapshot(q, snapshot => {
       const users = snapshot.docs.map(doc => doc.data());
       const index = users.findIndex(
-        u => u.UserName === profileData.UserName
+        u => u.UserName === profile.UserName
       );
       if (index !== -1) setLikeRank(index + 1);
     });
@@ -79,7 +76,7 @@ export default function OtherProfileScreen() {
     const unsubAnimals = onSnapshot(q2, snapshot => {
       const users = snapshot.docs.map(d => d.data());
       const index = users.findIndex(
-        u => u.UserName === profileData.UserName
+        u => u.UserName === profile.UserName
       );
       if (index !== -1) setAnimalRank(index + 1);
     });
@@ -88,7 +85,7 @@ export default function OtherProfileScreen() {
       unsubLikes();
       unsubAnimals();
     };
-  }, [profileData]);
+  }, [profile]);
 
   return (
     <ScrollView
@@ -133,9 +130,9 @@ export default function OtherProfileScreen() {
             alignItems: 'center',
           }}
         >
-          {profileData.PhotoURL ? (
+          {profile.PhotoURL ? (
             <Image
-              source={{ uri: profileData.PhotoURL }}
+              source={{ uri: profile.PhotoURL }}
               style={{
                 width: 80,
                 height: 80,
@@ -164,7 +161,7 @@ export default function OtherProfileScreen() {
                 fontFamily: 'PoppinsBold',
               }}
             >
-              @{profileData.UserName}
+              @{profile.UserName}
             </Text>
           {/* bio */}
             <Text
@@ -174,7 +171,7 @@ export default function OtherProfileScreen() {
                 fontFamily: 'PoppinsBold',
               }}
             >
-              {profileData.Summary}
+              {profile.Summary}
             </Text>
           </View>
         </View>
@@ -218,7 +215,7 @@ export default function OtherProfileScreen() {
               }}
             >
               Total Likes
-              {'\n'}{likeRank ? `#${likeRank}` : '—'} ({profileData.TotalUp} likes)
+              {'\n'}{likeRank ? `#${likeRank}` : '—'} ({profile.TotalUp} likes)
             </Text>
             <Text
               style={{
@@ -229,7 +226,7 @@ export default function OtherProfileScreen() {
               }}
             >
               Total Animals
-              {'\n'}{animalRank ? `#${animalRank}` : '—'} ({profileData.TotalAnimals} animals)
+              {'\n'}{animalRank ? `#${animalRank}` : '—'} ({profile.TotalAnimals ?? 0} animals)
             </Text>
           </View>
           <TouchableOpacity
@@ -260,8 +257,7 @@ export default function OtherProfileScreen() {
             }}
             onPress={() =>
               navigation.navigate('Animals', {
-                username: profileData.UserName,
-                email: profileData.ProfilePicture
+                username: profile.UserName,
               })
             }
           >
