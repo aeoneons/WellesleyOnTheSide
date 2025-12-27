@@ -12,18 +12,42 @@ import StateContext from './StateContext.js';
 //Written by Imara
 export default function FilterScreen() {
     const navigation = useNavigation();
-    
+
     const [wantedTags, setWantedTags] = useState({});
     const [textBoxInput, setTextBoxInput] = useState("Tags to exclude!!")
 
     const screenProps = useContext(StateContext);
-    //const signedInProps = screenProps
+    const signedInProps = screenProps
 
-    const [selected, setSelected] = useState("this");
 
-    const signedInProps = screenProps.signedInProps
+    //const [selected, setSelected] = useState([]);
 
-    function signIn() { signedInProps.filterTags(selected); }
+    //const signedInProps = screenProps.signedInProps
+
+    function signIn() { signedInProps.filterTags(); }
+
+    function setSelected(selected) {
+        console.log(selected)
+        // 
+
+
+        // let x = [];//signedInProps.filteredTags;
+        // x.push(selected);
+        signedInProps.setFilteredTags(selected);
+        // signedInProps.filterTags(x);
+    }
+
+    function handleSelected(val) {
+        const valuesArray = Array.isArray(val) ? val : [val];
+
+        signedInProps.setFilteredTags(prev =>
+            Array.isArray(prev)
+                ? [...prev, ...valuesArray]
+                : valuesArray
+        );
+
+        console.log(signedInProps)
+    }
 
 
 
@@ -50,9 +74,9 @@ export default function FilterScreen() {
         { key: '20', value: 'chipmunk ' },
     ]
 
-function sendToHome() {
-    navigation.navigate('WellesleyGO')
-  }
+    function sendToHome() {
+        navigation.navigate('WellesleyGO')
+    }
 
     return (
 
@@ -73,10 +97,12 @@ function sendToHome() {
             />
             <MultipleSelectList
                 placeholder="Select tags to include..."
-                setSelected={(val) => setSelected(val)}
+                setSelected={handleSelected}
                 data={tagOptions}
                 label="Tags to Include"
                 save='value'
+                onSelect={() => alert(selected)}
+
             />
             <RNPButton
                 title='Set Filters'
@@ -86,7 +112,7 @@ function sendToHome() {
                 title='Reset Filters'
                 onPress={sendToHome}
             />
-             
+
         </View>
     )
 }

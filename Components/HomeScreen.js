@@ -1,5 +1,36 @@
-// Imports
+/**
+ * HomeScreen.js
+ *
+ * Authors: Jessalyn, Marie, Imara 
+ * Submission Date: 2025-12-28
+ *
+ * Purpose:
+ *  Render the main home feed displaying all posts
+ *  Support sorting posts by:
+ *   (1) Newest
+ *   (2) Most Popular (vote count)
+ *  Allow users to:
+ *   - Navigate to individual posts
+ *   - Navigate to user profiles
+ *   - Vote on posts (up/down)
+ *   - Delete their own posts
+ *   - View map markers for posts with locations
+ *   - Refresh the feed manually
+ *
+ * Primary authorship:
+ * - Imara: Filtering logic and styling
+ * - Marie: Firebase post fetching, deletion logic, timeAgo utility, map markers
+ * - Jessalyn: overall component structure, navigation, remaining logic and everything else
+ *
+ * Attribution (non-AI):
+ * - Firestore CRUD and snapshot patterns adapted from CS317 Firebase examples
+ * - Navigation patterns referenced from Stack Navigation Example (CS317)
+ *
+ * GenAI use:
+ * - ChatGPT (GPT-5.2): assisted with documentation and code commenting
+ */
 
+// ---------------------- Imports ----------------------
 import { Text, View, FlatList, TouchableOpacity, RefreshControl } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useState, useContext } from 'react';
@@ -14,37 +45,48 @@ import { handleDown, handleUp } from './HandleVoting.js';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 
-/*
-  Written by Jessalyn, Imara, Marie
-  - Imara: filtering & styling
-  - Marie: Firebase posts, delete function, timeAgo, map markers
-  - Jessalyn: overall structure, remaining logic and everything else
-*/
+// ---------------------- Home Screen Component ----------------------
 
+/**
+ * HomeScreen Component
+ *
+ * Displays the scrolling feed of posts.
+ * Handles post sorting, deletion, voting, refresh,
+ * and navigation to PostScreen, ProfileScreen, and Map.
+ *
+ * @returns {JSX.Element} HomeScreen UI
+ */
 
-// Home Screen Component
 export default function HomeScreen() {
-  //const name = route.params;
+  /* ---------------------- Navigation ---------------------- */
   const navigation = useNavigation()
 
-  const [profileData, setProfileData] = useState({})
+  /* ---------------------- Global State ---------------------- */
   const screenProps = useContext(StateContext);
   const signedInProps = screenProps
   const user = signedInProps.signedInUser
+  
 
+  /* ---------------------- Local State ---------------------- */
+  const [profileData, setProfileData] = useState({})
   const [gettingPosts, setGettingPosts] = useState(false);
   const [posts, setPosts] = useState([]);
   const [Profiles, setProfiles] = useState({})
-
-
-  
-
   const [sortMode, setSortMode] = useState("Newest"); //other option is sorting by "Most Popular"
-
   const [userVotes, setUserVotes] = useState({});
+   const [filters, setfilters] = useState([]);
 
 
-  // Delete a Post (Firestore + Storage)
+
+
+  /* ---------------------- Delete Post ---------------------- */
+  /**
+   * Deletes a post from:
+   * - local state (immediate UI update)
+   * - Firestore Posts collection
+   * - author's Profile document
+   * - Firebase Storage (image)
+   */
   const handleDelete = async (post) => {
     try {
       // delete from screen immediately
@@ -70,8 +112,12 @@ export default function HomeScreen() {
     }
   };
 
-  
-  // Listens for profile updates
+
+  /* ---------------------- Profile Listener ---------------------- */
+  /**
+   * Subscribes to the signed-in user's profile document
+   * to keep profile data (including Posts[]) in sync.
+   */
   useEffect(() => {
     if (!user) return; // wait until user is loaded
 
@@ -88,12 +134,11 @@ export default function HomeScreen() {
     return unsub;
   }, []);
 
-  // Fetches current user profile
+  /* ---------------------- Fetch User Profile and URL ---------------------- */
   async function getProfileData() {
     const profile = await getDocFromBase('Profiles', user.email)
     setProfileData(profile)
   }
-
   async function getProfileURL(authorname) {
     const allProfileDocs = await getAllDocs('Profiles')
     const allProfileData = allProfileDocs.map((doc) => doc.data)
@@ -104,7 +149,10 @@ export default function HomeScreen() {
     }
   }
 
-  //Converts the timestamps to "time ago"
+  /* ---------------------- Time Formatting ---------------------- */
+  /**
+   * Converts a timestamp into "time ago" format.
+   */
   function timeAgo(timestamp) {
     const now = new Date();
     const then = new Date(timestamp);
@@ -131,32 +179,40 @@ export default function HomeScreen() {
     const years = Math.floor(days / 365);
     return `${years}y ago`;
   }
-  //Gets posts & profiles
-  async function grab() {
-      const docs = await getAllDocs('Posts')
-      const profDocs = await getAllDocs('Profiles')
-      // Sort posts by creation time
-      const docData = docs.map((thing) => thing.data).sort((a,b) => a.createdAt - b.createdAt)
-      const profData = profDocs.map((thing) => thing.data)
 
-      // Creates a lookup table
-      const constprofPosts = profData.map((data) => (data.Posts).map((postID) => [postID, data]))
-      setProfiles(Object.fromEntries(constprofPosts.flat()))
-      setPosts(docData)
-    }
+  /* ---------------------- Fetch Posts & Profiles ---------------------- */
+  /**
+   * Fetches all posts and profiles from Firestore.
+   * Builds a lookup table mapping postID -> profile data.
+   */
+  async function grab() {
+    const docs = await getAllDocs('Posts')
+    const profDocs = await getAllDocs('Profiles')
+    // Sort posts by creation time
+    const docData = docs.map((thing) => thing.data).sort((a, b) => a.createdAt - b.createdAt)
+    const profData = profDocs.map((thing) => thing.data)
+
+    // Creates a lookup table
+    const constprofPosts = profData.map((data) => (data.Posts).map((postID) => [postID, data]))
+    setProfiles(Object.fromEntries(constprofPosts.flat()))
+    setPosts(docData)
+  }
 
   useEffect(() => {
-     grab()
+    grab()
   }, []);
 
-  // Refresh handler
+  /* ---------------------- Refresh Handler ---------------------- */
   function handleRefresh() {
     setGettingPosts(true);
     grab()
     setGettingPosts(false);
   }
 
-  // Individual post component
+  /* ---------------------- Individual Post Component ---------------------- */
+  /**
+   * Renders a single post card in the feed.
+   */
   const Posts = ({ datam, Profiles }) => {
     const id = datam.ID
     const profile = Profiles[id]
@@ -165,20 +221,20 @@ export default function HomeScreen() {
     const [votes, setVotes] = useState(datam.Vote)
 
     // Checks if post has loctaions coordinates
-    const hasLocation = 
-      datam.coords && typeof datam.coords.latitude === 'number' 
-      && typeof datam.coords.longitude === 'number';    
-    
+    const hasLocation =
+      datam.coords && typeof datam.coords.latitude === 'number'
+      && typeof datam.coords.longitude === 'number';
+
     // Checks the users current vote states
     function checkVoteState(email) {
       const upVotes = datam?.WhoVoted?.Up ?? [];
       const downVotes = datam?.WhoVoted?.Down ?? [];
 
-      if (downVotes.includes(email)) {return 'down'}
-      if (upVotes.includes(email)) {return 'up'}
+      if (downVotes.includes(email)) { return 'down' }
+      if (upVotes.includes(email)) { return 'up' }
       return null
     }
-    
+
     const [voteState, setNewVoteState] = useState(checkVoteState(user.email))
 
     // Navigation Helper Function 
@@ -189,9 +245,9 @@ export default function HomeScreen() {
         latitude: Number(datam.coords.latitude),
         longitude: Number(datam.coords.longitude),
       };
-      navigation.navigate('AeMap', {focusLocation: focusLocation, focusPostId: datam.id,});
+      navigation.navigate('AeMap', { focusLocation: focusLocation, focusPostId: datam.id, });
     }
-    
+
     async function handleUpPress() {
       const difference = await handleUp(id, profile.ProfilePicture, user);
       setVotes((prev) => prev + difference)
@@ -235,10 +291,11 @@ export default function HomeScreen() {
 
     function sendToProfile() {
       if (!profile) return;
-      if (datam.authorUID === user.uid) { navigation.navigate('ProfileScreen')}
-      else {navigation.navigate('OtherProfileScreen', { profile: profile })}
+      if (datam.authorUID === user.uid) { navigation.navigate('ProfileScreen') }
+      else { navigation.navigate('OtherProfileScreen', { profile: profile }) }
     }
 
+    /* ---------------------- Render ---------------------- */
     return (
       <TouchableOpacity onPress={() => sendToPost()}>
         <View style={styles.post}>
@@ -265,7 +322,7 @@ export default function HomeScreen() {
                     name="map-marker"
                     size={30}
                     color={COLORS.red}
-                    style={{marginLeft: 90, marginBottom: 22}}
+                    style={{ marginLeft: 90, marginBottom: 22 }}
                   />
                 </TouchableOpacity>
               )}
@@ -277,7 +334,7 @@ export default function HomeScreen() {
                     name="trash-can-outline"
                     size={30}
                     color="black"
-                    style={{marginBottom: 20}}
+                    style={{ marginBottom: 20 }}
                   />
                 </TouchableOpacity>
               )}
@@ -338,7 +395,7 @@ export default function HomeScreen() {
                 {votes}
               </Text>
 
-              <TouchableOpacity onPress={() => handleDownPress()}>            
+              <TouchableOpacity onPress={() => handleDownPress()}>
                 <MaterialCommunityIcons
                   name="arrow-down-bold"
                   size={22}
@@ -370,36 +427,39 @@ export default function HomeScreen() {
       setPopSortedPosts(sortedPosts);
         
    } */
+
+  /*   function handleChangeSortMode(event) {
+      console.log(`What is Event Target Value? ${Object.keys(event.target)}`)
+      const newSortMode = event.target.value;
+      setSortMode(newSortMode);
+      const sortedData = sortedPosts();
+      setPosts(sortedData);
   
-/*   function handleChangeSortMode(event) {
-    console.log(`What is Event Target Value? ${Object.keys(event.target)}`)
-    const newSortMode = event.target.value;
-    setSortMode(newSortMode);
-    const sortedData = sortedPosts();
-    setPosts(sortedData);
-
-  }
-
-
-  function sortArray(array, sortKey, isMostPopular) {
-    function comparator(datum1, datum2) {
-      const val1 = datum1[sortKey];
-      const val2 = datum2[sortKey];
-      if (isMostPopular) {
-        return val1 < val2 ? -1 : val1 > val2 ? 1 : 0;
-      } else {
-        return val1 > val2 ? -1 : val1 < val2 ? 1 : 0;
-      }
     }
-    // console.log(`sortArray with sortKey="${sortKey}" and isAscending=${isAscending}`);
-    let arrayCopy = [...array];
-    return arrayCopy.sort(comparator);
-  }
- */
-  function filteredPosts(){
+  
+  
+    function sortArray(array, sortKey, isMostPopular) {
+      function comparator(datum1, datum2) {
+        const val1 = datum1[sortKey];
+        const val2 = datum2[sortKey];
+        if (isMostPopular) {
+          return val1 < val2 ? -1 : val1 > val2 ? 1 : 0;
+        } else {
+          return val1 > val2 ? -1 : val1 < val2 ? 1 : 0;
+        }
+      }
+      // console.log(`sortArray with sortKey="${sortKey}" and isAscending=${isAscending}`);
+      let arrayCopy = [...array];
+      return arrayCopy.sort(comparator);
+    }
+   */
+  function filteredPosts() {
     const postsCopy = [];
-    
+
   }
+    
+  /* ---------------------- Sorting ---------------------- */
+
   function sortedPosts() {
     const postsCopy = [...posts];
     postsCopy.sort((datum1, datum2) => {
@@ -412,21 +472,21 @@ export default function HomeScreen() {
     });
     return postsCopy;
   }
-  
+
   function sendToFilter() {
     navigation.navigate('FilterScreen')
   }
 
 
   //console.log(JSON.stringify(posts));
-  
+
   //console.log("")
 
   return (
     <View style={styles.screen}>
       <View style={styles.header}>
         <View style={styles.headerTop}>
-          <Text>{signedInProps.filterTags}</Text>
+          <Text>{signedInProps.filtereTags}</Text>
           <TouchableOpacity onPress={() => sendToFilter()} style={styles.filter}>
             <Image source={require('../assets/filter.png')} style={styles.filterImage} />
           </TouchableOpacity>
@@ -453,29 +513,29 @@ export default function HomeScreen() {
           </View>
         </View>
       </View>
-        <FlatList
-          data={sortedPosts()}
-          keyExtractor={post => post.createdAt}
-          showsVerticalScrollIndicator={false}
-          refreshControl={
-            <RefreshControl
-              refreshing={gettingPosts}
-              onRefresh={handleRefresh}
-            />
-            }
-          renderItem={({ item }) => (
-            <Posts
-              datam={item}
-              Profiles={Profiles}
-            />
-          )}
-          // optimized using: https://reactnative.dev/docs/optimizing-flatlist-configuration
-          initialNumToRender={3}
-          maxToRenderPerBatch={5}
-          windowSize={7}
-          removeClippedSubviews
-          updateCellsBatchingPeriod={50}
-        />
+      <FlatList
+        data={sortedPosts()}
+        keyExtractor={post => post.createdAt}
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={gettingPosts}
+            onRefresh={handleRefresh}
+          />
+        }
+        renderItem={({ item }) => (
+          <Posts
+            datam={item}
+            Profiles={Profiles}
+          />
+        )}
+        // optimized using: https://reactnative.dev/docs/optimizing-flatlist-configuration
+        initialNumToRender={3}
+        maxToRenderPerBatch={5}
+        windowSize={7}
+        removeClippedSubviews
+        updateCellsBatchingPeriod={50}
+      />
     </View>
   );
 }

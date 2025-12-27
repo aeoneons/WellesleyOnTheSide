@@ -1,3 +1,29 @@
+/**
+ * PostScreen.js
+ *
+ * Authors: Jessalyn, Marie, Imara 
+ * Submission Date: 2025-12-28
+ *
+ * Purpose:
+ *   Render a single post in full detail
+ *   Display author info, caption, image, tags, timestamp, and vote count
+ *   Support upvoting/downvoting, deletion (author-only), and map navigation
+ *   Allow navigation to the author's profile
+ *
+ * Primary authorship:
+ *  Imara: initial layout and styling
+ *  Jessalyn: Firebase functionality (votes, delete, navigation)
+ *  Marie: styling refinements to match HomeScreen and improve readability
+ *
+ * Attribution (non-AI):
+ * - Navigation patterns referenced from Stack Navigation Example (CS317)
+ * - Firestore CRUD patterns adapted from course Firebase examples
+ *
+ * GenAI use:
+ * - ChatGPT (GPT-5.2): assisted with documentation and comment clarity
+ * 
+ */
+
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, Text, View, FlatList, Image,TouchableHighlight, TouchableOpacity} from 'react-native';
 import { SegmentedButtons } from 'react-native-paper'
@@ -19,33 +45,36 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Ionicons } from '@expo/vector-icons';
 
 /**
- * PostScreen allows users to see an individual post in its entirety, with the
- * full list of tags, larger view in general, and actual timestamp of the post
- * 
- * Written by Jessalyn, Imara, and Marie:
- *   - Imara did the initial styling
- *   - Jessalyn covered the functionality
- *   - Marie modified the styling to match the homescreen and look clearer/easier to read
- * 
- * @returns The PostScreen component
+ * PostScreen Component
+ *
+ * Displays a single post in its expanded form.
+ * Allows voting, deletion (if owner), navigation to map,
+ * and navigation to the author's profile.
+ *
+ * @returns {JSX.Element} PostScreen UI
  */
 
 export default function PostScreen() {
+     /* ---------------------- Navigation & Route ---------------------- */
     const route = useRoute()
     const navigation = useNavigation();
     const { post } = route.params;
-    const [postProf, setPostProf] = useState(null)
-    
-    const screenProps = useContext(StateContext);
-    const signedInProps = screenProps
-    const user = signedInProps.signedInUser
 
+    /* ---------------------- Global State ---------------------- */
+    const screenProps = useContext(StateContext);
+    const user = signedInProps.signedInUser
+    const signedInProps = screenProps
+
+    /* ---------------------- Local State ---------------------- */
+    const [postProf, setPostProf] = useState(null)
+    const [votes, setVotes] = useState(post.Vote);
+
+    /* ---------------------- Derived Data ---------------------- */
     const time = new Date(post.createdAt).toLocaleString();
     const tags = post.tags || [];
     const id = post.ID
 
-    const [votes, setVotes] = useState(post.Vote);
-
+    /* ---------------------- Vote State Helper ---------------------- */
     function checkVoteState(email) {
       const upVotes = post?.WhoVoted?.Up ?? [];
       const downVotes = post?.WhoVoted?.Down ?? [];
@@ -54,14 +83,15 @@ export default function PostScreen() {
       if (upVotes.includes(email)) return 'up';
       return null;
     }
-
     const [voteState, setVoteState] = useState(checkVoteState(user.email));
 
+    /* ---------------------- Location Check ---------------------- */
     const hasLocation =
       post.coords &&
       typeof post.coords.latitude === 'number' &&
       typeof post.coords.longitude === 'number';
 
+    /* ---------------------- Voting Handlers ---------------------- */
     async function handleUpPress() {
       const difference = await handleUp(post.ID, postProf.ProfilePicture, user);
       setVotes(prev => prev + difference);
@@ -78,6 +108,7 @@ export default function PostScreen() {
       else if (difference === 1) setVoteState(null);
     }
 
+    /* ---------------------- Map Navigation ---------------------- */
     function goToMap() {
       if (!hasLocation) return;
 
@@ -92,6 +123,7 @@ export default function PostScreen() {
       });
     }
 
+    /* ---------------------- Delete Post ---------------------- */
     async function handleDelete() {
       try {
         await deleteDoc(doc(db, "Posts", post.ID));
@@ -117,6 +149,7 @@ export default function PostScreen() {
       }
     }
 
+    /* ---------------------- Fetch Author Profile ---------------------- */
     async function getProfileURL(authorname) {
       const allProfileDocs = await getAllDocs('Profiles')
       const allProfileData = allProfileDocs.map((doc) => doc.data)
@@ -135,6 +168,7 @@ export default function PostScreen() {
       grab()
   }, [])
 
+    /* ---------------------- Profile Navigation ---------------------- */
     function sendToProfile() {
       if (!postProf) return;
 
@@ -145,6 +179,7 @@ export default function PostScreen() {
       }
     }
 
+    /* ---------------------- Render ---------------------- */
     return (
       <View style={{ flex: 1, backgroundColor: COLORS.lightLightGreen }}>
         {/* back button */}

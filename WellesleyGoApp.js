@@ -140,7 +140,8 @@ const RootStack = createNativeStackNavigator({
     FilterScreen: {
       screen: FilterScreen,
       options: {
-        headerShown: false
+        headerShown: false,
+        setFilters: () =>{}
       }
     },
     Leaderboard: {
@@ -176,16 +177,19 @@ const Navigation = createStaticNavigation(RootStack);
 export default function App() {
 
   //const filterProps =  { selectedFilters, userSelectedTags };
-  const [filteredTags, setFilteredTags] = []
+  const [filteredTags, setFilteredTags] = useState(["cats"]);
 
+  //setFilteredTags(["test"])
+  
   const [signedInUser, setSignedInUser] = useState(null);
   const signInUser = user => (setSignedInUser(user))
   const signOutUser = () => (setSignedInUser(null))
-
-
-  const signedInProps = { signedInUser, signInUser, signOutUser, filterTags};
-
   const filterTags = tags => (setFilteredTags(tags))
+
+
+
+  const signedInProps = { signedInUser, signInUser, signOutUser, filterTags, filteredTags,setFilteredTags};
+
   
   const [fontsLoaded] = useFonts({
     'PoppinsBold': require('./assets/fonts/poppins.bold.ttf'),
