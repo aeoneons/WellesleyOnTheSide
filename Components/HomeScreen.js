@@ -65,7 +65,7 @@ export default function HomeScreen() {
   const screenProps = useContext(StateContext);
   const signedInProps = screenProps
   const user = signedInProps.signedInUser
-  
+
 
   /* ---------------------- Local State ---------------------- */
   const [profileData, setProfileData] = useState({})
@@ -74,7 +74,7 @@ export default function HomeScreen() {
   const [Profiles, setProfiles] = useState({})
   const [sortMode, setSortMode] = useState("Newest"); //other option is sorting by "Most Popular"
   const [userVotes, setUserVotes] = useState({});
-   const [filters, setfilters] = useState([]);
+  const [filters, setfilters] = useState([]);
 
 
 
@@ -454,10 +454,23 @@ export default function HomeScreen() {
     }
    */
   function filteredPosts() {
-    const postsCopy = [];
-
-  }
+    const filteredTags = [...signedInProps.filteredTags];
+    const postFilterCopy = [...posts];
+    console.log(`FILTEREDTAGSS ${filteredTags}`);
+    const returnValue = [];
+    filteredTags.forEach((elt) => {
+      postFilterCopy.map((post) => {
+        if (post.tags.includes(elt)) {
+          console.log(`POSTTAGSS ${post.tags.includes(elt)}`);
+          returnValue.push(post);
+        }
+      })
+    })
+    console.log(`PostFIltercoppy ${JSON.stringify(returnValue[0])}`);
+    return returnValue;
     
+  }
+  //console.log(`These are the filterd posts ${filteredPosts}`)
   /* ---------------------- Sorting ---------------------- */
 
   function sortedPosts() {
@@ -486,7 +499,7 @@ export default function HomeScreen() {
     <View style={styles.screen}>
       <View style={styles.header}>
         <View style={styles.headerTop}>
-          <Text>{signedInProps.filtereTags}</Text>
+
           <TouchableOpacity onPress={() => sendToFilter()} style={styles.filter}>
             <Image source={require('../assets/filter.png')} style={styles.filterImage} />
           </TouchableOpacity>
@@ -514,7 +527,7 @@ export default function HomeScreen() {
         </View>
       </View>
       <FlatList
-        data={sortedPosts()}
+        data={ signedInProps.filteredTags.length === 0 ? sortedPosts(): filteredPosts()}
         keyExtractor={post => post.createdAt}
         showsVerticalScrollIndicator={false}
         refreshControl={

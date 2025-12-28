@@ -177,7 +177,7 @@ const Navigation = createStaticNavigation(RootStack);
 export default function App() {
 
   //const filterProps =  { selectedFilters, userSelectedTags };
-  const [filteredTags, setFilteredTags] = useState(["cats"]);
+  const [filteredTags, setFilteredTags] = useState([]);
 
   //setFilteredTags(["test"])
   
