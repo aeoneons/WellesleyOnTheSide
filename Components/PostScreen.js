@@ -43,7 +43,8 @@ import { getAllDocs } from '../firebaseInit-nonPersistentAuth.js';
 import { handleDown, handleUp } from './HandleVoting.js';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Ionicons } from '@expo/vector-icons';
-
+import { db } from '../firebaseInit-nonPersistentAuth.js';
+import { Alert } from 'react-native';
 /**
  * PostScreen Component
  *
@@ -62,8 +63,9 @@ export default function PostScreen() {
 
     /* ---------------------- Global State ---------------------- */
     const screenProps = useContext(StateContext);
-    const user = signedInProps.signedInUser
     const signedInProps = screenProps
+    const user = signedInProps.signedInUser
+    
 
     /* ---------------------- Local State ---------------------- */
     const [postProf, setPostProf] = useState(null)
@@ -117,9 +119,9 @@ export default function PostScreen() {
         longitude: Number(post.coords.longitude),
       };
 
-      navigation.navigate('AeMap', {
-        focusLocation,
-        focusPostId: post.ID,
+      navigation.navigate('WellesleyGO', {
+       screen: 'AeMap',
+       params:{ focusLocation: focusLocation, focusPostId: post.ID,}
       });
     }
 
@@ -224,7 +226,21 @@ export default function PostScreen() {
                 )}
 
                 {post.authorUID === user.uid && (
-                  <TouchableOpacity onPress={handleDelete}>
+                  <TouchableOpacity onPress={() => {
+                  Alert.alert(
+                    "Delete?",
+                    "Deleted Posts are not recoverable.",
+                    [
+                      {
+                        text: "Cancel",
+                        style: "cancel",
+                      },
+                      {
+                        text: "Delete",
+                        style: "destructive",
+                        onPress: () => handleDelete(),
+                      },
+                    ]);}}>
                     <MaterialCommunityIcons
                       name="trash-can-outline"
                       size={28}

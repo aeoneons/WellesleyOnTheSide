@@ -181,7 +181,7 @@ export default function SettingScreen() {
         <TextInput
             value={newUsername}
             onChangeText={setNewUsername}
-            placeholder="Enter a new username..."
+            placeholder= {profileData.UserName}
             style={{
             backgroundColor: '#f6f6f6',
             }}
@@ -201,7 +201,7 @@ export default function SettingScreen() {
         <TextInput
             value={newBio}
             onChangeText={setNewBio}
-            placeholder="Enter a new bio..."
+            placeholder= {profileData.Summary}
             multiline
             style={{
             backgroundColor: '#f6f6f6',

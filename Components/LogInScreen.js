@@ -141,7 +141,7 @@ export default function LogIn() {
             Posts: [],
             ProfilePicture: user.email,
             Summary: '',
-            UserName: `user${user.uid}`,
+            UserName: user.displayName || 'New User',
             TotalUp: 0,
             PhotoURL: "https://firebasestorage.googleapis.com/v0/b/wellesleygo-c52d1.firebasestorage.app/o/posts%2F-1.jpg?alt=media&token=eaee64eb-6801-41e7-8c96-cd428aee9a75"
             }
@@ -213,16 +213,20 @@ export default function LogIn() {
   );
 
   const AuthButtons = () => (
+    <View>
       <View style={styles.buttonHolder}>
         <RNPButton 
            title='Sign In' 
            onPress={signInUserEmailPassword}
         />
-        <RNPButton 
+      </View>
+      <Text 
            title='Sign Up' 
            onPress={() => navigation.navigate('NewUser')}
-        />
-      </View>
+      >
+      Don't have an account? Sign Up
+      </Text>
+    </View>
   );
 
   const ErrorMsg = () => (  
