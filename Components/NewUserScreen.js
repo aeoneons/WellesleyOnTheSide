@@ -95,12 +95,7 @@ export default function NewUser() {
       console.log(`signUpUserEmailPassword for email '${email}' succeeded but still needs verification; user object is ${JSON.stringify(user)}`);
       // Send verification email
       await sendEmailVerification(user);
-      displayErrorMsg(`signUp: a verification email has been sent to ${user.email}. You will not be able to sign in to this account until you click on the verification link in that email.`);
-      // Don't clear email/password inputs, because likely to sign *in* with them. 
-
-
-    
-         
+      displayErrorMsg(`signUp: a verification email has been sent to ${user.email}. You will not be able to sign in to this account until you click on the verification link in that email.`);         
         
 
     } catch (error) {
