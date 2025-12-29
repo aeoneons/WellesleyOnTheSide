@@ -1,3 +1,25 @@
+/**
+ * ProfileScreen.js
+ * 
+ * Authors: Marie, Jessalyn, Imara 
+ * Submission Date: 2025-12-28
+ * 
+ * Purpose:
+ * This screen allows the user to view their own profile, with their username, bio,
+ * profile picture, leaderboard rankings, and posts. Users can view the leaderboard,
+ * their own animal collection, edit their profile, or log out from this screen.
+ * 
+ * Written by Marie, Imara, Jessalyn:
+*   - Imara did the styling
+*   - Marie wrote the function that connects the post state to the database, 
+*     organized the posts as a grid + made them clickable, added leaderboard 
+*     rankings and leaderboard/animal buttons, and fixed an issue with the logout 
+*     button
+*   - Jessalyn did the rest
+ * 
+ * @returns The ProfileScreen Component
+ */
+
 import { Text, View, Alert } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useContext, useState, useEffect } from 'react';
@@ -109,7 +131,7 @@ export default function ProfileScreen() {
 
       setUserPosts(userposts.map((thing) => thing.data()))
       setProfileData(snap.data());
-  });
+  }, [user]);
 
   return unsub;
   }, []);

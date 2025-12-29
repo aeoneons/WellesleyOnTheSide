@@ -1,3 +1,18 @@
+/**
+ * AnimalCollection.js
+ * 
+ * Author: Marie
+ * Submission: 12/28/25
+ *
+ * This screen displays a user's "animal collection", which is a grouped view 
+ * of all animal-tagged posts made by a user, organized by animal type. The 
+ * screen updates in real time using onSnapshot, so that the collection
+ * automatically updates when posts are added or removed.
+ * 
+ * GenAI use:
+ * - ChatGPT (GPT-5.2): assisted with debugging and tag code
+ */
+
 import { View, Text, TouchableOpacity, FlatList } from 'react-native';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
@@ -44,16 +59,18 @@ export default function AnimalCollection() {
   }
 
   useEffect(() => {
-    if (!user) return;
+    if (!email) return;
 
     const profileRef = doc(db, 'Profiles', email);
 
     const unsub = onSnapshot(profileRef, async (snap) => {
+      if (!snap.exists()) return;
+
       const postIds = snap.data()?.Posts || [];
       const posts = await getPosts(postIds);
 
       const tagMap = {};
-      let postCount = posts.length;
+      const postCount = posts.length;
 
       posts.forEach(post => {
         (post.tags || []).forEach(rawTag => {
@@ -61,12 +78,10 @@ export default function AnimalCollection() {
           // skip non-animal tags
           if (!animalTags.includes(tag)) return;
 
-          if (!tagMap[tag]) {
-            tagMap[tag] = [];
-          }
+          if (!tagMap[tag]) tagMap[tag] = [];
 
           tagMap[tag].push({
-            post: post,
+            post,
             id: post.ID,
             uri: post.photoURL,
           });
@@ -85,8 +100,8 @@ export default function AnimalCollection() {
       setTotalAnimals(groupedData.length);
     });
 
-    return unsub;
-  }, []);
+    return () => unsub();
+  }, [email]);
 
   return (
     <View style={{ flex: 1, backgroundColor: COLORS.lightGreen }}>

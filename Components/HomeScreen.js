@@ -19,7 +19,7 @@
  *
  * Primary authorship:
  * - Imara: Filtering logic and styling
- * - Marie: Firebase post fetching, deletion logic, timeAgo utility, map markers
+ * - Marie: Firebase post fetching, deletion logic, timeAgo utility, map markers, styling modifications
  * - Jessalyn: overall component structure, navigation, remaining logic and everything else
  *
  * Attribution (non-AI):

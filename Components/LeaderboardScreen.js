@@ -1,3 +1,19 @@
+/**
+ * LeaderboardScreen.js
+ * 
+ * Author: Marie
+ * Submission: 12/28/25
+ *
+ * This screen shows a real-time leaderboard of users, ranked by total number
+ * of upvotes or total number of animals. It uses Firestore's onSnapshot to 
+ * live-update the leaderboard whenever the database changes without having 
+ * to manually refresh. It also uses a 'mode' state variable which determines 
+ * how the leaderboard is ranked and displayed.
+ *
+ * GenAI use:
+ * - ChatGPT (GPT-5.2): assisted with debugging
+ */
+
 import { View, Text, ScrollView } from 'react-native';
 import styles, { COLORS } from '../styles';
 import { useEffect, useState } from 'react';
@@ -8,24 +24,17 @@ import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 
-/**
- * The Leaderboard Screen shows you the ranking of all users. You can choose to view 
- * the rankings based on total number of upvotes across each user's posts, or total number
- * of animals (unique animal tags) that each user has posted. You can go to the 
- * 
- * Written by Marie
- * 
- * @returns The LeaderboardScreen component
- */
-
 export default function LeaderboardScreen() {
   const [leaderboard, setLeaderboard] = useState([]);
   const navigation = useNavigation();
+    const [mode, setMode] = useState('likes');
 
   useEffect(() => {
+    const field = mode === 'likes' ? 'TotalUp' : 'TotalAnimals';
+
     const q = query(
       collection(db, 'Profiles'),
-      orderBy('TotalUp', 'desc')
+      orderBy(field, 'desc')
     );
 
     const unsubscribe = onSnapshot(q, snapshot => {
@@ -33,12 +42,11 @@ export default function LeaderboardScreen() {
         id: doc.id,
         ...doc.data(),
       }));
-
       setLeaderboard(users);
     });
 
     return unsubscribe;
-  }, []);
+  }, [mode]);
 
   function goToProfile(user) {
     const currentUsername = auth.currentUser?.displayName;
@@ -74,6 +82,41 @@ export default function LeaderboardScreen() {
         >
           Leaderboard
         </Text>
+
+        
+        <View
+          style={{
+            flexDirection: 'row',
+            backgroundColor: COLORS.lightLightGreen,
+            borderRadius: 20,
+            padding: 6,
+            marginBottom: 20,
+          }}
+        >
+          <TouchableOpacity
+            onPress={() => setMode('likes')}
+            style={{
+              paddingVertical: 8,
+              paddingHorizontal: 16,
+              borderRadius: 16,
+              backgroundColor: mode === 'likes' ? COLORS.yellow : 'transparent',
+            }}
+          >
+            <Text style={{ fontFamily: 'PoppinsBold' }}>Total Likes</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={() => setMode('animals')}
+            style={{
+              paddingVertical: 8,
+              paddingHorizontal: 16,
+              borderRadius: 16,
+              backgroundColor: mode === 'animals' ? COLORS.yellow : 'transparent',
+            }}
+          >
+            <Text style={{ fontFamily: 'PoppinsBold' }}>Total Animals</Text>
+          </TouchableOpacity>
+        </View>
 
         {/* podium */}
         {leaderboard.length >= 3 && (
@@ -162,7 +205,7 @@ export default function LeaderboardScreen() {
               >
                 @{leaderboard[1].UserName}
               </Text>
-              <Text style={styles.podiumLikes}>{leaderboard[1].TotalUp} likes</Text>
+              <Text style={styles.podiumLikes}>{mode === 'likes' ? `${leaderboard[1].TotalUp} likes` : `${leaderboard[1].TotalAnimals} animals`}</Text>
             </View>
 
             {/* 1st place */}
@@ -175,7 +218,8 @@ export default function LeaderboardScreen() {
               >
                 @{leaderboard[0].UserName}
               </Text>
-              <Text style={styles.podiumLikes}>{leaderboard[0].TotalUp} likes</Text>
+              <Text style={styles.podiumLikes}>{mode === 'likes' ? `${leaderboard[0].TotalUp} likes`
+              : `${leaderboard[0].TotalAnimals} animals`}</Text>
             </View>
 
             {/* 3rd place */}
@@ -188,7 +232,8 @@ export default function LeaderboardScreen() {
               >
                 @{leaderboard[2].UserName}
               </Text>
-              <Text style={styles.podiumLikes}>{leaderboard[2].TotalUp} likes</Text>
+              <Text style={styles.podiumLikes}>{mode === 'likes' ? `${leaderboard[2].TotalUp} likes`
+              : `${leaderboard[2].TotalAnimals} animals`}</Text>
             </View>
           </View>
           </View>
@@ -258,7 +303,9 @@ export default function LeaderboardScreen() {
                     color: COLORS.yellow,
                   }}
                 >
-                  {user.TotalUp} likes
+                  {mode === 'likes'
+                    ? `${user.TotalUp} likes`
+                    : `${user.TotalAnimals} animals`}
                 </Text>
               </TouchableOpacity>
             );

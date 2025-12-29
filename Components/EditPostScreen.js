@@ -1,20 +1,10 @@
-import { View, TextInput, Text, TouchableOpacity, Switch } from 'react-native';
-import { useNavigation, useRoute } from '@react-navigation/native';
-import { useState, useContext, useEffect } from "react";
-import StateContext from './StateContext';
-
-import { doc, setDoc, runTransaction } from "firebase/firestore";
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
-import { storage, db } from "../firebaseConfig";
-import { getDocFromBase, getAllDocs } from '../firebaseInit-nonPersistentAuth';
-import * as Location from 'expo-location';
-import { MultipleSelectList } from 'react-native-dropdown-select-list';
-import { ScrollView, KeyboardAvoidingView } from 'react-native';
-import { Image } from 'expo-image';
-import styles, { COLORS } from '../styles.js';
-import { Alert } from 'react-native';
-  
 /**
+ * EditPostScreen.js
+ * 
+ * Authors: Marie, Jessalyn, Imara 
+ * Submission Date: 2025-12-28
+ * 
+ * Purpose:
  * The screen the user is taken to after taking a photo/uploading a photo from the
  * GenTakePhotoScreen. Allows the user to add a caption, add tags, share their current
  * location so that their post appears with a marker icon (which takes users to the spot
@@ -30,6 +20,22 @@ import { Alert } from 'react-native';
  * 
  * @returns The EditPostScreenComponent
  */
+
+import { View, TextInput, Text, TouchableOpacity, Switch } from 'react-native';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import { useState, useContext, useEffect } from "react";
+import StateContext from './StateContext';
+
+import { doc, setDoc, runTransaction } from "firebase/firestore";
+import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { storage, db } from "../firebaseConfig";
+import { getDocFromBase, getAllDocs } from '../firebaseInit-nonPersistentAuth';
+import * as Location from 'expo-location';
+import { MultipleSelectList } from 'react-native-dropdown-select-list';
+import { ScrollView, KeyboardAvoidingView } from 'react-native';
+import { Image } from 'expo-image';
+import styles, { COLORS } from '../styles.js';
+import { Alert } from 'react-native';
 
 export default function EditPostScreen() {
   const [profileData, setProfileData] = useState({});
@@ -194,6 +200,9 @@ export default function EditPostScreen() {
           placeholder="Enter a caption..."
           value={Caption}
           onChangeText={setCaption}
+          autoCapitalize='none'
+          autoCorrect={false}
+          autoComplete='off'
           style={{
             marginTop:20,
             marginBottom:15,
@@ -240,7 +249,7 @@ export default function EditPostScreen() {
       </View>
 
       <View style={{ flexDirection:'row', alignItems:'center', marginTop:16 }}>
-        <Text style={{marginLeft: 5, marginRight:20, fontSize: '20', fontFamily: 'PoppinsBold', color: 'white'}}>Share current location?</Text>
+        <Text style={{marginLeft: 5, marginRight:20, fontSize: 20, fontFamily: 'PoppinsBold', color: 'white'}}>Share current location?</Text>
         <Switch value={locationPublic} onValueChange={setLocationPublic} />
       </View>
 
@@ -279,7 +288,7 @@ export default function EditPostScreen() {
             alignItems:'center',
           }}
         >
-          <Text style={{ color:'white', fontFamily:'PoppinsBold', fontSize: '20'}}>Cancel</Text>
+          <Text style={{ color:'white', fontFamily:'PoppinsBold', fontSize: 20}}>Cancel</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -295,7 +304,7 @@ export default function EditPostScreen() {
             alignItems:'center',
           }}
         >
-          <Text style={{ color:'black', fontFamily:'PoppinsBold', fontSize: '20'}}>
+          <Text style={{ color:'black', fontFamily:'PoppinsBold', fontSize: 20}}>
             {posting ? "Posting... " : "Post" }
           </Text>
         </TouchableOpacity>

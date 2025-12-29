@@ -175,6 +175,7 @@ export default function NewUser() {
       </View>
       <Text
           onPress={() => navigator.pop()}
+          style={{color: 'white', marginTop: 20}}
         >
       Already have an account? Sign In
       </Text>
