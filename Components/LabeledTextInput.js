@@ -1,3 +1,22 @@
+/**
+ * LabeledTextInput.js
+ *
+ * Author: Adapted by project team
+ * Submission Date: 2025-12-29
+ * 
+ * Purpose:
+ * - Provide a reusable, styled text input component with a visible label
+ * - Standardize form inputs across the app (e.g., captions, usernames, filters)
+ *
+ * Primary authorship:
+ * - Original component by Franklyn Turbak (CS317 SimplerChatAppF25)
+ * - Minor adaptations and styling adjustments adapted by Jessalyn and Marie
+ *
+ * Attribution (non-AI):
+ * - Adapted from:
+ *   https://github.com/wellesley-cs317-f25/SimplerChatAppF25/blob/pscreenDbRealtime/components/LabeledTextInput.js
+ *
+ */
 import { Text, TextInput, View } from 'react-native';
 import styles from '../styles';
 

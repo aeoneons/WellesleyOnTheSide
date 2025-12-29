@@ -24,6 +24,14 @@ import StateContext from './StateContext';
 import { db } from '../firebaseConfig';
 import { useRoute } from '@react-navigation/native';
 
+/**
+ * List of valid animal tags.
+ *
+ * Used to:
+ * - Filter post tags down to animal-related tags only
+ * - Normalize and group posts in the AnimalCollection screen
+ *
+ */
 export const animalTags = [
     'dog','cat','squirrel','turkey','rabbit','hawk',
     'duck','beaver','groundhog','goose','sheep',
@@ -34,17 +42,55 @@ export const animalTags = [
     'bee','firefly','ladybug','cicada','coyote','other',
   ];
 
+/**
+ * AnimalCollection component.
+ *
+ * Displays a user's animal-related posts grouped by animal type.
+ * Each animal section shows thumbnails of posts tagged with that animal.
+ *
+ * Data behavior:
+ * - Subscribes to the user's Profile document in Firestore
+ * - Fetches all posts listed in the user's Posts array
+ * - Groups posts by animal tag (based on animalTags)
+ *
+ * Navigation behavior:
+ * - Back arrow returns to previous screen
+ * - Tapping an image navigates to PostScreen for that post
+ *
+ * @returns {JSX.Element} Rendered Animal Collection screen
+ */
+
 export default function AnimalCollection() {
   const navigation = useNavigation();
+
+  /* ---------------------- State & Context ---------------------- */
+
+  /** Grouped animal data: [{ tag, posts[] }] */
   const [data, setData] = useState([]);
+
+  /** Total number of posts by the user */
   const [totalPosts, setTotalPosts] = useState(0);
+
+  /** Total number of distinct animals collected */
   const [totalAnimals, setTotalAnimals] = useState(0);
+
+  /** Signed-in user (fallback if viewing own collection) */
   const screenProps = useContext(StateContext);
   const user = screenProps.signedInUser;
+
+  /** Optional route params for viewing another user's collection */
   const route = useRoute();
   const username = route.params?.username ?? '--';
   const email = route.params?.email ?? user.email;
 
+  /* ---------------------- Firestore Helpers ---------------------- */
+
+  /**
+   * Fetch full post documents given an array of post IDs.
+   *
+   * @param {string[]} postIds Array of Firestore post document IDs
+   * @returns {Promise<Object[]>} Resolved array of post objects
+   */
   async function getPosts(postIds) {
     const posts = postIds.map(async (id) => {
       const postRef = doc(db, 'Posts', id);
@@ -58,6 +104,16 @@ export default function AnimalCollection() {
     return Promise.all(posts);
   }
 
+  /* ---------------------- Firestore Subscription ---------------------- */
+
+  /**
+   * Subscribe to the user's Profile document.
+   *
+   * Whenever the user's Posts array changes:
+   * - Fetch all corresponding post documents
+   * - Group posts by animal tag
+   * - Update counts and grouped display data
+   */
   useEffect(() => {
     if (!email) return;
 
@@ -103,6 +159,7 @@ export default function AnimalCollection() {
     return () => unsub();
   }, [email]);
 
+  /* ---------------------- Render ---------------------- */
   return (
     <View style={{ flex: 1, backgroundColor: COLORS.lightGreen }}>
       {/* header */}

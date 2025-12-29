@@ -17,7 +17,7 @@
 *     button
 *   - Jessalyn did the rest
  * 
- * @returns The ProfileScreen Component
+ * @returns {JSX.Element} Rendered ProfileScreen component
  */
 
 import { Text, View, Alert } from 'react-native';
@@ -36,16 +36,15 @@ import { Image } from 'expo-image';
 import { animalTags } from './AnimalCollection';
 
 
-
-
-//Written by Jessalyn, Marie and Imara
-//Imara did the styling
-// Marie wrote the function that connects the post state to the database, 
-// organized the posts as a grid + made them clickable, 
-// added leaderboard rankings and leaderboard/animal buttons, 
-// and fixed an issue with the logout button
-//Jessalyn did the rest
-
+/**
+ * computeAnimalSet
+ *
+ * Computes the unique set of animal tags from an array of posts.
+ *
+ * @param {Array<Object>} posts - Array of post objects, each containing a 'tags' array
+ * @returns {Array<string>} Unique animal tags found in posts, normalized to lowercase
+ *
+ */
 export function computeAnimalSet(posts) {
       const set = new Set();
 
@@ -61,16 +60,50 @@ export function computeAnimalSet(posts) {
       return Array.from(set);
     }
 
+
+/**
+ * ProfileScreen component
+ *
+ * Displays the signed-in user's profile and provides navigation to leaderboard,
+ * animal collection, edit profile, settings, individual post screens, and logout.
+ *
+ * State:
+ * - profileData: user's profile information from Firestore
+ * - userPosts: array of user's posts fetched from Firestore
+ * - likeRank: user's leaderboard rank based on total likes
+ * - animalRank: user's leaderboard rank based on total animals
+ *
+ * Firestore usage:
+ * - Subscribes to 'Profiles/{user.email}' for real-time updates
+ * - Updates 'AnimalSet' and 'TotalAnimals' in Firestore if new animals are detected
+ * - Subscribes to full 'Profiles' collection to compute leaderboard rankings
+ *
+ * Navigation:
+ * - Navigates to 'AddSettings', 'Leaderboard', 'Animals', 'PostScreen', 'LogIn'
+ *
+ * @returns {JSX.Element} ProfileScreen UI
+ */
 export default function ProfileScreen() {
   const navigation = useNavigation()
+  // Profile and posts state
   const [profileData, setProfileData] = useState({})
   const screenProps = useContext(StateContext);
   const signedInProps = screenProps
+
+  // Retrieve signed-in user from global StateContext
   const user = signedInProps.signedInUser
   const [userPosts, setUserPosts] = useState([]);
   const [likeRank, setLikeRank] = useState(null);
   const [animalRank, setAnimalRank] = useState(null);
 
+   /**
+   * getPosts
+   *
+   * Fetches post documents from Firestore by an array of post IDs.
+   *
+   * @param {Array<string>} postIds - Array of Firestore post document IDs
+   * @returns {Promise<Array<Object>>} Array of Firestore document snapshots
+   */
   async function getPosts(postIds) {
       const posts = postIds.map(async (id) => 
       {
@@ -108,6 +141,17 @@ export default function ProfileScreen() {
 //   return unsub;
 // }, []);
 
+  /**
+   * useEffect: Subscribe to profile updates and fetch posts
+   *
+   * Behavior:
+   * - Listens to Firestore 'Profiles/{user.email}' document
+   * - Fetches user's posts based on IDs in the profile
+   * - Computes user's animal set and updates Firestore if changed
+   * - Updates component state: profileData and userPosts
+   *
+   * Dependencies: [user]
+   */
   useEffect(() => {
     if (!user) return; // wait until user is loaded
 
@@ -118,6 +162,8 @@ export default function ProfileScreen() {
       const userposts = await getPosts(postids)
       const animalSet = computeAnimalSet(userposts.map(p => p.data()));
       const existingAnimals = snap.data().AnimalSet || [];
+
+      // Update Firestore if animal set changed
       const changed =
         existingAnimals.length !== animalSet.length ||
         !existingAnimals.every(a => animalSet.includes(a));
@@ -136,7 +182,16 @@ export default function ProfileScreen() {
   return unsub;
   }, []);
   
-  // calculate like+animal rankings
+  /**
+   * useEffect: Calculate leaderboard rankings
+   *
+   * Behavior:
+   * - Subscribes to all profiles ordered by TotalUp (likes) and TotalAnimals
+   * - Determines signed-in user's rank in each category
+   * - Updates likeRank and animalRank state
+   *
+   * Dependencies: [profileData]
+   */
   useEffect(() => {
     if (!auth.currentUser?.displayName) return;
     const q = query(
@@ -171,6 +226,11 @@ export default function ProfileScreen() {
     };
   }, [profileData]);
 
+  /**
+   * logOut
+   *
+   * Signs the user out using Firebase Auth and resets navigation to LogIn screen
+   */
   async function logOut() {
     await signOut(auth);
 
@@ -179,8 +239,8 @@ export default function ProfileScreen() {
       routes: [{ name: 'LogIn' }],
     });
   }
-
-
+  
+// ------------------- Render -------------------
 return (
   <ScrollView style={{ flex: 1, width: '100%',  backgroundColor: COLORS.lightGreen }} contentContainerStyle={{ alignItems: 'center', paddingBottom: 40}}>
     

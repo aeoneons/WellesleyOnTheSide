@@ -5,16 +5,25 @@
  * Submission Date: 2025-12-28
  * 
  * Purpose:
- * This screen allows the user to edit their own profile: their username, bio,
- * and/or profile picture. Users may elect to edit one or all of these values,
- * and the changes will be updated on their profile screen.
+ * - Allows users to edit their profile information: username, bio, and profile picture.
+ * - Users can change one, multiple, or all fields at once.
+ * - Changes are saved to Firestore and immediately reflected in the user's profile.
+ * - Updates author names on existing posts if the username is changed.
+ *
+ * Primary authorship:
+ * - Jessalyn: Base component structure and logic
+ * - Marie: Styling and selective updating of username, bio, or profile picture
+ *
+ * Features:
+ * - Image picker integration for updating profile picture
+ * - Username uniqueness check
+ * - Updates Firestore document for profile and existing posts
+ * - Keyboard handling with KeyboardAvoidingView
+ *
+ * GenAI use:
+ * - ChatGPT (GPT-5.2): assisted with documentation
  * 
- * Written by Jessalyn and Marie:
- *  - Jessalyn did most of the base code
- *  - Marie did the styling, and added the ability to change only the username/bio/profilepic
- *    instead of changing everything all at once
- * 
- * @returns The SettingsScreen Component
+ * @returns {JSX.Element} Rendered SettingsScreen component
  */
 
 import { StatusBar } from 'expo-status-bar';
@@ -38,37 +47,98 @@ import styles, { COLORS } from '../styles.js';
 import { TouchableOpacity } from 'react-native';
 import { KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 
+/**
+ * SettingsScreen Component
+ *
+ * Displays a screen allowing the user to edit their profile:
+ * - Profile picture
+ * - Username
+ * - Bio
+ *
+ * State:
+ * - newUsername: string storing the new username input
+ * - newBio: string storing the new bio input
+ * - newPhoto: string (URI) for the newly selected profile picture
+ * - profileData: current profile data fetched from Firestore
+ *
+ * Context:
+ * - signedInUser: retrieved from StateContext, represents currently authenticated user
+ *
+ * Firestore usage:
+ * - Fetches profile document ('Profiles/{user.email}')
+ * - Updates profile document with new username, bio, and/or photo
+ * - Updates author names in existing posts if username changes
+ *
+ * Image handling:
+ * - Uses Expo ImagePicker to select an image from the device
+ * - Uploads selected image to Firebase Storage and retrieves download URL
+ *
+ * @returns {JSX.Element} SettingsScreen UI
+ */
 export default function SettingScreen() {
     const [newUsername, setNewUsername] = useState('');
     const [newBio, setNewBio] = useState('');
     const [newPhoto, setNewPhoto] = useState(null)
     const navigation = useNavigation()
     const [profileData, setProfileData] = useState({})
-
+    // Retrieve signed-in user from global StateContext
     const screenProps = useContext(StateContext);
     const signedInProps = screenProps
     const user = signedInProps.signedInUser
 
-
+    /**
+     * getProfileData
+     *
+     * Fetches the profile document from Firestore and stores it in state
+     */
     async function getProfileData() {
         const profile = await getDocFromBase('Profiles', user.email)
         setProfileData(profile)
     }
 
+    /**
+     * changeName
+     *
+     * Updates the author field of a single post in Firestore
+     *
+     * @param {string} postID - ID of the post to update
+     * @param {string} username - New username to set as Author
+     */
     async function changeName(postID, username) {
         const postRef = doc(db, 'Posts', postID)
         await setDoc(postRef, {Author: username}, {merge: true})
     }
 
+    /**
+     * changeOldPostName
+     *
+     * Updates all existing posts authored by the user with a new username
+     *
+     * @param {string} username - New username to set on all posts
+     */
     async function changeOldPostName(username) {
         const needToChange = profileData.Posts
         needToChange.forEach((post) => changeName(post, username))
     }
 
+    /**
+     * useEffect: Fetch profile data on mount
+     */
     useEffect(() => {
         getProfileData()
       }, []);
 
+    
+
+    /**
+     * handleSave
+     *
+     * Saves changes to Firestore:
+     * - Updates username, bio, and optionally profile picture
+     * - Checks for username uniqueness
+     * - Updates author field on existing posts if username changes
+     * - Navigates back to previous screen on success
+     */
     async function handleSave() {
         const allDocs = await getAllDocs('Profiles')
         const userNameData = allDocs.map((doc) => doc.data).map((data) => data.UserName)
@@ -111,6 +181,12 @@ export default function SettingScreen() {
         navigation.goBack()
     }
 
+    /**
+     * pickImage
+     *
+     * Opens device image library for the user to select a new profile picture
+     * Stores the local URI in state
+     */
     const pickImage = async () => {
         
         let result = await ImagePicker.launchImageLibraryAsync({
@@ -123,6 +199,8 @@ export default function SettingScreen() {
           setNewPhoto(result.assets[0].uri)
         }
       };
+
+// ------------------- Render -------------------
 
   return (
     <KeyboardAvoidingView

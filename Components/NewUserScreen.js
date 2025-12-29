@@ -1,5 +1,34 @@
-//import { StatusBar } from 'expo-status-bar';
-//import { StyleSheet, Text, View } from 'react-native';
+/**
+ * NewUser.js
+ *
+ * Author: Jessalyn
+ * Submission Date: 2025-12-29
+ *
+ * Purpose:
+ * - Renders a new user signup screen with inputs for email, password, and username
+ * - Validate email and password before signup
+ * - Creatse a new user in Firebase Authentication with email/password
+ * - Send verification email to the user before allowing sign-in
+ * - Automatically updates the user profile in Firebase with displayName and photoURL
+ * - Provide modular input components and error message display
+ *
+ * Primary authorship:
+ * - Majority of this file written by Jessalyn (styling, Firebase integration, signup logic)
+ *
+ * Attribution (non-AI):
+ * - Component structure and input handling adapted from Franklyn Turbak’s SignInOutPScreen (SimplerChatAppF25)
+ *   https://github.com/wellesley-cs317-f25/SimplerChatAppF25/blob/pscreenDbRealtime/components/SignInOutPScreen.js
+ * - KeyboardAvoidingView pattern referenced from React Native docs and freeCodeCamp tutorial:
+ *   https://reactnative.dev/docs/keyboardavoidingview
+ *   https://www.freecodecamp.org/news/how-to-make-your-react-native-app-respond-gracefully-when-the-keyboard-pops-up-7442c1535580/
+ *
+ * Notes:
+ * - emailInput, passwordInput, and usernameInput are “component-like functions” to avoid the React Native
+ *   keyboard-closing issue described in:
+ *   https://stackoverflow.com/questions/59891992/keyboard-dismisses-while-typing-textinput-in-nested-functional-component-react-n
+ * - signUpPane wraps inputs and buttons in a KeyboardAvoidingView to prevent keyboard from covering text inputs.
+ */
+
 import { getAllDocs } from '../firebaseInit-nonPersistentAuth.js';
 import { useState, useEffect } from 'react';
 import { KeyboardAvoidingView, Text, TextInput, View, Image } from 'react-native';
@@ -25,10 +54,6 @@ import { // for email/password signup (registration):
           } from "firebase/auth";
 import { useNavigation } from '@react-navigation/native';
   
-
-//Adapted from https://github.com/wellesley-cs317-f25/SimplerChatAppF25/blob/pscreenDbRealtime/components/SignInOutPScreen.js written by Franklyn Turbak
-//Jessalyn connected this to the firebase database when the user creates an account
-//Jessalyn did the styling
 export default function NewUser() {
   navigator = useNavigation();
   const [email, setEmail] = useState(''); 

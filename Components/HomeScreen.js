@@ -2,7 +2,7 @@
  * HomeScreen.js
  *
  * Authors: Jessalyn, Marie, Imara 
- * Submission Date: 2025-12-28
+ * Submission Date: 2025-12-29
  *
  * Purpose:
  *  Render the main home feed displaying all posts
@@ -46,7 +46,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { Alert } from 'react-native';
 
-// ---------------------- Home Screen Component ----------------------
+/* ---------------------- Home Screen Component ----------------------*/
 
 /**
  * HomeScreen Component
@@ -424,50 +424,7 @@ export default function HomeScreen() {
     )
   }
 
-  /* function sortByTime(){
-        //const sortedPosts = [...posts].sort((a,b)=> a.time.)
-        return(
-          <FlatList
-            data = {posts}
-            keyExtractor={post => post.id}
-            showsVerticalScrollIndicator={false}
-            renderItem={(post) => <Posts datam={post.item}> </Posts>} 
-          />
-        )
-       
-
-  }
-  function sortByPopularity(){
-     const sortedPosts = [...posts].sort((a,b)=> b.time - a.time);
-      setPopSortedPosts(sortedPosts);
-        
-   } */
-
-  /*   function handleChangeSortMode(event) {
-      console.log(`What is Event Target Value? ${Object.keys(event.target)}`)
-      const newSortMode = event.target.value;
-      setSortMode(newSortMode);
-      const sortedData = sortedPosts();
-      setPosts(sortedData);
   
-    }
-  
-  
-    function sortArray(array, sortKey, isMostPopular) {
-      function comparator(datum1, datum2) {
-        const val1 = datum1[sortKey];
-        const val2 = datum2[sortKey];
-        if (isMostPopular) {
-          return val1 < val2 ? -1 : val1 > val2 ? 1 : 0;
-        } else {
-          return val1 > val2 ? -1 : val1 < val2 ? 1 : 0;
-        }
-      }
-      // console.log(`sortArray with sortKey="${sortKey}" and isAscending=${isAscending}`);
-      let arrayCopy = [...array];
-      return arrayCopy.sort(comparator);
-    }
-   */
   function filteredPosts() {
     const filteredTags = [...signedInProps.filteredTags];
     const postFilterCopy = [...posts];
@@ -486,6 +443,7 @@ export default function HomeScreen() {
     
   }
   //console.log(`These are the filterd posts ${filteredPosts}`)
+
   /* ---------------------- Sorting ---------------------- */
 
   function sortedPosts() {
@@ -504,11 +462,6 @@ export default function HomeScreen() {
   function sendToFilter() {
     navigation.navigate('FilterScreen')
   }
-
-
-  //console.log(JSON.stringify(posts));
-
-  //console.log("")
 
   return (
     <View style={styles.screen}>

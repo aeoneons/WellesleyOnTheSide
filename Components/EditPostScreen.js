@@ -10,15 +10,21 @@
  * location so that their post appears with a marker icon (which takes users to the spot
  * on the map where the photo was posted), and finally post/cancel the post.
  * 
- * Written by Marie, Imara, Jessalyn:
- *   - Marie wrote a large amount of the base code
- *   - Jessalyn added a few things to make the post sent to to the firebase be more in 
- *     line with how it is described inside the firebase
- *   - Imara worked on everything filtering related and the styling
- *   - Marie modified a lot of the styling, especially the tag selection - changing it 
- *     from being a dropdown menu to selecting buttons from a list
+ * Primary authorship:
+ * - Marie: core post creation flow, Firebase upload logic, base UI
+ * - Jessalyn: Firestore data consistency (post schema, counters, profile updates)
+ * - Imara: filtering logic, tag selection UI, styling
+ * - Marie: further UI refinement, especially tag selection (buttons instead of dropdown)
+ *
+ * Modifications:
+ * - Replaced dropdown tag selector with tappable tag buttons
+ * - Added optional location sharing via toggle
+ * - Ensured post numbering is transaction-safe using a Counters document
+ *
+ * GenAI use:
+ * - ChatGPT (GPT-5.2): assisted with documentation
  * 
- * @returns The EditPostScreenComponent
+ * 
  */
 
 import { View, TextInput, Text, TouchableOpacity, Switch } from 'react-native';
@@ -37,16 +43,53 @@ import { Image } from 'expo-image';
 import styles, { COLORS } from '../styles.js';
 import { Alert } from 'react-native';
 
+/**
+ * EditPostScreen component.
+ *
+ * Allows a user to finalize a post by adding metadata
+ * (caption, tags, optional location) before uploading it.
+ *
+ * Data behavior:
+ * - Fetches profile data for the signed-in user
+ * - Generates a unique post number using Firestore
+ * - Uploads the image to Firebase Storage
+ * - Writes a new post document to Firestore
+ * - Updates the user's profile with the new post ID
+ *
+ * Navigation behavior:
+ * - Receives selectedPhoto via route.params
+ * - Navigates back to Home after successful posting
+ * - Allows cancellation with confirmation alert
+ *
+ * @returns {JSX.Element} Rendered Edit Post screen
+ *
+ * @modifies {React.State}
+ * - Caption, selected tags, posting status
+ * - location and locationPublic toggle
+ * - profileData and postNum
+ *
+ * @modifies {Firestore}
+ * - Creates new document in Posts collection
+ * - Updates Profiles/{user.email}.Posts array
+ *
+ * @modifies {Firebase.Storage}
+ * - Uploads post image and retrieves public URL
+ */
+
 export default function EditPostScreen() {
-  const [profileData, setProfileData] = useState({});
+
+  /* ---------------------- Navigation & Context ---------------------- */
   const navigation = useNavigation();
   const route = useRoute();
   const { selectedPhoto } = route.params;
 
+  /** Global signed-in user context */
   const screenProps = useContext(StateContext);
   const signedInProps = screenProps;
   const user = signedInProps.signedInUser;
 
+    /* ---------------------- Local Component State ---------------------- */
+  const [profileData, setProfileData] = useState({});
   const [Caption, setCaption] = useState("");
   const [locationPublic, setLocationPublic] = useState(true);
   const [postnum, setPostNum] = useState('1');
@@ -59,6 +102,7 @@ export default function EditPostScreen() {
   const [posting, setPosting] = useState(false);
   const [profileDataReady, setProfileDataReady] = useState(false);
 
+  /* ---------------------- Tag Options ---------------------- */
   const tagOptions = [
     'dog ','cat ','squirrel ','turkey ','rabbit ','hawk ',
     'duck ','beaver ','groundhog ','goose ','eastside ',
@@ -72,6 +116,11 @@ export default function EditPostScreen() {
     'bee ','firefly ','ladybug ','cicada ','coyote ','other ',
   ]
 
+  /**
+   * Toggle a tag on/off in the selected tags list.
+   *
+   * @param {string} tag Selected tag
+   */
   const toggleTag = (tag) => {
     setSelected(prev =>
       prev.includes(tag)
@@ -80,6 +129,11 @@ export default function EditPostScreen() {
     );
   };
 
+  /* ---------------------- Location Handling ---------------------- */
+
+  /**
+   * Start or stop location tracking based on user toggle.
+   */
   useEffect(() => {
     if (locationPublic) {
       startTracking();
@@ -89,6 +143,9 @@ export default function EditPostScreen() {
     }
   }, [locationPublic]);
 
+  /**
+   * Request permission and retrieve current device location.
+   */
   async function startTracking() {
     let permission = await Location.requestForegroundPermissionsAsync();
     if (permission.status !== 'granted') return;
@@ -101,6 +158,12 @@ export default function EditPostScreen() {
     setgottenLocation(true);
   }
 
+  /* ---------------------- Profile & Counter Fetch ---------------------- */
+
+  /**
+   * Retrieve profile data and generate a unique post number
+   * using a Firestore transaction.
+   */
   async function getProfileData() {
     const profile = await getDocFromBase('Profiles', user.email);
     const counterRef = doc(db, "Counters", "PostNum");
@@ -128,6 +191,11 @@ export default function EditPostScreen() {
     }
   }, [user]);
 
+  /* ---------------------- Post Submission ---------------------- */
+
+  /**
+   * Upload image, create Firestore post, and update user profile.
+   */
   const handlePost = async () => {
     if (!profileDataReady || posting) {
       alert("An error occurred. Please try again");
@@ -135,6 +203,7 @@ export default function EditPostScreen() {
     }
     setPosting(true);
 
+    // Upload image to Firebase Storage
     const response = await fetch(selectedPhoto);
     const blob = await response.blob();
 
@@ -143,6 +212,7 @@ export default function EditPostScreen() {
     await uploadBytes(storageRef, blob);
     const photoURL = await getDownloadURL(storageRef);
 
+    // Prepare Firestore references
     const postDocRef = doc(db, 'Posts', postnum);
     const userDocRef = doc(db, 'Profiles', user.email);
 
@@ -171,6 +241,7 @@ export default function EditPostScreen() {
     navigation.navigate("WellesleyGO", { screen: "Home" , params: { showPostedSuccess: true }});
   };
 
+  /* ---------------------- Render ---------------------- */
   return (
     <KeyboardAvoidingView behavior='padding'>
     <ScrollView

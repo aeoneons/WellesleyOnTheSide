@@ -14,7 +14,7 @@
  *
  * Attribution (non-AI):
  * - React Navigation hooks (useNavigation) referenced from official React Navigation docs
- * - Touchable tag UI pattern adapted from common React Native tag-toggle examples
+ * - Touchable tag UI pattern adapted from common React Native tag-toggle examples and use in the Edit Filter Screen
  *
  * Modifications:
  * - Implemented tag toggling using shared StateContext (filteredTags)
@@ -22,7 +22,7 @@
  * - Added reset functionality that clears filters and navigates home
  *
  * GenAI use:
- * - ChatGPT (GPT-5.2): assisted with documentation, code organization, and explanation
+ * - ChatGPT (GPT-5.2): assisted with documentation
  */
 import { useState, useContext } from 'react';
 import { Text, View, Image, TouchableOpacity} from 'react-native';
@@ -34,8 +34,6 @@ import { RNPButton } from './RNPButton.js';
 import { COLORS } from '../styles.js';
 import { MultipleSelectList } from 'react-native-dropdown-select-list';
 import StateContext from './StateContext.js';
-
-
 /**
  * FilterScreen component.
  *
@@ -62,15 +60,11 @@ import StateContext from './StateContext.js';
  * @modifies {Navigation}
  * - Navigates back to 'WellesleyGO' when filters are set or reset
  *
- * @throws {Error} Not intentionally thrown; errors logged to console when debugging
  */
 
 export default function FilterScreen() {
     /** Navigation handler from React Navigation */
     const navigation = useNavigation();
-
-    //const [wantedTags, setWantedTags] = useState({});
-    //const [textBoxInput, setTextBoxInput] = useState("Tags to exclude!!")
 
     /**
      * Access shared global state related to signed-in user
@@ -79,12 +73,22 @@ export default function FilterScreen() {
     const signedInProps = useContext(StateContext);
 
 
-    //const [selected, setSelected] = useState([]);
-
-    //const signedInProps = screenProps.signedInProps
-
-    //function signIn() { signedInProps.filterTags(); }
-
+    /**
+     * All available tag options that users can filter by.
+     * These are rendered as toggleable "chips".
+     */
+    const tagOptions = [
+    'dog ','cat ','squirrel ','turkey ','rabbit ','hawk ',
+    'duck ','beaver ','groundhog ','goose ','eastside ',
+    'westside ','academicquad ','sevgreen ', 'sheep ',
+    'sci ','lulu ', 'offcampus ', 'frog ', 'cow ',
+    'quint ','towercourt ','stoned ','chipmunk ',
+    'lakewaban ','raccoon ','insect ','fox ','deer ',
+    'skunk ','opossum ','snake ','mouse ','beetle ',
+    'rat ','bat ','crow ','bluejay ','swan ','turtle ',
+    'fish ','owl ','woodpecker ','butterfly ','dragonfly ',
+    'bee ','firefly ','ladybug ','cicada ','coyote ','other ',
+  ]
 
     /**
      * Toggle a tag in the global filteredTags array.
@@ -115,37 +119,6 @@ export default function FilterScreen() {
         // signedInProps.filterTags(x);
     }
 
-    //function handleSelected(val) {
-       // console.log(`handle selected ${val}`)
-        // const valuesArray = Array.isArray(val) ? val : [val];
-
-        // signedInProps.setFilteredTags(prev =>
-        //     Array.isArray(prev)
-        //         ? [...prev, ...valuesArray]
-        //         : valuesArray
-        // );
-
-        // console.log(signedInProps)
-   // }
-
-
-
-    /**
-     * All available tag options that users can filter by.
-     * These are rendered as toggleable "chips".
-     */
-    const tagOptions = [
-    'dog ','cat ','squirrel ','turkey ','rabbit ','hawk ',
-    'duck ','beaver ','groundhog ','goose ','eastside ',
-    'westside ','academicquad ','sevgreen ', 'sheep ',
-    'sci ','lulu ', 'offcampus ', 'frog ', 'cow ',
-    'quint ','towercourt ','stoned ','chipmunk ',
-    'lakewaban ','raccoon ','insect ','fox ','deer ',
-    'skunk ','opossum ','snake ','mouse ','beetle ',
-    'rat ','bat ','crow ','bluejay ','swan ','turtle ',
-    'fish ','owl ','woodpecker ','butterfly ','dragonfly ',
-    'bee ','firefly ','ladybug ','cicada ','coyote ','other ',
-  ]
 
     /**
      * Apply selected filters and return to the home screen.
@@ -163,11 +136,7 @@ export default function FilterScreen() {
     }
 
     return (
-
-        //signedInProps.filterTags &&
         <View style={styles.screen}>
-
-            
 
             <View style={{ marginTop: 5 }}>
                     <Text style={{ textAlign: 'center', marginBottom: 15, fontSize: 18, fontFamily: 'PoppinsBold', color: 'white'}}>

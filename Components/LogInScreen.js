@@ -1,5 +1,36 @@
-//import { StatusBar } from 'expo-status-bar';
-//import { StyleSheet, Text, View } from 'react-native';
+ /**
+ * LogIn.js
+ * 
+ * Authors: Imara, Marie, Jessalyn
+ * Submission Date: 2025-12-29
+ * 
+ * Purpose:
+ * - Provide a login screen for users using Firebase email/password authentication
+ * - Verify user email before allowing access to the app
+ * - Automatically create a new profile in Firestore if one does not exist for a verified user
+ * - Support signing in, signing out, and navigation to the "NewUser" (signup) screen
+ * - Provide modular, reusable input components for email and password
+ * 
+ * Primary authorship:
+ * - Imara worked on styling
+ * - Marie modified styling to match original Canva design and fixed splash screen issues
+ * - Jessalyn updated functions to integrate with the database
+ * 
+ * Key features / state:
+ * - `email` and `password` state variables with default test values
+ * - `errorMsg` state variable for displaying errors to the user
+ * - `signedInUser` from `useSignedInUser()` tracks the current authenticated user
+ * - `signInUpPane` and `SignOutPane` render the appropriate UI based on authentication state
+ * 
+ * Auth & database integration:
+ * - Uses Firebase Auth for sign-in, sign-out, and email verification
+ * - Uses Firestore to store user profiles
+ * - New user profiles are automatically created with default values if none exist
+ *
+ * Attribution (non-AI):
+ * - Original component structure adapted from Franklyn Turbak’s SignInOutPScreen (SimplerChatAppF25)
+ * - KeyboardAvoidingView pattern referenced from React Native docs and freeCodeCamp tutorial
+ */
 
 import { useContext, useState } from 'react';
 import { KeyboardAvoidingView, Text, TextInput, View, Image} from 'react-native';
@@ -25,13 +56,6 @@ import { // for email/password signup (registration):
   } from "firebase/auth";
 import { useNavigation } from '@react-navigation/native';
   
-
-//Adapted from https://github.com/wellesley-cs317-f25/SimplerChatAppF25/blob/pscreenDbRealtime/components/SignInOutPScreen.js written by Franklyn Turbak
-//Imara did the styling
-//Marie modified the styling so it matches the original canva design, 
-//updated everything to fit the new theme, and fixed the problem with the splash screen showing up randomly
-//Jessalyn changed a few functions so that it links up with the database
-
 /**
  * Logs out current user.
  * @returns undefined

@@ -24,11 +24,42 @@ import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 
+
 export default function LeaderboardScreen() {
+  /**
+   * leaderboard
+   * - Array of user profile objects pulled from Firestore
+   * - Ordered in descending rank based on the current leaderboard mode
+   */
   const [leaderboard, setLeaderboard] = useState([]);
+
+  /**
+   * navigation
+   * used for:
+   *   - navigating back
+   *   - navigating to ProfileScreen or OtherProfileScreen
+   */
   const navigation = useNavigation();
+
+  /**
+   * mode
+   * - Determines how the leaderboard is ranked and displayed
+   * - 'likes'   → rank users by Profiles.TotalUp
+   * - 'animals' → rank users by Profiles.TotalAnimals
+   */
     const [mode, setMode] = useState('likes');
 
+  /**
+   * Effect: Firestore real-time leaderboard subscription
+   *
+   * Behavior:
+   * - Builds a Firestore query on Profiles collection
+   * - Orders users by either TotalUp or TotalAnimals depending on `mode`
+   * - Uses onSnapshot to update leaderboard live when data changes
+   *
+   * Cleanup:
+   * - Returns Firestore unsubscribe function to prevent memory leaks
+   */
   useEffect(() => {
     const field = mode === 'likes' ? 'TotalUp' : 'TotalAnimals';
 
@@ -48,6 +79,13 @@ export default function LeaderboardScreen() {
     return unsubscribe;
   }, [mode]);
 
+  /**
+   * Navigate to the correct profile screen when a user is selected
+   *
+   * Rules:
+   * - If the selected user is the signed-in user → ProfileScreen
+   * - Otherwise → OtherProfileScreen (audience view)
+   */
   function goToProfile(user) {
     const currentUsername = auth.currentUser?.displayName;
 
@@ -60,6 +98,7 @@ export default function LeaderboardScreen() {
     }
   }
 
+  /* ---------------------- Render ---------------------- */
   return (
       <ScrollView
         style={{ flex: 1, backgroundColor: COLORS.darkGreen }}

@@ -1,3 +1,33 @@
+/**
+ * App.js
+ *
+ * Author(s): Jessalyn, Marie, Imara, 
+ * Submission Date: 2025-12-29
+ *
+ * Purpose:
+ * - Serve as the root entry point for the React Native application
+ * - Configure global navigation (stack + bottom tabs)
+ * - Provide application-wide state via StateContext
+ * - Manage signed-in user state and tag-based filtering state
+ *
+ * Primary authorship:
+ * - Navigation structure and context wiring written collaboratively
+ * - Bottom tab navigator UI primarily implemented by Marie with initail implementation 
+ *   by Jessalyn and initial design by Imara
+ *
+ * Attribution (non-AI):
+ * - React Navigation patterns referenced from official documentation:
+ *   https://reactnavigation.org/docs/getting-started
+ * - Bottom tab icon patterns adapted from Expo + Ionicons examples
+ *
+ * Modifications:
+ * - Added StateContext to share signed-in user and filter state across screens
+ * - Introduced FilterScreen and tag-based filtering support
+ * - Integrated custom fonts using expo-font
+ *
+ * GenAI use:
+ * - ChatGPT (GPT-5.2): assisted with documentation
+ */
 import * as React from 'react';
 import { View, Text } from 'react-native';
 
@@ -26,8 +56,22 @@ import { Ionicons } from '@expo/vector-icons';
 import { useFonts } from 'expo-font';
 import styles, { COLORS } from './styles.js';
 
-
-//Marie worked on the ui of the bottom tab navigator
+/**
+ * Bottom tab navigator used once a user is signed in.
+ *
+ * Tabs:
+ * - Home: Main feed / landing screen
+ * - AeMap: Map-based content view
+ * - Post: Create a new post (camera flow)
+ * - GenProfile: Signed-in user's profile
+ *
+ * UI behavior:
+ * - Custom circular tab icons
+ * - Focused tab highlighted with inverted colors
+ * - No headers or labels displayed
+ *
+ * @returns {JSX.Element} Bottom tab navigator
+ */
 
 const Tab = createBottomTabNavigator();
 
@@ -46,6 +90,10 @@ function myScreens() {
           paddingTop: 25,
         },
 
+        /**
+         * Dynamically render icons based on route name.
+         * Focused tabs invert background and icon color.
+         */
         tabBarIcon: ({ focused }) => {
           let iconName;
 
@@ -83,13 +131,30 @@ function myScreens() {
   );
 }
 
+/**
+ * Root stack navigator for the entire app.
+ *
+ * Handles:
+ * - Authentication flow (LogIn, NewUser)
+ * - Main app navigation (WellesleyGO → Bottom Tabs)
+ * - Modal-style and full-screen routes (Filter, EditPost, Leaderboard, etc.)
+ *
+ * Navigation structure:
+ * LogIn → WellesleyGO (Bottom Tabs)
+ * 
+ * Additional Screens:
+ *        ↳ FilterScreen
+ *        ↳ Leaderboard
+ *        ↳ Animals
+ *        ↳ OtherProfileScreen
+ */
 const RootStack = createNativeStackNavigator({
   initialRouteName: 'LogIn',
   screens: {
     LogIn: {
       screen: LogInScreen,
       options: {
-        headerShown:false,
+        headerShown: false,
         headerBackVisible: false
       }
     },
@@ -98,12 +163,12 @@ const RootStack = createNativeStackNavigator({
       options: {
         headerShown: false,
         headerBackVisible: false
-      
+
       }
     },
     NewUser: {
-    screen: SignUpScreen,
-    options: {
+      screen: SignUpScreen,
+      options: {
         headerShown: false,
         headerBackVisible: false
       }
@@ -113,7 +178,7 @@ const RootStack = createNativeStackNavigator({
       options: {
         headerShown: false,
         headerBackVisible: false
-      
+
       }
     },
     Profile: LogInScreen,
@@ -141,7 +206,7 @@ const RootStack = createNativeStackNavigator({
       screen: FilterScreen,
       options: {
         headerShown: false,
-        setFilters: () =>{}
+        setFilters: () => { }
       }
     },
     Leaderboard: {
@@ -165,32 +230,56 @@ const RootStack = createNativeStackNavigator({
         headerBackVisible: false
       }
     }
-    
+
 
   },
-  
+
 });
 
 
 const Navigation = createStaticNavigation(RootStack);
 
+/**
+ * App component (root component).
+ *
+ * Responsibilities:
+ * - Initialize global application state
+ * - Provide StateContext to all child screens
+ * - Load custom fonts before rendering UI
+ * - Render root navigation container
+ *
+ * @returns {JSX.Element} Application root
+ *
+ * @modifies {React.State}
+ * - signedInUser: current authenticated user
+ * - filteredTags: active tag filters applied across the app
+ *
+ * @provides {Context}
+ * - StateContext with authentication + filtering utilities
+ */
 export default function App() {
 
-  //const filterProps =  { selectedFilters, userSelectedTags };
+  /** Tag-based filter state (shared across screens) */
   const [filteredTags, setFilteredTags] = useState([]);
 
-  //setFilteredTags(["test"])
-  
+  /** Signed-in user state */
   const [signedInUser, setSignedInUser] = useState(null);
+
+  /** Authentication helpers */
   const signInUser = user => (setSignedInUser(user))
   const signOutUser = () => (setSignedInUser(null))
+
+  /** Filter helper (legacy wrapper around setFilteredTags) */
   const filterTags = tags => (setFilteredTags(tags))
 
 
+  /**
+   * Object passed through StateContext.
+   * Accessible by all screens via useContext(StateContext).
+   */
+  const signedInProps = { signedInUser, signInUser, signOutUser, filterTags, filteredTags, setFilteredTags };
 
-  const signedInProps = { signedInUser, signInUser, signOutUser, filterTags, filteredTags,setFilteredTags};
-
-  
+  /** Load custom fonts used throughout the app */
   const [fontsLoaded] = useFonts({
     'PoppinsBold': require('./assets/fonts/poppins.bold.ttf'),
     'CanvaSans': require('./assets/fonts/CanvaSans-VF.ttf')
@@ -198,9 +287,9 @@ export default function App() {
 
   return (
     <StateContext.Provider value={signedInProps} >
-      <Navigation 
+      <Navigation
       />
-    </StateContext.Provider>  
-  
+    </StateContext.Provider>
+
   );
 }

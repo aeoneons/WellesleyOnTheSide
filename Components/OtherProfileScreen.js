@@ -1,18 +1,29 @@
 /**
- * ProfileScreen.js
- * 
- * Authors: Jessalyn, Marie 
+ * OtherProfileScreen.js
+ *
+ * Authors: Jessalyn, Marie
  * Submission Date: 2025-12-28
- * 
+ *
  * Purpose:
- * This screen allows the user to view another user's profile, which looks the same as
+ * - This screen allows the user to view another user's profile, which looks the same as
  * their own profile, but without the logout and edit profile buttons. Clicking View
  * animal collection will take you to that user's animal collection.
- * 
- * Written by Jessalyn:
- *  - modified by Marie to add leaderboard rankings and fix ui
- * 
- * @returns The OtherProfileScreen Component
+ *
+ * Primary authorship:
+ * - Majority of this file written by Jessalyn
+ * - Modifications for leaderboard rankings and UI improvements by Marie
+ *
+ * Attribution (non-AI):
+ * - Profile layout and Firestore listener logic adapted from Jessalyn's ProfileScreen implementation
+ * - onSnapshot usage pattern referenced from Firebase Firestore documentation:
+ *   https://firebase.google.com/docs/firestore/query-data/listen
+ * - Navigation patterns referenced from React Navigation docs:
+ *   https://reactnavigation.org/docs/getting-started
+ * - Styling inspiration adapted from WellesleyGO app theme and earlier screens
+ *
+ * GenAI use:
+ * - ChatGPT (GPT-5.2) assisted with inline commenting documentation
+ *
  */
 
 import { Text, View } from 'react-native';
@@ -29,17 +40,27 @@ import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 
 export default function OtherProfileScreen() {
+  // Navigation and route hooks for React Navigation
   const navigation = useNavigation();
   const route = useRoute();
-  const initialProfile = route.params?.profile;
-  const [profileData, setProfileData] = useState(initialProfile);
 
+  // Initial profile data passed via route.params, may be undefined
+  const initialProfile = route.params?.profile;
+
+  // Local state for profile data and user posts
+  const [profileData, setProfileData] = useState(initialProfile);
   const [userPosts, setUserPosts] = useState([]);
   const [likeRank, setLikeRank] = useState(null);
   const [animalRank, setAnimalRank] = useState(null);
 
+  // If no profile data is available, render nothing
   if (!profileData) return null;
 
+  /**
+  * Fetches post documents from Firestore given an array of post IDs
+  * @param {string[]} postIds
+  * @returns {Promise<object[]>} Array of post objects
+  */
   async function getPosts(postIds) {
     const posts = postIds.map(async id => {
       const postRef = doc(db, 'Posts', id);
@@ -50,8 +71,11 @@ export default function OtherProfileScreen() {
     return out.map(p => p.data());
   }
 
+  /**
+  * Subscribe to profile data updates via Firestore snapshot listener
+  */
   useEffect(() => {
-        if (!initialProfile) return;
+    if (!initialProfile) return;
 
     const profileRef = doc(db, 'Profiles', initialProfile.ProfilePicture);
 
@@ -70,7 +94,9 @@ export default function OtherProfileScreen() {
     return () => unsub();
   }, [initialProfile]);
 
-  // compute leaderboard rank for user
+  /**
+  * Compute leaderboard ranks for likes and animals
+  */
   useEffect(() => {
     if (!profileData?.UserName) return;
     const q = query(
@@ -105,6 +131,7 @@ export default function OtherProfileScreen() {
     };
   }, [profileData]);
 
+  /* ---------------------- Render ---------------------- */
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: COLORS.lightGreen }}
@@ -181,7 +208,7 @@ export default function OtherProfileScreen() {
             >
               @{profileData.UserName}
             </Text>
-          {/* bio */}
+            {/* bio */}
             <Text
               style={{
                 color: COLORS.gray,
@@ -262,7 +289,7 @@ export default function OtherProfileScreen() {
             <Text style={{ color: 'white', fontFamily: 'PoppinsBold' }}>
               View leaderboard
             </Text>
-        </TouchableOpacity>
+          </TouchableOpacity>
           <TouchableOpacity
             style={{
               backgroundColor: COLORS.darkGreen,
@@ -317,7 +344,7 @@ export default function OtherProfileScreen() {
                 style={styles.profileImage}
               />
             </TouchableOpacity>
-        ))}
+          ))}
       </View>
     </ScrollView>
   );
