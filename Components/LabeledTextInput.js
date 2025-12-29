@@ -17,6 +17,7 @@ export default function LabeledTextInput (
         <TextInput
            style={styles.textInput}
            placeholder={placeholder}
+           placeholderTextColor='#a9a9a9ff' 
            value={textState}
            defaultValue={defaultValue}    
            // defaultValue={defaultValue === '' ? undefined : defaultValue}

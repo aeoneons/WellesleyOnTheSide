@@ -1,3 +1,23 @@
+/**
+ * AeMapScreen.js
+ * 
+ * Authors: Jessalyn, Imara and Marie
+ * Submission: 12/28/25
+ * 
+ * Allows users to view the posts on a map, based on where other users have posted them.
+ * Clicking on a map button from the homescreen will take you to the location of that post.
+ * Clicking on marker will show the post's caption and the poster's username.
+ * Clicking on a marker again will take you to that post.
+ * 
+ * Written by Jessalyn, Imara and Marie:
+ *   - Imara worked on the styling
+ *   - Marie made the useffect that connected the posts state to the data base added 
+ *     focusLocation, and fixed an issue with marker previews not showing up
+ *   - Jessalyn did the rest
+ * 
+ * @returns The AeMapScreen component
+ */
+
 import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
 import { Button, SegmentedButtons } from 'react-native-paper'
 import { useNavigation } from '@react-navigation/native';
@@ -13,21 +33,6 @@ import { orderBy } from 'firebase/firestore';
 import styles, { COLORS } from '../styles.js';
 import { useRoute } from '@react-navigation/native';
 import { Image } from 'expo-image';
-
-/**
- * Allows users to view the posts on a map, based on where other users have posted them.
- * Clicking on a map button from the homescreen will take you to the location of that post.
- * Clicking on marker will show the post's caption and the poster's username.
- * Clicking on a marker again will take you to that post.
- * 
- * Written by Jessalyn, Imara and Marie:
- *   - Imara worked on the styling
- *   - Marie made the useffect that connected the posts state to the data base added 
- *     focusLocation, and fixed an issue with marker previews not showing up
- *   - Jessalyn did the rest
- * 
- * @returns The AeMapScreen component
- */
 
 export default function AeMap() {
   const navigation = useNavigation()

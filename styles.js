@@ -64,7 +64,6 @@ export default StyleSheet.create({
       justifyContent: 'center',
   }, 
   labeledInput: {
-      
       width: "100%",
       margintop: 100,
       alignItems: 'center',
@@ -72,10 +71,12 @@ export default StyleSheet.create({
   }, 
   inputLabel: {
       fontSize: 20,
+      color: 'white',
   }, 
   textInput: {
       width: "80%",
       fontSize: 20,
+      color: 'white',
       borderRadius: 5,
       paddingVertical: 8,
       paddingHorizontal: 16,
@@ -112,7 +113,7 @@ export default StyleSheet.create({
   buttonText: {
       fontSize: 15,
       fontWeight: 'bold',
-      color: 'black',
+      color: 'white',
   },
   smallButtonText: {
     fontSize: 13,

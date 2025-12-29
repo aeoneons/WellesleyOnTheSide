@@ -1,3 +1,22 @@
+/**
+ * SettingsScreen.js
+ * 
+ * Authors: Marie, Jessalyn 
+ * Submission Date: 2025-12-28
+ * 
+ * Purpose:
+ * This screen allows the user to edit their own profile: their username, bio,
+ * and/or profile picture. Users may elect to edit one or all of these values,
+ * and the changes will be updated on their profile screen.
+ * 
+ * Written by Jessalyn and Marie:
+ *  - Jessalyn did most of the base code
+ *  - Marie did the styling, and added the ability to change only the username/bio/profilepic
+ *    instead of changing everything all at once
+ * 
+ * @returns The SettingsScreen Component
+ */
+
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, Text, View, Image } from 'react-native';
 import { Button, SegmentedButtons } from 'react-native-paper'
@@ -19,11 +38,6 @@ import styles, { COLORS } from '../styles.js';
 import { TouchableOpacity } from 'react-native';
 import { KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 
-
-
-//Written by Jessalyn
-//Marie did the styling, and added the ability to change only the username/bio/profilepic
-//instead of changing everything all at once
 export default function SettingScreen() {
     const [newUsername, setNewUsername] = useState('');
     const [newBio, setNewBio] = useState('');
@@ -181,7 +195,7 @@ export default function SettingScreen() {
         <TextInput
             value={newUsername}
             onChangeText={setNewUsername}
-            placeholder="Enter a new username..."
+            placeholder= {profileData.UserName}
             style={{
             backgroundColor: '#f6f6f6',
             }}
@@ -201,7 +215,7 @@ export default function SettingScreen() {
         <TextInput
             value={newBio}
             onChangeText={setNewBio}
-            placeholder="Enter a new bio..."
+            placeholder= {profileData.Summary}
             multiline
             style={{
             backgroundColor: '#f6f6f6',
@@ -225,7 +239,7 @@ export default function SettingScreen() {
                 }}
             >
                 <Text style={{ fontFamily: 'PoppinsBold', color: 'white', fontSize: 16 }}>
-                Go back
+                Cancel
                 </Text>
             </TouchableOpacity>
 

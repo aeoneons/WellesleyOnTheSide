@@ -1,3 +1,20 @@
+/**
+ * ProfileScreen.js
+ * 
+ * Authors: Jessalyn, Marie 
+ * Submission Date: 2025-12-28
+ * 
+ * Purpose:
+ * This screen allows the user to view another user's profile, which looks the same as
+ * their own profile, but without the logout and edit profile buttons. Clicking View
+ * animal collection will take you to that user's animal collection.
+ * 
+ * Written by Jessalyn:
+ *  - modified by Marie to add leaderboard rankings and fix ui
+ * 
+ * @returns The OtherProfileScreen Component
+ */
+
 import { Text, View } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useContext, useState, useEffect } from 'react';
@@ -11,21 +28,17 @@ import { db } from '../firebaseConfig.js';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 
-//Written by Jessalyn
-//modified by marie to add leaderboard rankings and fix ui
-
 export default function OtherProfileScreen() {
   const navigation = useNavigation();
   const route = useRoute();
-  const profile = route.params?.profile;
+  const initialProfile = route.params?.profile;
+  const [profileData, setProfileData] = useState(initialProfile);
 
   const [userPosts, setUserPosts] = useState([]);
   const [likeRank, setLikeRank] = useState(null);
   const [animalRank, setAnimalRank] = useState(null);
 
-  if (!profile) {
-    return null;
-  }
+  if (!profileData) return null;
 
   async function getPosts(postIds) {
     const posts = postIds.map(async id => {
@@ -38,23 +51,28 @@ export default function OtherProfileScreen() {
   }
 
   useEffect(() => {
-    if (!profile) return;
+        if (!initialProfile) return;
 
-    const q = doc(db, 'Profiles', profile.ProfilePicture);
+    const profileRef = doc(db, 'Profiles', initialProfile.ProfilePicture);
 
-    const unsub = onSnapshot(q, async snap => {
-      const postIds = snap.data().Posts || [];
+    const unsub = onSnapshot(profileRef, async (snap) => {
+      if (!snap.exists()) return;
+
+      const data = snap.data();
+      setProfileData(data);
+
+      const postIds = data.Posts || [];
       const posts = await getPosts(postIds);
       console.log('posts', posts);
       setUserPosts(posts);
     });
 
-    return unsub;
-  }, []);
+    return () => unsub();
+  }, [initialProfile]);
 
   // compute leaderboard rank for user
   useEffect(() => {
-    if (!profile?.UserName) return;
+    if (!profileData?.UserName) return;
     const q = query(
       collection(db, 'Profiles'),
       orderBy('TotalUp', 'desc')
@@ -68,7 +86,7 @@ export default function OtherProfileScreen() {
     const unsubLikes = onSnapshot(q, snapshot => {
       const users = snapshot.docs.map(doc => doc.data());
       const index = users.findIndex(
-        u => u.UserName === profile.UserName
+        u => u.UserName === profileData.UserName
       );
       if (index !== -1) setLikeRank(index + 1);
     });
@@ -76,7 +94,7 @@ export default function OtherProfileScreen() {
     const unsubAnimals = onSnapshot(q2, snapshot => {
       const users = snapshot.docs.map(d => d.data());
       const index = users.findIndex(
-        u => u.UserName === profile.UserName
+        u => u.UserName === profileData.UserName
       );
       if (index !== -1) setAnimalRank(index + 1);
     });
@@ -85,7 +103,7 @@ export default function OtherProfileScreen() {
       unsubLikes();
       unsubAnimals();
     };
-  }, [profile]);
+  }, [profileData]);
 
   return (
     <ScrollView
@@ -130,9 +148,9 @@ export default function OtherProfileScreen() {
             alignItems: 'center',
           }}
         >
-          {profile.PhotoURL ? (
+          {profileData.PhotoURL ? (
             <Image
-              source={{ uri: profile.PhotoURL }}
+              source={{ uri: profileData.PhotoURL }}
               style={{
                 width: 80,
                 height: 80,
@@ -161,7 +179,7 @@ export default function OtherProfileScreen() {
                 fontFamily: 'PoppinsBold',
               }}
             >
-              @{profile.UserName}
+              @{profileData.UserName}
             </Text>
           {/* bio */}
             <Text
@@ -171,7 +189,7 @@ export default function OtherProfileScreen() {
                 fontFamily: 'PoppinsBold',
               }}
             >
-              {profile.Summary}
+              {profileData.Summary}
             </Text>
           </View>
         </View>
@@ -215,7 +233,7 @@ export default function OtherProfileScreen() {
               }}
             >
               Total Likes
-              {'\n'}{likeRank ? `#${likeRank}` : '—'} ({profile.TotalUp} likes)
+              {'\n'}{likeRank ? `#${likeRank}` : '—'} ({profileData.TotalUp} likes)
             </Text>
             <Text
               style={{
@@ -226,7 +244,7 @@ export default function OtherProfileScreen() {
               }}
             >
               Total Animals
-              {'\n'}{animalRank ? `#${animalRank}` : '—'} ({profile.TotalAnimals ?? 0} animals)
+              {'\n'}{animalRank ? `#${animalRank}` : '—'} ({profileData.TotalAnimals} animals)
             </Text>
           </View>
           <TouchableOpacity
@@ -257,7 +275,8 @@ export default function OtherProfileScreen() {
             }}
             onPress={() =>
               navigation.navigate('Animals', {
-                username: profile.UserName,
+                username: profileData.UserName,
+                email: profileData.ProfilePicture
               })
             }
           >

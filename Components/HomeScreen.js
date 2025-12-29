@@ -19,7 +19,7 @@
  *
  * Primary authorship:
  * - Imara: Filtering logic and styling
- * - Marie: Firebase post fetching, deletion logic, timeAgo utility, map markers
+ * - Marie: Firebase post fetching, deletion logic, timeAgo utility, map markers, styling modifications
  * - Jessalyn: overall component structure, navigation, remaining logic and everything else
  *
  * Attribution (non-AI):
@@ -44,6 +44,7 @@ import { getDocFromBase, getAllDocs, db } from '../firebaseInit-nonPersistentAut
 import { handleDown, handleUp } from './HandleVoting.js';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
+import { Alert } from 'react-native';
 
 // ---------------------- Home Screen Component ----------------------
 
@@ -88,6 +89,7 @@ export default function HomeScreen() {
    * - Firebase Storage (image)
    */
   const handleDelete = async (post) => {
+    
     try {
       // delete from screen immediately
       setPosts(prev => prev.filter(p => p.ID !== post.ID));
@@ -326,10 +328,23 @@ export default function HomeScreen() {
                   />
                 </TouchableOpacity>
               )}
-
               {/* trash option if you are the user */}
               {datam.authorUID === user.uid && (
-                <TouchableOpacity onPress={() => handleDelete(datam)}>
+                <TouchableOpacity onPress={() => {
+                  Alert.alert(
+                    "Delete?",
+                    "Deleted Posts are not recoverable.",
+                    [
+                      {
+                        text: "Cancel",
+                        style: "cancel",
+                      },
+                      {
+                        text: "Delete",
+                        style: "destructive",
+                        onPress: () => handleDelete(datam),
+                      },
+                    ]);}}>
                   <MaterialCommunityIcons
                     name="trash-can-outline"
                     size={30}

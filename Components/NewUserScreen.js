@@ -166,16 +166,21 @@ export default function NewUser() {
   );
 
   const AuthButtons = () => (
+    <View>
       <View style={styles.buttonHolder}>
-        <RNPButton
-          title='Log In'
-          onPress={() => navigator.pop()}
-        />
         <RNPButton 
            title='Sign Up' 
            onPress={signUpUserEmailPasswordName}
         />
       </View>
+      <Text
+          onPress={() => navigator.pop()}
+          style={{color: 'white', marginTop: 20}}
+        >
+      Already have an account? Sign In
+      </Text>
+
+    </View>
   );
 
   const ErrorMsg = () => (  

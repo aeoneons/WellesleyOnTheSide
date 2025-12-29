@@ -139,10 +139,12 @@ export default function LogIn() {
         if (!olddoc.exists()) {
           const profileData = {
             Posts: [],
-            ProfilePicture: user.email,
+            ProfilePicture: user.email, // variable should be called email, but for some reason it was accidentally linked to the profile picture when we first created the app and we never changed it. it would make more sense to change it but it's more work than it's worth now since we've already been using it for everything
             Summary: '',
-            UserName: `user${user.uid}`,
+            UserName: user.displayName || 'New User',
             TotalUp: 0,
+            TotalAnimals: 0,
+            // actual profile picture
             PhotoURL: "https://firebasestorage.googleapis.com/v0/b/wellesleygo-c52d1.firebasestorage.app/o/posts%2F-1.jpg?alt=media&token=eaee64eb-6801-41e7-8c96-cd428aee9a75"
             }
 
@@ -195,7 +197,7 @@ export default function LogIn() {
   const emailInput = () => (
       <LabeledTextInput
           label='Email:'
-          placeholder='Enter your email'     
+          placeholder='Enter your email' 
           defaultValue={defaultEmail}
           onChangeText={ text => {setEmail(text);  setErrorMsg('');} }
           keyboardType='email-address' // includes @ character
@@ -205,24 +207,30 @@ export default function LogIn() {
   const passwordInput = () => (
       <LabeledTextInput
         label='Password:'    
-        placeholder='Enter your password'     
-        defaultValue={password}
+        placeholder='Enter your password'   
+        defaultValue={defaultPassword} 
         onChangeText={ text => {setPassword(text);  setErrorMsg('');} }
         keyboardType='default' // does not include @ character
       />
   );
 
   const AuthButtons = () => (
+    <View>
       <View style={styles.buttonHolder}>
         <RNPButton 
            title='Sign In' 
+           textColor="white"
            onPress={signInUserEmailPassword}
         />
-        <RNPButton 
+      </View>
+      <Text 
            title='Sign Up' 
            onPress={() => navigation.navigate('NewUser')}
-        />
-      </View>
+           style={{color: 'white', marginTop: 20}}
+      >
+      Don't have an account? Sign Up
+      </Text>
+    </View>
   );
 
   const ErrorMsg = () => (  
