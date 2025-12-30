@@ -25,7 +25,7 @@
  * - ChatGPT (GPT-5.2): assisted with documentation
  */
 import { useState, useContext } from 'react';
-import { Text, View, Image, TouchableOpacity} from 'react-native';
+import { Text, View, Image, TouchableOpacity } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import styles from '../styles.js';
 import { db } from '../firebaseConfig.js';
@@ -71,6 +71,7 @@ export default function FilterScreen() {
      * Includes filteredTags and setter methods
      */
     const signedInProps = useContext(StateContext);
+    const [localSelectedTags, setLocalSelectedTags] = useState([]);
 
 
     /**
@@ -78,17 +79,17 @@ export default function FilterScreen() {
      * These are rendered as toggleable "chips".
      */
     const tagOptions = [
-    'dog ','cat ','squirrel ','turkey ','rabbit ','hawk ',
-    'duck ','beaver ','groundhog ','goose ','eastside ',
-    'westside ','academicquad ','sevgreen ', 'sheep ',
-    'sci ','lulu ', 'offcampus ', 'frog ', 'cow ',
-    'quint ','towercourt ','stoned ','chipmunk ',
-    'lakewaban ','raccoon ','insect ','fox ','deer ',
-    'skunk ','opossum ','snake ','mouse ','beetle ',
-    'rat ','bat ','crow ','bluejay ','swan ','turtle ',
-    'fish ','owl ','woodpecker ','butterfly ','dragonfly ',
-    'bee ','firefly ','ladybug ','cicada ','coyote ','other ',
-  ]
+        'dog ', 'cat ', 'squirrel ', 'turkey ', 'rabbit ', 'hawk ',
+        'duck ', 'beaver ', 'groundhog ', 'goose ', 'eastside ',
+        'westside ', 'academicquad ', 'sevgreen ', 'sheep ',
+        'sci ', 'lulu ', 'offcampus ', 'frog ', 'cow ',
+        'quint ', 'towercourt ', 'stoned ', 'chipmunk ',
+        'lakewaban ', 'raccoon ', 'insect ', 'fox ', 'deer ',
+        'skunk ', 'opossum ', 'snake ', 'mouse ', 'beetle ',
+        'rat ', 'bat ', 'crow ', 'bluejay ', 'swan ', 'turtle ',
+        'fish ', 'owl ', 'woodpecker ', 'butterfly ', 'dragonfly ',
+        'bee ', 'firefly ', 'ladybug ', 'cicada ', 'coyote ', 'other ',
+    ]
 
     /**
      * Toggle a tag in the global filteredTags array.
@@ -98,11 +99,11 @@ export default function FilterScreen() {
      * @param {string} tag Tag name to toggle
      */
     const toggleTag = (tag) => {
-     signedInProps.setFilteredTags(prev =>
-      prev.includes(tag)
-        ? prev.filter(t => t !== tag)
-        : [...prev, tag]
-    );
+        setLocalSelectedTags(prev =>
+            prev.includes(tag)
+                ? prev.filter(t => t !== tag)
+                : [...prev, tag]
+        );
     };
 
     /**
@@ -123,14 +124,15 @@ export default function FilterScreen() {
     /**
      * Apply selected filters and return to the home screen.
      */
-    function sendToHome() {
+    function setFilter() {
+        signedInProps.setFilteredTags([...localSelectedTags]);
         navigation.navigate('WellesleyGO')
     }
 
     /**
      * Clear all filters and return to the home screen.
      */
-    function resetAllFilters(){
+    function resetAllFilters() {
         signedInProps.setFilteredTags([]);
         navigation.navigate('WellesleyGO');
     }
@@ -139,44 +141,44 @@ export default function FilterScreen() {
         <View style={styles.screen}>
 
             <View style={{ marginTop: 5 }}>
-                    <Text style={{ textAlign: 'center', marginBottom: 15, fontSize: 18, fontFamily: 'PoppinsBold', color: 'white'}}>
-                      Select an animal or location to filter by:
-                    </Text>
-            
-                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginLeft: 20}}>
-                      {tagOptions.map(tag => {
-                        const isSelected = signedInProps.filteredTags.includes(tag);
-            
+                <Text style={{ textAlign: 'center', marginBottom: 15, fontSize: 18, fontFamily: 'PoppinsBold', color: 'white' }}>
+                    Select an animal or location to filter by:
+                </Text>
+
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginLeft: 20 }}>
+                    {tagOptions.map(tag => {
+                        const isSelected = localSelectedTags.includes(tag)
+
                         return (
-                        
-                          <TouchableOpacity
-                            key={tag}
-                            onPress={() => toggleTag(tag)}
-                            style={{
-                              paddingVertical: 8,
-                              paddingHorizontal: 14,
-                              borderRadius: 20,
-                              marginRight: 8,
-                              marginBottom: 8,
-                              backgroundColor: isSelected ? COLORS.yellow : COLORS.lightLightGreen,
-                              borderWidth: 1,
-                              borderColor: isSelected ?  COLORS.yellow : COLORS.lightLightGreen,
-                            }}
-                          >
-                            <Text style={{ fontSize: 14, fontFamily: 'PoppinsBold', color: isSelected ? 'black' : 'white' }}>
-                              {tag}
-                            </Text>
-                          </TouchableOpacity>
+
+                            <TouchableOpacity
+                                key={tag}
+                                onPress={() => toggleTag(tag)}
+                                style={{
+                                    paddingVertical: 8,
+                                    paddingHorizontal: 14,
+                                    borderRadius: 20,
+                                    marginRight: 8,
+                                    marginBottom: 8,
+                                    backgroundColor: isSelected ? COLORS.yellow : COLORS.lightLightGreen,
+                                    borderWidth: 1,
+                                    borderColor: isSelected ? COLORS.yellow : COLORS.lightLightGreen,
+                                }}
+                            >
+                                <Text style={{ fontSize: 14, fontFamily: 'PoppinsBold', color: isSelected ? 'black' : 'white' }}>
+                                    {tag}
+                                </Text>
+                            </TouchableOpacity>
                         );
-                      })}
-                    </View>
-                  </View>
+                    })}
+                </View>
+            </View>
 
             {/* Action buttons */}
 
             <RNPButton
                 title='Set Filter'
-                onPress={sendToHome}
+                onPress={setFilter}
             />
             <RNPButton
                 title='Reset Filter'

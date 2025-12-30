@@ -89,7 +89,7 @@ export default function HomeScreen() {
    * - Firebase Storage (image)
    */
   const handleDelete = async (post) => {
-    
+
     try {
       // delete from screen immediately
       setPosts(prev => prev.filter(p => p.ID !== post.ID));
@@ -344,7 +344,8 @@ export default function HomeScreen() {
                         style: "destructive",
                         onPress: () => handleDelete(datam),
                       },
-                    ]);}}>
+                    ]);
+                }}>
                   <MaterialCommunityIcons
                     name="trash-can-outline"
                     size={30}
@@ -424,30 +425,41 @@ export default function HomeScreen() {
     )
   }
 
-  
+
+  const intersectSets = (setA, setB) => {
+  const intersection = new Set();
+  // Iterate over the smaller set for better performance
+  for (const elem of setB) {
+    if (setA.has(elem)) {
+      intersection.add(elem);
+    }
+  }
+  return intersection;
+};
   function filteredPosts() {
-    const filteredTags = [...signedInProps.filteredTags];
+    const filteredTags = new Set([...signedInProps.filteredTags]);
     const postFilterCopy = [...posts];
     console.log(`FILTEREDTAGSS ${filteredTags}`);
-    const returnValue = [];
-    filteredTags.forEach((elt) => {
+    const returnValue = []
+    postFilterCopy.forEach((post) => { if (new Set(post.tags.filter(x => filteredTags.has(x))).size > 0) returnValue.push(post)})
+    /* filteredTags.forEach((elt) => {
       postFilterCopy.map((post) => {
         if (post.tags.includes(elt)) {
           console.log(`POSTTAGSS ${post.tags.includes(elt)}`);
           returnValue.push(post);
         }
       })
-    })
-    console.log(`PostFIltercoppy ${JSON.stringify(returnValue[0])}`);
+    }) */
+    console.log(`PostFIltercoppy ${JSON.stringify(returnValue)}`);
     return returnValue;
-    
+
   }
   //console.log(`These are the filterd posts ${filteredPosts}`)
 
   /* ---------------------- Sorting ---------------------- */
 
   function sortedPosts() {
-    const postsCopy = [...posts];
+    const postsCopy = signedInProps.filteredTags.length === 0 ? [...posts] : filteredPosts();
     postsCopy.sort((datum1, datum2) => {
       if (sortMode == "Most Popular") {
         return datum2.Vote - datum1.Vote;
@@ -495,7 +507,7 @@ export default function HomeScreen() {
         </View>
       </View>
       <FlatList
-        data={ signedInProps.filteredTags.length === 0 ? sortedPosts(): filteredPosts()}
+        data={sortedPosts()}
         keyExtractor={post => post.createdAt}
         showsVerticalScrollIndicator={false}
         refreshControl={
