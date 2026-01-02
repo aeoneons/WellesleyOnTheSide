@@ -497,7 +497,14 @@ tabActive: {
   color: 'white',
   fontFamily: 'CanvaSans'
 },
-
+filterText: {
+  color: 'white',
+  fontSize: 18,
+  textAlign: 'center',
+  fontFamily: 'CanvaSans',
+  marginTop: 10,
+  marginBottom: 10,
+},
 pillRow: {
   flexDirection: 'row',
   marginTop: 12,

@@ -426,22 +426,13 @@ export default function HomeScreen() {
   }
 
 
-  const intersectSets = (setA, setB) => {
-  const intersection = new Set();
-  // Iterate over the smaller set for better performance
-  for (const elem of setB) {
-    if (setA.has(elem)) {
-      intersection.add(elem);
-    }
-  }
-  return intersection;
-};
+
   function filteredPosts() {
     const filteredTags = new Set([...signedInProps.filteredTags]);
     const postFilterCopy = [...posts];
     console.log(`FILTEREDTAGSS ${filteredTags}`);
     const returnValue = []
-    postFilterCopy.forEach((post) => { if (new Set(post.tags.filter(x => filteredTags.has(x))).size > 0) returnValue.push(post)})
+    postFilterCopy.forEach((post) => { if (new Set(post.tags.filter(x => filteredTags.has(x))).size > 0) returnValue.push(post) })
     /* filteredTags.forEach((elt) => {
       postFilterCopy.map((post) => {
         if (post.tags.includes(elt)) {
@@ -505,7 +496,12 @@ export default function HomeScreen() {
             </Text>
           </View>
         </View>
+        <Text style={styles.filterText}>
+          Filtering by {signedInProps.filteredTags.length == 0 ?
+            "no tags" : signedInProps.filteredTags.map(tag => `#${tag} `)}
+        </Text>
       </View>
+
       <FlatList
         data={sortedPosts()}
         keyExtractor={post => post.createdAt}
