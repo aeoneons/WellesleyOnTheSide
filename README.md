@@ -1,8 +1,18 @@
-WellesleyGO Beta Implementation
+# WellesleyGO
 
-Current Screens:
-Log In, Log Out, Create New Account, Home, Map, Profile, Settings, Upload Photo, Take Photo, Filter
+## Description
 
-All currently screens work as they should out side of the Filter screen which is still not fully implemented.
+"WellesleyGO" is a social media app built for the Wellesley Community located in Wellesley, Massachusetts.
 
-There have been no changes to our Revised Design.
+The app allows users to create a profile and upload posts of photos taken around Wellesley, along with interacting as a community as a whole through voting on posts. The app also features a map that shows where posts were posted depending on if the user allows for location services. The feed of WellesleyGO shows every post taken either in chronological order or based on the number of upvotes. The app features a fully functional tagging system that allows for filtering and sorting.
+
+
+## Key Features
+* Feed
+* Profile
+* Upload Photo
+* Take Photo
+* Tagging
+* Voting
+* Map
+
